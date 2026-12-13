@@ -140,9 +140,20 @@ h2{font-family:"Big Shoulders Display","Noto Sans Arabic",Impact,sans-serif;font
 html[dir=rtl] .tm .ct{left:auto;right:18px}html[dir=rtl] .tm .cr{right:auto;left:10px}
 
 .road{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
-.meter{position:relative;height:22px;border-radius:12px;background:#151312;overflow:hidden;margin:26px 0 12px}
-.meter i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--deep),var(--red) 70%,#ff5a5f);transition:width 1.8s cubic-bezier(.2,.7,.2,1)}
-.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+.mtr{position:relative;margin:58px 0 0;--s:-50%;--e:-100%}
+html[dir=rtl] .mtr{--s:50%;--e:100%}
+.meter{position:relative;height:18px;border-radius:999px;background:#141211;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);padding:3px}
+.meter i{position:relative;display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--deep),var(--red) 75%,#ff4b52);box-shadow:0 0 18px rgba(224,30,43,.45);transition:width 1.8s cubic-bezier(.2,.7,.2,1)}
+html[dir=rtl] .meter i{background:linear-gradient(270deg,var(--deep),var(--red) 75%,#ff4b52)}
+.meter i::after{content:"";position:absolute;inset-inline-end:1px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 0 12px #ff5a5f}
+.meter s{position:absolute;inset-inline-end:-5px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;border:1.5px dashed rgba(255,255,255,.35)}
+.pin{position:absolute;bottom:calc(100% + 10px);inset-inline-start:var(--p);transform:translateX(var(--e));display:flex;align-items:baseline;gap:6px;white-space:nowrap;opacity:0;transition:opacity .5s 1.6s}
+.pin.on{opacity:1}
+.pin b{font-size:24px;font-weight:800;color:#fff;line-height:1}.pin span{font-family:Inter,"Noto Sans Arabic",sans-serif;font-size:13px;color:var(--red);font-weight:600}
+.pin::after{content:"";position:absolute;inset-inline-end:3px;top:calc(100% + 2px);border:5px solid transparent;border-top-color:rgba(255,255,255,.5)}
+.ticks{position:relative;height:20px;margin-top:12px;color:var(--mute);font-size:14px}
+.ticks span{position:absolute;top:0;inset-inline-start:var(--p);transform:translateX(var(--s));line-height:1}
+.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(var(--e))}
 .left{font-size:clamp(90px,min(13vw,22vh),200px);font-weight:900;line-height:.85;color:var(--red);text-align:center}
 .left small{display:block;font-family:Inter,"Noto Sans Arabic",sans-serif;font-size:18px;font-weight:500;color:var(--ink);margin-top:16px}
 
@@ -208,7 +219,6 @@ html[dir=rtl] .copy .goal{font-weight:900}
 html[dir=rtl] .copy .prog{direction:rtl}
 html[dir=rtl] .copy .prog .bar i{margin-left:auto;background:linear-gradient(270deg,var(--deep),var(--red))}
 html[dir=rtl] .stat{border-left:0;border-right:1px solid rgba(255,255,255,.22)}html[dir=rtl] .stat:first-child{border:0}
-html[dir=rtl] .meter i{inset:0 0 0 auto;background:linear-gradient(270deg,var(--deep),var(--red) 70%,#ff5a5f)}
 html[dir=rtl] .fx{-webkit-mask-image:linear-gradient(to left,#000 82%,transparent);mask-image:linear-gradient(to left,#000 82%,transparent)}
 html[dir=rtl] .ic{-webkit-mask-image:linear-gradient(to left,#000 86%,transparent);mask-image:linear-gradient(to left,#000 86%,transparent);scroll-padding-left:0;scroll-padding-right:22px}
 html[dir=rtl] .ic.end{-webkit-mask-image:none;mask-image:none}
@@ -291,8 +301,11 @@ html[dir=rtl] .lb .x{right:auto;left:18px}
  <div>
   <h2>11 goals from history</h2>
   <p class="lead" style="margin-bottom:0">No player has ever reached 1,000 official goals. Ronaldo has covered 98.9% of the road.</p>
-  <div class="meter" role="img" aria-label="989 of 1000"><i id="meter"></i></div>
-  <div class="ticks d"><span>0</span><span>500</span><span>1000</span></div>
+  <div class="mtr">
+   <div class="pin" id="pin" style="--p:98.9%"><b class="d">989</b><span>11 to go</span></div>
+   <div class="meter" role="img" aria-label="989 of 1000"><i id="meter"></i><s></s></div>
+   <div class="ticks d"><span style="--p:0%">0</span><span style="--p:50%">500</span><span style="--p:100%">1000</span></div>
+  </div>
  </div>
  <div class="left d">11<small>goals to go</small></div>
 </div>
@@ -367,9 +380,9 @@ const fit=()=>{const W=copy.clientWidth;if(!W)return;
   Object.assign(l.style,{fontSize:fs+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
   met.set(l,[m.a*k,m.d*k]);}
  for(const [q,pre,ch,suf] of LINES){
-  const l=copy.querySelector(q),cs=getComputedStyle(l);let fs=nf*(AR?.29:.335),k=fs/100;const f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
+  const l=copy.querySelector(q),cs=getComputedStyle(l);let fs=nf*(AR?.25:.335),k=fs/100;const f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
   let best;for(let n=AR?0:1;n<24;n++){const t=pre+ch.repeat(n)+suf,m=scan(t,f),d=W-m.w*k;if(!best||Math.abs(d)<Math.abs(best.d))best={t,m,d}}
-  let {t,m,d}=best,ws=0;if(AR){if(q=='.l1'&&d>0){ws=d;d=0}else{fs*=W/(m.w*k);k=fs/100;d=0}}if(q=='.l1'){const c=t.indexOf(' ');l.innerHTML=t.slice(0,c)+'<span class="dim">'+t.slice(c)+'</span>'}else l.textContent=t;
+  let {t,m,d}=best,ws=0;if(AR){fs*=W/(m.w*k);k=fs/100;d=0}if(q=='.l1'){const c=t.indexOf(' ');l.innerHTML=t.slice(0,c)+'<span class="dim">'+t.slice(c)+'</span>'}else l.textContent=t;
   Object.assign(l.style,{fontSize:fs+'px',wordSpacing:ws+'px',letterSpacing:d/(t.length-1)+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
   met.set(l,[m.a*k,m.d*k]);}
  const order=['.l1','.num','.goal'].map(q=>copy.querySelector(q));
@@ -456,7 +469,7 @@ lb.addEventListener('click',e=>{if(e.target===lb||e.target.closest('.x'))lbClose
 addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('open'))lbClose()});
 const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;
  e.target.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');
- const m=e.target.querySelector('#meter');if(m)m.style.width='98.9%';
+ const m=e.target.querySelector('#meter');if(m){m.style.width='98.9%';document.getElementById('pin').classList.add('on')}
  io.unobserve(e.target)}},{threshold:.25});
 io.observe(document.getElementById('clubs'));io.observe(document.getElementById('road'));
 }
