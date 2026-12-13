@@ -129,12 +129,12 @@ h2{font-family:"Big Shoulders Display","Noto Sans Arabic",Impact,sans-serif;font
 .tm{position:relative;aspect-ratio:4/3;max-height:36vh;overflow:hidden;background:var(--tb);isolation:isolate}
 .tm::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(70% 70% at 50% 40%,rgba(255,255,255,.22),transparent 70%)}
 .tm::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.7))}
-.tm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;z-index:0}
+.tm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:0}
 .tm svg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);height:58%;width:auto;z-index:0;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
 .tm .ct{position:absolute;left:18px;bottom:10px;z-index:2;display:flex;align-items:baseline;gap:6px;color:#fff;line-height:1}
 .tm .ct b{font-family:"Big Shoulders Display","Noto Sans Arabic",Impact,sans-serif;font-weight:900;font-size:clamp(44px,7vh,64px)}
 .tm .ct span{font-size:14px;font-weight:600;opacity:.85}
-.tm .cr{position:absolute;right:10px;bottom:8px;z-index:2;font-size:10px;color:rgba(255,255,255,.6)}
+.tm .cr{position:absolute;right:10px;bottom:8px;z-index:2;font-size:10px;color:rgba(255,255,255,.6);text-decoration:none;direction:ltr}.tm .cr:hover{color:#fff}
 .yrs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .yrs span{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:15px;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid #2c2926;color:var(--ink)}
 html[dir=rtl] .tm .ct{left:auto;right:18px}html[dir=rtl] .tm .cr{right:auto;left:10px}
@@ -436,9 +436,11 @@ const TR=[
 ["sa",CUP,"linear-gradient(150deg,#0d2f6b,#05122b)",2,[2019,2020],["Serie A","الدوري الإيطالي"],["Champion in his first two seasons in Italy, with 31 league goals in 2019–20.","بطل في أول موسمين له في إيطاليا، وسجّل 31 هدفاً في دوري 2019–20."]],
 ["spl",CUP,"linear-gradient(150deg,#e8b400,#8a6a00 55%,#10246b)",1,[2026],["Saudi Pro League","دوري روشن السعودي"],["His first league title with Al Nassr, won at the age of 41.","أول لقب دوري له مع النصر، حققه وهو في الحادية والأربعين."]],
 ["usc",CUP,"linear-gradient(150deg,#1d2a44,#0a0f1a)",3,[2014,2016,2017],["UEFA Super Cup","كأس السوبر الأوروبي"],["Three with Real Madrid, including both goals against Sevilla in 2014.","ثلاثة ألقاب مع ريال مدريد، منها ثنائيته أمام إشبيلية عام 2014."]]];
-const TIMG={};
+const TIMG={
+ ucl:['img/trophies/ucl.jpg','Антон Зайцев · CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Real_Madrid_C.F._the_Winner_Of_The_Champions_League_in_2018_(1).jpg'],
+ bdo:['img/trophies/bdo.jpg','Anish Morarji · CC BY 2.0','https://commons.wikimedia.org/wiki/File:C._Ronaldo_-_Ballon_d%27Or_2014.jpg']};
 const L=AR?1:0,tUl=document.getElementById('tr');
-tUl.innerHTML=TR.map(([k,svg,bg,n,yrs,nm,bl])=>{const im=TIMG[k];return `<li><div class="tm" style="--tb:${bg}">${im?`<img src="${im[0]}" alt="" loading="lazy"><span class="cr">${im[1]}</span>`:svg.replaceAll('g~','g'+k)}<div class="ct"><b>${n}</b><span>${AR?(n==1?'لقب':n==2?'لقبان':'ألقاب'):(n==1?'title':'titles')}</span></div></div><div class="icb"><h4>${nm[L]}</h4><div class="yrs">${yrs.map(y=>`<span>${y}</span>`).join('')}</div><div class="fx2">${bl[L]}</div></div></li>`}).join('');
+tUl.innerHTML=TR.map(([k,svg,bg,n,yrs,nm,bl])=>{const im=TIMG[k];return `<li><div class="tm" style="--tb:${bg}">${im?`<img src="${im[0]}" alt="" loading="lazy"><a class="cr" href="${im[2]}" target="_blank" rel="noopener">${im[1]}</a>`:svg.replaceAll('g~','g'+k)}<div class="ct"><b>${n}</b><span>${AR?(n==1?'لقب':n==2?'لقبان':'ألقاب'):(n==1?'title':'titles')}</span></div></div><div class="icb"><h4>${nm[L]}</h4><div class="yrs">${yrs.map(y=>`<span>${y}</span>`).join('')}</div><div class="fx2">${bl[L]}</div></div></li>`}).join('');
 const car=(ul,pv,nx)=>{const st=()=>sg*(ul.querySelector('li').getBoundingClientRect().width+16);
  pv.onclick=()=>ul.scrollBy({left:-st(),behavior:'smooth'});nx.onclick=()=>ul.scrollBy({left:st(),behavior:'smooth'});
  const up=()=>{const m=ul.scrollWidth-ul.clientWidth,x=Math.abs(ul.scrollLeft);pv.disabled=x<4;nx.disabled=x>m-4;ul.classList.toggle('end',x>m-4)};
