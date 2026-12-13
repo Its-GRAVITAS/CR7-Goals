@@ -123,6 +123,22 @@ h2{font-family:"Big Shoulders Display","Noto Sans Arabic",Impact,sans-serif;font
 @media(max-width:1000px){.ic li{flex-basis:calc((100% - 60px)/2.2)}}
 @media(max-width:560px){.ic li{flex-basis:84%}.arr{display:none}.vid{max-height:none}}
 
+#trophies{padding:clamp(40px,7vh,96px) 0;min-height:100svh;display:flex;align-items:center}#trophies>.wrap{width:100%}
+.tr li:first-child{border-color:var(--line);box-shadow:none}.tr li:first-child .icb{background:none}
+.tr li:hover{border-color:rgba(214,170,80,.55)}
+.tm{position:relative;aspect-ratio:4/3;max-height:36vh;overflow:hidden;background:var(--tb);isolation:isolate}
+.tm::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(70% 70% at 50% 40%,rgba(255,255,255,.22),transparent 70%)}
+.tm::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.7))}
+.tm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;z-index:0}
+.tm svg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);height:58%;width:auto;z-index:0;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+.tm .ct{position:absolute;left:18px;bottom:10px;z-index:2;display:flex;align-items:baseline;gap:6px;color:#fff;line-height:1}
+.tm .ct b{font-family:"Big Shoulders Display","Noto Sans Arabic",Impact,sans-serif;font-weight:900;font-size:clamp(44px,7vh,64px)}
+.tm .ct span{font-size:14px;font-weight:600;opacity:.85}
+.tm .cr{position:absolute;right:10px;bottom:8px;z-index:2;font-size:10px;color:rgba(255,255,255,.6)}
+.yrs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.yrs span{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:15px;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid #2c2926;color:var(--ink)}
+html[dir=rtl] .tm .ct{left:auto;right:18px}html[dir=rtl] .tm .cr{right:auto;left:10px}
+
 .road{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
 .meter{position:relative;height:22px;border-radius:12px;background:#151312;overflow:hidden;margin:26px 0 12px}
 .meter i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--deep),var(--red) 70%,#ff5a5f);transition:width 1.8s cubic-bezier(.2,.7,.2,1)}
@@ -226,7 +242,7 @@ html[dir=rtl] .lb .x{right:auto;left:18px}
 <body>
 <header><div class="wrap">
  <a class="logo d" href="#top">CR<b>7</b></a>
- <nav><a class="k" href="#numbers">الأرقام</a><a href="#iconic">الأهداف الخالدة</a><a href="#clubs">الأندية</a><a class="k" href="#road">الطريق إلى الألف</a><a href="#last">آخر هدف</a></nav>
+ <nav><a class="k" href="#numbers">الأرقام</a><a href="#iconic">الأهداف الخالدة</a><a href="#trophies">البطولات</a><a href="#clubs">الأندية</a><a class="k" href="#road">الطريق إلى الألف</a><a href="#last">آخر هدف</a></nav>
  <a class="lang" href="index.html" hreflang="en" lang="en"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>English</a>
 </div></header>
 
@@ -255,6 +271,14 @@ html[dir=rtl] .lb .x{right:auto;left:18px}
   <p class="lead">مرتّبة حسب مكانتها عند الجماهير. اضغط على أي بطاقة وشاهد الهدف.</p>
  </div><div class="arr"><button type="button" id="icp" aria-label="السابق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="icn" aria-label="التالي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
  <ul class="ic" id="ic"></ul>
+</div></section>
+
+<section id="trophies"><div class="wrap">
+ <div class="ich"><div>
+  <h2>خزانة البطولات</h2>
+  <p class="lead">36 لقباً رسمياً مع خمسة أندية والبرتغال، وخمس كرات ذهبية. وهذه أبرزها.</p>
+ </div><div class="arr"><button type="button" id="trp" aria-label="السابق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="trn" aria-label="التالي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+ <ul class="ic tr" id="tr"></ul>
 </div></section>
 
 <section id="clubs"><div class="wrap">
@@ -397,6 +421,29 @@ const step=()=>sg*(icUl.querySelector('li').getBoundingClientRect().width+16);
 icp.onclick=()=>icUl.scrollBy({left:-step(),behavior:'smooth'});icn.onclick=()=>icUl.scrollBy({left:step(),behavior:'smooth'});
 const icUpd=()=>{const m=icUl.scrollWidth-icUl.clientWidth,x=Math.abs(icUl.scrollLeft);icp.disabled=x<4;icn.disabled=x>m-4;icUl.classList.toggle('end',x>m-4)};
 icUl.addEventListener('scroll',icUpd,{passive:true});addEventListener('resize',icUpd);icUpd();
+
+// Trophies. img: optional own photo path (e.g. 'img/trophies/ucl.jpg') with credit; without it the card shows an emblem.
+const CUP='<svg viewBox="0 0 64 80" aria-hidden="true"><defs><linearGradient id="g~" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#e9e2d0"/><stop offset="1" stop-color="#b9b09a"/></linearGradient></defs><path fill="url(#g~)" d="M16 4h32v6h10c0 12-6 20-15 22-2 6-6 10-9 11v10h8l3 9H19l3-9h8V43c-3-1-7-5-9-11C12 30 6 22 6 10h10zm-5 11c1 6 4 10 8 12-1-4-2-8-3-12zm42 0h-5c-1 4-2 8-3 12 4-2 7-6 8-12zM14 66h36v10H14z"/></svg>';
+const BALL='<svg viewBox="0 0 64 80" aria-hidden="true"><defs><radialGradient id="g~" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6d6"/><stop offset=".45" stop-color="#e6bf5c"/><stop offset="1" stop-color="#8a6417"/></radialGradient></defs><circle cx="32" cy="30" r="24" fill="url(#g~)"/><path fill="#c79a3a" d="M22 56h20l4 10H18zM14 68h36v10H14z"/></svg>';
+const TR=[
+["ucl",CUP,"linear-gradient(150deg,#0b1d5c,#06102e)",5,[2008,2014,2016,2017,2018],["Champions League","دوري أبطال أوروبا"],["The competition's all-time top scorer and a winner with two clubs, including three in a row with Real Madrid.","الهداف التاريخي للبطولة، توّج بها مع ناديين، منها ثلاثة ألقاب متتالية مع ريال مدريد."]],
+["bdo",BALL,"linear-gradient(150deg,#3a2a08,#120c02)",5,[2008,2013,2014,2016,2017],["Ballon d'Or","الكرة الذهبية"],["Football's highest individual prize. He first won it at Manchester United, then four more times in Madrid.","أرفع جائزة فردية في كرة القدم. نالها أول مرة مع مانشستر يونايتد، ثم أربع مرات في مدريد."]],
+["euro",CUP,"linear-gradient(150deg,#0a6b3b,#046a38 35%,#b3201a 80%)",1,[2016],["European Championship","كأس أمم أوروبا"],["Portugal's first major title. He went off injured in the final and drove the team on from the touchline.","أول لقب كبير في تاريخ البرتغال. خرج مصاباً في النهائي وظل يقود زملاءه من خط الملعب."]],
+["unl",CUP,"linear-gradient(150deg,#123d2a,#071a12)",2,[2019,2025],["Nations League","دوري الأمم الأوروبية"],["Won at home in 2019, then again in 2025, when he scored the equaliser in the final against Spain.","توّج به على أرضه عام 2019، ثم عاد في 2025 وسجّل هدف التعادل في النهائي أمام إسبانيا."]],
+["cwc",CUP,"linear-gradient(150deg,#5a4512,#1a1405)",4,[2008,2014,2016,2017],["Club World Cup","كأس العالم للأندية"],["One with United and three with Real Madrid. He scored a hat-trick in the 2016 final.","واحدة مع يونايتد وثلاث مع ريال مدريد، وسجّل هاتريك في نهائي 2016."]],
+["epl",CUP,"linear-gradient(150deg,#3d0d4a,#170419)",3,[2007,2008,2009],["Premier League","الدوري الإنجليزي"],["Three titles in a row at Old Trafford, including 31 league goals in 2007–08.","ثلاثة ألقاب متتالية في أولد ترافورد، منها موسم 2007–08 الذي سجّل فيه 31 هدفاً في الدوري."]],
+["liga",CUP,"linear-gradient(150deg,#2b2b33,#0d0d10)",2,[2012,2017],["La Liga","الدوري الإسباني"],["The 2012 title came with a record 100 points and 46 league goals from him.","لقب 2012 جاء برقم قياسي بلغ 100 نقطة، وسجّل فيه 46 هدفاً في الدوري."]],
+["sa",CUP,"linear-gradient(150deg,#0d2f6b,#05122b)",2,[2019,2020],["Serie A","الدوري الإيطالي"],["Champion in his first two seasons in Italy, with 31 league goals in 2019–20.","بطل في أول موسمين له في إيطاليا، وسجّل 31 هدفاً في دوري 2019–20."]],
+["spl",CUP,"linear-gradient(150deg,#e8b400,#8a6a00 55%,#10246b)",1,[2026],["Saudi Pro League","دوري روشن السعودي"],["His first league title with Al Nassr, won at the age of 41.","أول لقب دوري له مع النصر، حققه وهو في الحادية والأربعين."]],
+["usc",CUP,"linear-gradient(150deg,#1d2a44,#0a0f1a)",3,[2014,2016,2017],["UEFA Super Cup","كأس السوبر الأوروبي"],["Three with Real Madrid, including both goals against Sevilla in 2014.","ثلاثة ألقاب مع ريال مدريد، منها ثنائيته أمام إشبيلية عام 2014."]]];
+const TIMG={};
+const L=AR?1:0,tUl=document.getElementById('tr');
+tUl.innerHTML=TR.map(([k,svg,bg,n,yrs,nm,bl])=>{const im=TIMG[k];return `<li><div class="tm" style="--tb:${bg}">${im?`<img src="${im[0]}" alt="" loading="lazy"><span class="cr">${im[1]}</span>`:svg.replaceAll('g~','g'+k)}<div class="ct"><b>${n}</b><span>${AR?(n==1?'لقب':n==2?'لقبان':'ألقاب'):(n==1?'title':'titles')}</span></div></div><div class="icb"><h4>${nm[L]}</h4><div class="yrs">${yrs.map(y=>`<span>${y}</span>`).join('')}</div><div class="fx2">${bl[L]}</div></div></li>`}).join('');
+const car=(ul,pv,nx)=>{const st=()=>sg*(ul.querySelector('li').getBoundingClientRect().width+16);
+ pv.onclick=()=>ul.scrollBy({left:-st(),behavior:'smooth'});nx.onclick=()=>ul.scrollBy({left:st(),behavior:'smooth'});
+ const up=()=>{const m=ul.scrollWidth-ul.clientWidth,x=Math.abs(ul.scrollLeft);pv.disabled=x<4;nx.disabled=x>m-4;ul.classList.toggle('end',x>m-4)};
+ ul.addEventListener('scroll',up,{passive:true});addEventListener('resize',up);up()};
+car(tUl,document.getElementById('trp'),document.getElementById('trn'));
 const lb=document.getElementById('lb'),lbf=document.getElementById('lbf');let lastV=null;
 const lbClose=()=>{lb.classList.remove('open');lbf.innerHTML='';document.body.style.overflow='';lastV&&lastV.focus()};
 vids.forEach((v,i)=>v.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();v.click()}});
