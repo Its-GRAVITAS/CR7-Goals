@@ -79,10 +79,14 @@ h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(36px,4.
 .meter{position:relative;height:22px;border-radius:12px;background:#151312;overflow:hidden;margin:26px 0 12px}
 .meter i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--deep),var(--red) 70%,#ff5a5f);transition:width 1.8s cubic-bezier(.2,.7,.2,1)}
 .ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
-.left{font-size:clamp(110px,15vw,200px);font-weight:900;line-height:.85;color:var(--red);text-align:center}
+.left{font-size:clamp(90px,min(13vw,22vh),200px);font-weight:900;line-height:.85;color:var(--red);text-align:center}
 .left small{display:block;font-family:Inter,sans-serif;font-size:18px;font-weight:500;color:var(--ink);margin-top:16px}
 
-.nx{margin-top:clamp(48px,7vw,88px)}
+.nx{margin-top:clamp(24px,5vh,64px)}
+#road{padding:clamp(40px,7vh,96px) 0;min-height:100svh;display:flex;flex-direction:column;justify-content:center}#road>.wrap{width:100%}
+#road .nxh{padding-top:clamp(16px,3vh,28px);margin-bottom:clamp(12px,2vh,22px)}
+#road .fx li{padding:clamp(14px,2.4vh,22px) 22px;gap:clamp(8px,1.5vh,14px)}
+#road .fx .dt b{font-size:clamp(30px,5vh,44px)}
 .nxh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding-top:28px;border-top:1px solid var(--line);margin-bottom:22px}
 .nxh h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(26px,2.8vw,34px);font-weight:800;margin:0;line-height:1.1}
 .nxh span{color:var(--mute);font-size:14px}
@@ -227,7 +231,7 @@ const past=[
  ["28","Nov · Sat","Al Hazem","Saudi Pro League","1–0",0,""],
  ["24","Nov · Tue","Al Sadd","AFC Champions League Elite","2–1",1,""]
 ];
-document.getElementById('past').innerHTML=past.map(([d,m,o,c,r,h,g],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c} · ${h?'Home':'Away'} · Win</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');
+document.getElementById('past').innerHTML=past.map(([d,m,o,c,r,h,g],i)=>`<li class="${g?'hl':''}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c} · ${h?'Home':'Away'} · Win</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');
 const rows=document.getElementById('rows');
 rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>goals · ${(v/989*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/989*100}"></div></div></div>`).join('');
 
