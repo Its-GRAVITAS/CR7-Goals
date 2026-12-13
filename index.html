@@ -76,20 +76,45 @@ h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(36px,4.
 .card .fill{height:100%;width:0;border-radius:4px;background:var(--fg);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
 
 #iconic{padding:clamp(40px,7vh,96px) 0;min-height:100svh;display:flex;align-items:center}#iconic>.wrap{width:100%}
-#iconic .lead{margin-bottom:clamp(20px,3.5vh,40px)}
-.ic{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding:0;margin:0}
-.ic li{list-style:none;height:212px;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:18px 20px;background:var(--card);border:1px solid var(--line);border-radius:18px;transition:border-color .3s,transform .3s}
-.ic li::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .4s}
-.ic li:hover{border-color:rgba(224,30,43,.55);transform:translateY(-3px)}.ic li:hover::before{transform:scaleX(1)}
-.ic .top{display:flex;align-items:baseline;justify-content:space-between;line-height:1}
-.ic .top b{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(34px,min(3vw,6vh),44px);font-weight:900}
-.ic .top i{font-style:normal;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:18px;color:var(--red)}
-.ic .dt{font-size:13px;color:var(--mute);margin-top:6px;line-height:1}
-.ic h4{margin:auto 0 6px;font-size:16px;font-weight:600;line-height:1.25}
-.ic p{margin:0;font-size:13px;color:var(--mute);line-height:1.45}
-.ic p em{white-space:nowrap;font-style:normal;color:var(--ink)}
-@media(max-width:1000px){.ic{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.ic{gap:10px}.ic li{height:196px;padding:14px}.ic h4{font-size:15px}.ic p{font-size:12px}.ic p em{white-space:normal}}
+.ich{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.ich .lead{margin-bottom:clamp(20px,3.5vh,40px)}
+.arr{display:flex;gap:10px;margin-bottom:clamp(20px,3.5vh,40px);flex:none}
+.arr button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 18px/1 Inter,sans-serif;cursor:pointer;transition:border-color .2s,background .2s,opacity .2s}
+.arr button:hover{border-color:var(--red);background:#140808}.arr button:disabled{opacity:.3;cursor:default;border-color:var(--line);background:var(--card)}
+.ic{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 2px 34px;margin:-6px -2px -34px;list-style:none;-webkit-mask-image:linear-gradient(to right,#000 86%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent)}
+.ic.end{-webkit-mask-image:none;mask-image:none}
+.ic::-webkit-scrollbar{display:none}
+.ic li{flex:0 0 calc((100% - 32px)/3.25);scroll-snap-align:start;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .3s,transform .3s}
+.ic li:hover{border-color:rgba(224,30,43,.55);transform:translateY(-3px)}
+.vid{position:relative;display:block;width:100%;aspect-ratio:16/9;max-height:28vh;padding:0;border:0;cursor:pointer;overflow:hidden;background:radial-gradient(120% 120% at 100% 0,#3a0a0f,#0b0a09 60%);color:#fff}
+.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:none;filter:saturate(1.05) contrast(1.05)}
+.vid img.on{opacity:1}
+.vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.75)),repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);pointer-events:none}
+.vid .yr{position:absolute;left:16px;bottom:10px;z-index:2;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:clamp(30px,5vh,44px);line-height:1}
+.vid .rk{position:absolute;right:14px;top:12px;z-index:2;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:15px;background:var(--red);border-radius:6px;padding:3px 7px;line-height:1}
+.vid .pl{position:absolute;left:50%;top:50%;z-index:2;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(224,30,43,.92);display:grid;place-items:center;box-shadow:0 8px 30px rgba(224,30,43,.45);transition:transform .25s}
+.vid .pl::before{content:"";margin-left:4px;border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.vid:hover .pl{transform:scale(1.1)}
+.vid .rec{position:absolute;left:14px;top:12px;z-index:2;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:6px;opacity:.85}
+.vid .rec::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red)}
+.icb{padding:clamp(12px,2vh,18px) 18px clamp(14px,2.2vh,20px);display:flex;flex-direction:column;gap:6px;flex:1}
+.icb h4{margin:0;font-size:17px;font-weight:600;line-height:1.25}
+.icb .m{font-size:14px;color:var(--ink)}.icb .m b{font-weight:600}
+.icb .c{font-size:12.5px;color:var(--mute)}
+.icb .fx2{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:#c9c4bd}
+.icb .fx2 i{font-style:normal;color:var(--red);font-weight:600;margin-right:4px}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.86);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:24px}
+.lb.open{display:flex}
+.lb .in{width:min(1100px,100%,calc((100vh - 170px)*16/9))}
+.lb .fr{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.lb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lb .cap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:14px;flex-wrap:wrap}
+.lb .cap b{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:28px;font-weight:800}
+.lb .cap span{color:var(--mute);font-size:14px}
+.lb .cap a{color:var(--ink);font-size:14px;text-decoration:none;border-bottom:1px solid var(--red)}
+.lb .x{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid #333;background:#111;color:#fff;font-size:22px;cursor:pointer}
+@media(max-width:1000px){.ic li{flex-basis:calc((100% - 16px)/2.2)}}
+@media(max-width:560px){.ic li{flex-basis:84%}.arr{display:none}.vid{max-height:none}}
 
 .road{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
 .meter{position:relative;height:22px;border-radius:12px;background:#151312;overflow:hidden;margin:26px 0 12px}
@@ -190,20 +215,11 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 </div></div>
 
 <section id="iconic"><div class="wrap">
- <h2>Ten goals that became legend</h2>
- <p class="lead">From a 40-yard rocket in Porto to a bicycle kick in Turin. The moments that made the Don.</p>
- <ul class="ic">
- <li><div class="top"><b>2008</b><i>01</i></div><span class="dt">30 Jan</span><h4>Portsmouth free kick</h4><p><em>Man Utd 2–0 Portsmouth</em><br>Premier League</p></li>
- <li><div class="top"><b>2008</b><i>02</i></div><span class="dt">21 May</span><h4>Header in Moscow</h4><p><em>Man Utd 1–1 Chelsea</em><br>Champions League final</p></li>
- <li><div class="top"><b>2009</b><i>03</i></div><span class="dt">15 Apr</span><h4>The 40-yard rocket</h4><p><em>Porto 0–1 Man Utd</em><br>Champions League QF</p></li>
- <li><div class="top"><b>2014</b><i>04</i></div><span class="dt">24 May</span><h4>La Décima</h4><p><em>Real Madrid 4–1 Atlético</em><br>Champions League final</p></li>
- <li><div class="top"><b>2016</b><i>05</i></div><span class="dt">6 Jul</span><h4>Soaring over Wales</h4><p><em>Portugal 2–0 Wales</em><br>Euro semi-final</p></li>
- <li><div class="top"><b>2017</b><i>06</i></div><span class="dt">3 Jun</span><h4>Double in Cardiff</h4><p><em>Juventus 1–4 Real Madrid</em><br>Champions League final</p></li>
- <li><div class="top"><b>2018</b><i>07</i></div><span class="dt">3 Apr</span><h4>The bicycle kick</h4><p><em>Juventus 0–3 Real Madrid</em><br>Champions League QF</p></li>
- <li><div class="top"><b>2018</b><i>08</i></div><span class="dt">15 Jun</span><h4>Free kick vs Spain</h4><p><em>Portugal 3–3 Spain</em><br>World Cup</p></li>
- <li><div class="top"><b>2019</b><i>09</i></div><span class="dt">12 Mar</span><h4>Hat-trick vs Atlético</h4><p><em>Juventus 3–0 Atlético</em><br>Champions League R16</p></li>
- <li><div class="top"><b>2024</b><i>10</i></div><span class="dt">5 Sep</span><h4>Goal 900</h4><p><em>Portugal 2–1 Croatia</em><br>Nations League</p></li>
- </ul>
+ <div class="ich"><div>
+  <h2>Ten goals that became legend</h2>
+  <p class="lead">Ranked the way fans remember them. Tap a card to watch the goal.</p>
+ </div><div class="arr"><button type="button" id="icp" aria-label="Previous">&larr;</button><button type="button" id="icn" aria-label="Next">&rarr;</button></div></div>
+ <ul class="ic" id="ic"></ul>
 </div></section>
 
 <section id="clubs"><div class="wrap">
@@ -247,6 +263,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
  </div>
 </div><div class="wrap"><div class="credit"><span>Made by <b>GRAVITAS</b></span><a href="https://t.me/ItsGRAVITAS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 4.1 2.9 11.2c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14.3c.3-1.3-.5-1.8-1.3-1.5zM9 13.9l8.6-5.4c.4-.3.8-.1.5.2l-7.1 6.4-.3 3.1z"/></svg>Telegram</a><a href="https://github.com/Its-GRAVITAS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>GitHub</a></div></div></footer>
 
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Goal video"><button class="x" type="button" aria-label="Close">&times;</button><div class="in"><div class="fr" id="lbf"></div><div class="cap"><div><b id="lbt"></b> <span id="lbm"></span></div><a id="lba" target="_blank" rel="noopener">Watch on YouTube &nearr;</a></div></div></div>
 <script>
 {
 const data=[
@@ -312,6 +329,37 @@ if(!reduce){
  el.textContent='0';requestAnimationFrame(tick);
 }
 
+
+const IC=[
+["y3GF8fzegGE","2018","The bicycle kick","Juventus 0–3 Real Madrid","Champions League quarter-final · 3 Apr 2018 · Turin","Made it 2–0 and silenced Turin. Juventus fans stood to applaud him, and Real went on to win the trophy."],
+["7H56QszsqsI","2009","The 40-yard rocket","Porto 0–1 Man Utd","Champions League quarter-final · 15 Apr 2009 · Porto","The only goal of the night, it sent United into the semi-finals and won the first ever Puskás Award."],
+["tyOAI39mnvg","2018","Free kick vs Spain","Portugal 3–3 Spain","World Cup group stage · 15 Jun 2018 · Sochi","An 88th-minute equaliser that completed his hat-trick and rescued a point against the 2010 champions."],
+["khE3qBpFWEQ","2016","Soaring over Wales","Portugal 2–0 Wales","Euro semi-final · 6 Jul 2016 · Lyon","A towering header broke the deadlock, matched Platini's Euro record and took Portugal to the final they won."],
+["fWiXrWh2eOI","2008","Portsmouth free kick","Man Utd 2–0 Portsmouth","Premier League · 30 Jan 2008 · Old Trafford","His second of the night sealed the win and showed the world the knuckleball free kick."],
+["MgMlnuWX794","2019","Hat-trick vs Atlético","Juventus 3–0 Atlético","Champions League round of 16 · 12 Mar 2019 · Turin","Juve trailed 2–0 from the first leg. His three goals turned the tie around on his own."],
+["Rtsp6KrRE8I","2017","Double in Cardiff","Juventus 1–4 Real Madrid","Champions League final · 3 Jun 2017 · Cardiff","He opened the scoring and added the third, making Real the first club to retain the Champions League."],
+["m47Wd-U4Br8","2008","Header in Moscow","Man Utd 1–1 Chelsea","Champions League final · 21 May 2008 · Moscow","The opening goal of the final. United went on to win on penalties and lift their third European Cup."],
+["saf6aPhUMIk","2024","Goal 900","Portugal 2–1 Croatia","Nations League · 5 Sep 2024 · Lisbon","Made it 2–0 and proved the winner. He became the first man to reach 900 official goals."],
+["Ji021RYgGXQ","2014","La Décima","Real Madrid 4–1 Atlético","Champions League final · 24 May 2014 · Lisbon","His extra-time penalty sealed Real's tenth European Cup and a record 17 goals in one Champions League season."]];
+const icUl=document.getElementById('ic');
+icUl.innerHTML=IC.map((g,i)=>`<li><button class="vid" type="button" data-i="${i}" aria-label="Watch ${g[2]}"><span class="rec">Replay</span><span class="rk">${String(i+1).padStart(2,'0')}</span><span class="pl"></span><span class="yr">${g[1]}</span></button><div class="icb"><h4>${g[2]}</h4><div class="m"><b>${g[3]}</b></div><div class="c">${g[4]}</div><div class="fx2"><i>Impact</i>${g[5]}</div></div></li>`).join('');
+const vids=[...icUl.querySelectorAll('.vid')];
+vids.forEach((v,i)=>{const id=IC[i][0];['mq3','mq2','mq1','mqdefault'].forEach((f,k)=>{const im=new Image();im.alt='';im.loading='lazy';im.decoding='async';im.src=`https://i.ytimg.com/vi/${id}/${f}.jpg`;im.onload=()=>{if(im.naturalWidth<=120)im.remove();else if(k===3)im.classList.add('on')};im.onerror=()=>im.remove();v.prepend(im)})});
+const live=new Set();
+if(!reduce){const vio=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?live.add(e.target):live.delete(e.target)),{threshold:.4});vids.forEach(v=>vio.observe(v));
+ setInterval(()=>live.forEach(v=>{const ims=[...v.querySelectorAll('img')];if(ims.length<2)return;const c=ims.findIndex(x=>x.classList.contains('on'));ims.forEach(x=>x.classList.remove('on'));ims[(c+1)%ims.length].classList.add('on')}),340);}
+const icp=document.getElementById('icp'),icn=document.getElementById('icn');
+const step=()=>icUl.querySelector('li').getBoundingClientRect().width+16;
+icp.onclick=()=>icUl.scrollBy({left:-step(),behavior:'smooth'});icn.onclick=()=>icUl.scrollBy({left:step(),behavior:'smooth'});
+const icUpd=()=>{const m=icUl.scrollWidth-icUl.clientWidth;icp.disabled=icUl.scrollLeft<4;icn.disabled=icUl.scrollLeft>m-4;icUl.classList.toggle('end',icUl.scrollLeft>m-4)};
+icUl.addEventListener('scroll',icUpd,{passive:true});addEventListener('resize',icUpd);icUpd();
+const lb=document.getElementById('lb'),lbf=document.getElementById('lbf');let lastV=null;
+const lbClose=()=>{lb.classList.remove('open');lbf.innerHTML='';document.body.style.overflow='';lastV&&lastV.focus()};
+vids.forEach((v,i)=>v.onclick=()=>{const g=IC[i];lastV=v;lbf.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${g[0]}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${g[2]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+ document.getElementById('lbt').textContent=g[2];document.getElementById('lbm').textContent=g[3]+' · '+g[4];document.getElementById('lba').href='https://www.youtube.com/watch?v='+g[0];
+ lb.classList.add('open');document.body.style.overflow='hidden';lb.querySelector('.x').focus()});
+lb.addEventListener('click',e=>{if(e.target===lb||e.target.closest('.x'))lbClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('open'))lbClose()});
 const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;
  e.target.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');
  const m=e.target.querySelector('#meter');if(m)m.style.width='98.9%';
