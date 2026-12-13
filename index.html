@@ -82,6 +82,17 @@ h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(36px,4.
 .left{font-size:clamp(110px,15vw,200px);font-weight:900;line-height:.85;color:var(--red);text-align:center}
 .left small{display:block;font-family:Inter,sans-serif;font-size:18px;font-weight:500;color:var(--ink);margin-top:16px}
 
+.fx{display:grid;gap:10px;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}
+.fx li{list-style:none;display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:center;gap:22px;padding:16px 22px;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.fx li:last-child{opacity:.55}
+.fx .dt{text-align:center;line-height:1}
+.fx .dt b{display:block;font-size:40px;font-weight:900}
+.fx .dt span{font-size:12px;color:var(--mute)}
+.fx .vs{font-weight:600;font-size:18px}
+.fx .vs small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}
+.fx .ha{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.fx .ha.h{background:var(--red);border-color:var(--red);color:#fff}
+.fxn{color:var(--mute);font-size:13px;margin-top:14px}
 .last{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .last div{background:var(--card);padding:30px 26px}
 .last b{display:block;font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.1;margin-bottom:6px}
@@ -110,6 +121,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 }
 @media(max-width:1000px){.rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.rows{grid-template-columns:1fr}.card{min-height:200px}}
+@media(max-width:560px){.fx li{grid-template-columns:52px minmax(0,1fr) auto;gap:12px;padding:14px}.fx .dt b{font-size:32px}.fx .vs{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -154,6 +166,13 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
  <div class="left d">11<small>goals to go</small></div>
 </div></section>
 
+<section id="next"><div class="wrap">
+ <h2>The next chances to score</h2>
+ <p class="lead">Al Nassr's upcoming matches. Every one is a shot at closing the gap to 1,000.</p>
+ <ul class="fx" id="fx" style="padding:0;margin:0"></ul>
+ <p class="fxn">Schedule from ESPN as of 13 December 2026. Dates can change.</p>
+</div></section>
+
 <section id="last"><div class="wrap">
  <h2>Goal 989 came in the Riyadh derby</h2>
  <p class="lead">He scored and set up the winner, pulling Al Nassr level with Al Hilal at the top of the league.</p>
@@ -186,6 +205,14 @@ const data=[
  ["Juventus","2018 – 2021",101,"repeating-linear-gradient(90deg,#141414 0 34px,#1d1d1d 34px 68px)","#ffffff","rgba(255,255,255,.18)"],
  ["Sporting CP","2002 – 2003",5,"linear-gradient(140deg,#0a8a5e,#00593c)","#ffffff","rgba(255,255,255,.22)"]
 ];
+const fx=[
+ ["16","Dec · Wed","Al Fayha","Saudi Pro League",0],
+ ["27","Dec · Sun","Al Wasl","AFC Champions League Elite",1],
+ ["1","Jan · Fri","Al Hilal","Saudi Pro League · Riyadh derby",0],
+ ["7","Jan · Thu","Al Fateh","Saudi Pro League",0],
+ ["11","Jan · Mon","Al Kholood","King's Cup",1]
+];
+document.getElementById('fx').innerHTML=fx.map(([d,m,o,c,h])=>`<li><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c}</small></div><span class="ha${h?' h':''}">${h?'Home':'Away'}</span></li>`).join('');
 const rows=document.getElementById('rows');
 rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>goals · ${(v/989*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/989*100}"></div></div></div>`).join('');
 
