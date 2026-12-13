@@ -117,7 +117,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
   <div class="copy d">
    <div class="l1" aria-label="CR7 Scored">CR7 Scoooored</div>
    <div class="num" id="count" data-to="989" data-t="989">989</div>
-   <div class="goal">Goooooooal</div>
+   <div class="goal" aria-label="Goal">Goooooooal</div>
    <div class="prog"><div class="bar"><i></i></div><div class="lab"><span>Road to 1,000</span><span><b>989</b> / 1000</span></div></div>
   </div>
   <div class="photo"><img src="ronaldo.webp" alt="Cristiano Ronaldo celebrating in a Portugal shirt" width="1064" height="1234"></div>
@@ -189,15 +189,13 @@ const scan=(t,font)=>{cx.clearRect(0,0,2400,500);cx.font=font;cx.textBaseline='a
  return{l:(x0-200)/2,w:(x1+1-x0)/2,a:(360-y0)/2,d:(y1+1-360)/2}};
 const fit=()=>{const W=copy.clientWidth;if(!W)return;
  const G=W*.075;copy.style.setProperty('--g',G+'px');let nf=0;const met=new Map;
- for(const q of ['.num','.goal']){
-  const l=copy.querySelector(q),cs=getComputedStyle(l),t=l.dataset.t||l.textContent;
-  const m=scan(t,`${cs.fontWeight} 200px ${cs.fontFamily}`);
-  const fs=100*W/m.w,k=fs/100;nf=nf||fs;
+ {const l=copy.querySelector('.num'),cs=getComputedStyle(l),t=l.dataset.t;
+  const m=scan(t,`${cs.fontWeight} 200px ${cs.fontFamily}`),fs=100*W/m.w,k=fs/100;nf=fs;
   Object.assign(l.style,{fontSize:fs+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
-  met.set(l,[m.a*k,m.d*k]);
- }
- {const l=copy.querySelector('.l1'),cs=getComputedStyle(l),fs=nf*.24,k=fs/100,f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
-  let best;for(let n=1;n<16;n++){const t='CR7 Sc'+'o'.repeat(n)+'red',m=scan(t,f),d=W-m.w*k;if(!best||Math.abs(d)<Math.abs(best.d))best={t,m,d}}
+  met.set(l,[m.a*k,m.d*k]);}
+ for(const [q,pre,suf] of [['.l1','CR7 Sc','red'],['.goal','G','al']]){
+  const l=copy.querySelector(q),cs=getComputedStyle(l),fs=nf*.24,k=fs/100,f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
+  let best;for(let n=1;n<24;n++){const t=pre+'o'.repeat(n)+suf,m=scan(t,f),d=W-m.w*k;if(!best||Math.abs(d)<Math.abs(best.d))best={t,m,d}}
   const {t,m,d}=best;l.textContent=t;
   Object.assign(l.style,{fontSize:fs+'px',letterSpacing:d/(t.length-1)+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
   met.set(l,[m.a*k,m.d*k]);}
