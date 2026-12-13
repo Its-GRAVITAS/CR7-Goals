@@ -63,14 +63,16 @@ section{padding:clamp(64px,9vw,120px) 0;border-bottom:1px solid var(--line)}
 h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(36px,4.6vw,56px);line-height:1.05;margin:0 0 12px;font-weight:800}
 .lead{color:var(--mute);max-width:620px;margin:0 0 48px;font-size:17px}
 
-.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.card{position:relative;overflow:hidden;border-radius:20px;padding:28px 28px 26px;min-height:250px;display:flex;flex-direction:column;background:var(--bg1);color:var(--fg)}
+.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#clubs{padding:clamp(40px,7vh,96px) 0;min-height:100svh;display:flex;align-items:center}#clubs>.wrap{width:100%}
+#clubs .lead{margin-bottom:clamp(20px,3.5vh,40px)}
+.card{position:relative;overflow:hidden;border-radius:18px;padding:20px 24px;min-height:0;display:flex;flex-direction:column;background:var(--bg1);color:var(--fg)}
 .card::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0,rgba(255,255,255,.14),transparent 55%);pointer-events:none}
-.card .n{font-weight:600;font-size:19px;line-height:1.2}
+.card .n{font-weight:600;font-size:18px;line-height:1.2}
 .card small{display:block;font-weight:400;font-size:14px;opacity:.75;margin-top:4px}
-.card .v{font-size:clamp(76px,7.5vw,116px);font-weight:900;line-height:.9;margin-top:auto;padding-top:28px}
+.card .v{font-size:clamp(52px,min(5vw,8.5vh),96px);font-weight:900;line-height:.9;margin-top:auto;padding-top:clamp(10px,2.4vh,24px)}
 .card .v span{font-family:Inter,sans-serif;font-size:14px;font-weight:500;opacity:.75;margin-left:8px;letter-spacing:0}
-.card .track{height:4px;border-radius:4px;background:var(--tr);margin-top:18px;overflow:hidden}
+.card .track{height:4px;border-radius:4px;background:var(--tr);margin-top:clamp(10px,1.8vh,16px);overflow:hidden}
 .card .fill{height:100%;width:0;border-radius:4px;background:var(--fg);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
 
 .road{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
