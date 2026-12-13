@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A dark, luxurious fan page counting Cristiano Ronaldo's career goals, with a big animated counter beside a cut-out photo of him celebrating in a red national-team shirt. Visitors see the total, a breakdown by club and country as bars, and a progress bar on the road to 1000 goals. Styled like a sports poster or a goal tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Cinzel:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050505;--ink:#f4f1ec;--mute:#9a958e;--red:#e01e2b;--deep:#7a0c14;--grn:#0e6b3a;--line:#1f1d1b;--card:#0d0c0b;--gut:clamp(24px,9vw,170px)}
 *{box-sizing:border-box;min-width:0}
@@ -33,9 +33,7 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
 .big7{position:absolute;z-index:-1;right:18%;bottom:-16vw;font-size:56vw;line-height:1;font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.06);pointer-events:none}
 .copy{--w0:clamp(230px,26vw,470px);--w1:clamp(258px,29vw,525px);flex:none;width:var(--w1);padding:48px 0;transform:translateY(calc((var(--w0) - var(--w1)) * .52 - 4vh))}
 .copy .l1,.copy .num,.copy .goal{display:block;white-space:nowrap;width:max-content}
-.copy .l1{display:flex!important;align-items:baseline;gap:.32em;color:#d9d4cd}
-.l1 .a{font-weight:800;color:var(--ink)}.l1 .b{font-weight:500}
-.l1 .rule{flex:1;height:2px;background:linear-gradient(90deg,var(--red),rgba(224,30,43,.55));align-self:center;transform:translateY(.06em)}
+.copy .l1{font-family:Cinzel,Georgia,serif;font-weight:500;color:#e6dfd4}
 .prog{margin-top:var(--g,28px);font-family:Inter,sans-serif}
 .prog .bar{height:4px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
 .prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--deep),var(--red));border-radius:4px;transition:width 2s cubic-bezier(.2,.7,.2,1) .4s}
@@ -117,7 +115,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 <div class="hero">
  <div class="wrap">
   <div class="copy d">
-   <div class="l1" aria-label="CR7 Scored"><span class="a">CR7</span><i class="rule"></i><span class="b">Scored</span></div>
+   <div class="l1">CR7 Scored</div>
    <div class="num" id="count" data-to="989" data-t="989">989</div>
    <div class="goal">Goooooooal</div>
    <div class="prog"><div class="bar"><i></i></div><div class="lab"><span>Road to 1,000</span><span><b>989</b> / 1000</span></div></div>
@@ -198,19 +196,17 @@ const fit=()=>{const W=copy.clientWidth;if(!W)return;
   Object.assign(l.style,{fontSize:fs+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
   met.set(l,[m.a*k,m.d*k]);
  }
- {const l=copy.querySelector('.l1'),A=l.querySelector('.a'),B=l.querySelector('.b'),fs=nf*.24,k=fs/100,fam=getComputedStyle(l).fontFamily;
-  const ma=scan('CR7',`800 200px ${fam}`),mb=scan('Scored',`500 200px ${fam}`);
-  cx.font=`500 100px ${fam}`;const adv=cx.measureText('Scored').width;
-  Object.assign(l.style,{fontSize:fs+'px',lineHeight:'1',width:W+'px',marginTop:'0',marginBottom:'0'});
-  A.style.marginLeft=-ma.l*k+'px';B.style.marginRight=-(adv-mb.l-mb.w)*k+'px';
-  met.set(l,[Math.max(ma.a,mb.a)*k,Math.max(ma.d,mb.d)*k]);}
+ {const l=copy.querySelector('.l1'),cs=getComputedStyle(l),t=l.textContent,LS=.08;
+  const m=scan(t,`${cs.fontWeight} 200px ${cs.fontFamily}`),fs=W/(m.w/100+LS*(t.length-1)),k=fs/100;
+  Object.assign(l.style,{fontSize:fs+'px',letterSpacing:LS*fs+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
+  met.set(l,[m.a*k,m.d*k]);}
  const order=['.l1','.num','.goal'].map(q=>copy.querySelector(q));
- const box=order.map(l=>{const mk=document.createElement('i');mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';(l.querySelector('.a')||l).append(mk);const b=mk.getBoundingClientRect().top,r=l.getBoundingClientRect();mk.remove();const [A,D]=met.get(l);return{t:b-A,b:b+D,bt:r.top,bb:r.bottom}});
+ const box=order.map(l=>{const mk=document.createElement('i');mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';l.append(mk);const b=mk.getBoundingClientRect().top,r=l.getBoundingClientRect();mk.remove();const [A,D]=met.get(l);return{t:b-A,b:b+D,bt:r.top,bb:r.bottom}});
  let prev=0;order.forEach((l,i)=>{const x=box[i];const s=i?box[i-1].b+box[i-1].s+G-x.t:x.bt-x.t;x.s=s;l.style.marginTop=(s-prev)+'px';prev=s});
  const last=box[2];order[2].style.marginBottom=-(last.bb-last.b)+'px';
 };
 const ro=new ResizeObserver(fit);ro.observe(copy);
-Promise.all(['500','800','900'].map(w=>document.fonts.load(`${w} 100px "Big Shoulders Display"`))).then(fit,fit);
+Promise.all([...['500','800','900'].map(w=>document.fonts.load(`${w} 100px "Big Shoulders Display"`)),document.fonts.load('500 100px Cinzel')]).then(fit,fit);
 document.fonts.ready.then(fit);
 requestAnimationFrame(()=>requestAnimationFrame(()=>copy.querySelector('.prog .bar i').style.width='98.9%'));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
