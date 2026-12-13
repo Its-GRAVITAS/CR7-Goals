@@ -31,7 +31,7 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(50% 70% at 20% 55%,rgba(224,30,43,.26),transparent 70%),radial-gradient(40% 60% at 85% 100%,rgba(224,30,43,.3),transparent 70%)}
 .hero .wrap{padding-left:calc(var(--gut)*1.4);padding-right:calc(var(--gut)*.55);min-height:calc(100svh - 64px);display:flex;align-items:center;justify-content:space-between;gap:24px}
 .big7{position:absolute;z-index:-1;right:18%;bottom:-16vw;font-size:56vw;line-height:1;font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.06);pointer-events:none}
-.copy{flex:none;width:clamp(230px,26vw,470px);padding:48px 0}
+.copy{--w0:clamp(230px,26vw,470px);--w1:clamp(258px,29vw,525px);flex:none;width:var(--w1);padding:48px 0;transform:translateY(calc((var(--w0) - var(--w1)) * .52))}
 .copy .l1,.copy .num,.copy .goal{display:block;white-space:nowrap;width:max-content}
 .copy .l1{font-weight:500;color:#d9d4cd}
 .copy .num{font-weight:900;background:linear-gradient(180deg,#fff 30%,#c9c3bb);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
@@ -87,7 +87,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 
 @media(max-width:860px){
  .hero .wrap{padding:0 var(--gut);flex-direction:column;min-height:auto;text-align:center}
- .copy{padding:40px 0 0;width:min(78%,340px);text-align:left}
+ .copy{padding:40px 0 0;width:min(84%,370px);text-align:left;transform:none}
  .copy p{margin:20px 0 0}
  .photo{flex:none;width:100%;justify-content:center}
  .photo img{max-width:520px}
