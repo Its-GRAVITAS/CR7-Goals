@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CR7 Scored</title>
+<meta name="claude:search" content="A dark, luxurious fan page counting Cristiano Ronaldo's career goals, with a big animated counter beside a photo of him celebrating in a red national-team shirt. Visitors see the total, a breakdown by club and country as bars, and a progress bar on the road to 1000 goals. Styled like a sports poster or a goal tracker, in Arabic with English headline lettering.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050505;--ink:#f4f1ec;--mute:#9a958e;--red:#e01e2b;--deep:#7a0c14;--grn:#0e6b3a;--line:#1f1d1b;--card:#0d0c0b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.en{font-family:"Big Shoulders Display",Impact,sans-serif;direction:ltr;unicode-bidi:isolate}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+header{position:sticky;top:0;z-index:5;background:rgba(5,5,5,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo{font-weight:900;font-size:30px;letter-spacing:.02em;text-decoration:none}
+.logo b{color:var(--red)}
+nav{display:flex;gap:clamp(12px,3vw,32px);font-size:15px;overflow-x:auto}
+nav a{text-decoration:none;color:var(--mute);white-space:nowrap;padding:10px 0;transition:color .2s}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+
+.hero{position:relative;min-height:calc(100svh - 64px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 70% at 22% 60%,rgba(224,30,43,.32),transparent 70%),radial-gradient(40% 50% at 10% 100%,rgba(14,107,58,.18),transparent 70%)}
+.hero .big7{position:absolute;z-index:-1;left:-2vw;bottom:-14vw;font-size:58vw;line-height:1;font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.06);pointer-events:none}
+.copy{padding:48px clamp(16px,6vw,96px);text-align:left}
+.copy .l1{font-size:clamp(40px,6vw,86px);font-weight:500;line-height:1}
+.copy .num{font-size:clamp(130px,19vw,280px);font-weight:900;line-height:.86;margin:.04em 0 .06em;background:linear-gradient(180deg,#fff 30%,#c9c3bb);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.copy .goal{font-size:clamp(40px,6vw,86px);font-weight:800;line-height:1;color:var(--red)}
+.goal span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-.08em)}}
+.copy p{font-family:Tajawal,sans-serif;direction:rtl;text-align:right;color:var(--mute);max-width:440px;margin:28px 0 0 auto;font-size:17px}
+.photo{position:relative;align-self:end;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.photo img{width:min(100%,720px);height:auto;display:block;-webkit-mask-image:linear-gradient(to top,transparent 0,#000 18%),linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to top,transparent 0,#000 18%),linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%);mask-composite:intersect;filter:contrast(1.05) saturate(1.08);animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(1.03)}}
+.photo::after{content:"";position:absolute;inset:auto 10% 0;height:40%;background:radial-gradient(50% 60% at 50% 100%,rgba(224,30,43,.35),transparent);z-index:-1}
+
+.band{background:var(--red);color:#fff}
+.band .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.stat{padding:34px 20px;border-inline-start:1px solid rgba(255,255,255,.22)}
+.stat:first-child{border:0}
+.stat b{display:block;font-size:clamp(48px,6vw,76px);font-weight:900;line-height:1}
+.stat span{font-size:15px;opacity:.9}
+
+section{padding:clamp(64px,9vw,120px) 0;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(32px,4.4vw,52px);line-height:1.1;margin:0 0 12px;font-weight:800}
+.lead{color:var(--mute);max-width:620px;margin:0 0 48px;font-size:17px}
+
+.rows{display:grid;gap:22px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 80px;align-items:center;gap:20px}
+.row .n{font-weight:700;font-size:17px}
+.row .n small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.track{height:14px;background:#151312;border-radius:8px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--deep),var(--red));transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.row.pt .fill{background:linear-gradient(90deg,#0a4a28,var(--grn) 50%,var(--red))}
+.row .v{font-size:36px;font-weight:800;text-align:left}
+
+.road{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
+.meter{position:relative;height:22px;border-radius:12px;background:#151312;overflow:hidden;margin:26px 0 12px}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--deep),var(--red) 70%,#ff5a5f);transition:width 1.8s cubic-bezier(.2,.7,.2,1)}
+.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+.left{font-size:clamp(110px,15vw,200px);font-weight:900;line-height:.85;color:var(--red);text-align:center}
+.left small{display:block;font-family:Tajawal,sans-serif;font-size:18px;font-weight:500;color:var(--ink);margin-top:16px;direction:rtl}
+
+.last{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.last div{background:var(--card);padding:30px 26px}
+.last b{display:block;font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.1;margin-bottom:6px}
+.last span{color:var(--mute);font-size:15px}
+.last .hl b{color:var(--red)}
+
+footer{padding:48px 0 64px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
+footer .logo{font-size:44px;color:var(--ink)}
+footer ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
+
+@media(max-width:860px){
+ .hero{grid-template-columns:1fr;min-height:auto}
+ .copy{padding:40px 20px 0;text-align:center}
+ .copy p{margin:20px auto 0;text-align:center}
+ .photo img{width:min(92%,520px)}
+ .band .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat:nth-child(3){border:0}
+ .road{grid-template-columns:1fr}
+ .last{grid-template-columns:1fr}
+ nav a:not(.k){display:none}
+}
+@media(max-width:520px){.row{grid-template-columns:96px minmax(0,1fr) 56px;gap:12px}.row .v{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="logo en" href="#top">CR<b>7</b></a>
+ <nav><a class="k" href="#numbers">الأرقام</a><a href="#clubs">الأندية</a><a class="k" href="#road">الطريق للألف</a><a href="#last">آخر هدف</a></nav>
+</div></header>
+
+<main id="top">
+<div class="hero">
+ <div class="big7 en" aria-hidden="true">7</div>
+ <div class="copy en">
+  <div class="l1">CR7 Scored</div>
+  <div class="num" id="count" data-to="989">989</div>
+  <div class="goal" aria-label="Goooooooal">G<span>o</span><span>o</span><span>o</span><span>o</span><span>o</span><span>o</span><span>o</span><span>o</span>al</div>
+  <p>كريستيانو رونالدو، الهدّاف التاريخي لكرة القدم. هدف بعد هدف، والرقم ما يوقف.</p>
+ </div>
+ <div class="photo"><img src="ronaldo.webp" alt="كريستيانو رونالدو يحتفل بقميص منتخب البرتغال" width="920" height="880"></div>
+</div>
+
+<div class="band" id="numbers"><div class="wrap">
+ <div class="stat"><b class="en">989</b><span>هدف رسمي في مسيرته</span></div>
+ <div class="stat"><b class="en">146</b><span>هدف مع منتخب البرتغال</span></div>
+ <div class="stat"><b class="en">450</b><span>هدف مع ريال مدريد</span></div>
+ <div class="stat"><b class="en">11</b><span>هدف باقي على الألف</span></div>
+</div></div>
+
+<section id="clubs"><div class="wrap">
+ <h2>ريال مدريد صنع نص الحكاية</h2>
+ <p class="lead">٤٥٠ هدف بالقميص الأبيض لحالها تقارب نص أهدافه. هذا توزيع الـ٩٨٩ هدف بين الأندية والمنتخب.</p>
+ <div class="rows" id="rows"></div>
+</div></section>
+
+<section id="road"><div class="wrap road">
+ <div>
+  <h2>١١ هدف ويدخل التاريخ</h2>
+  <p class="lead" style="margin-bottom:0">ما في لاعب وصل ١٠٠٠ هدف رسمي. رونالدو قطع ٩٨٫٩٪ من الطريق.</p>
+  <div class="meter" role="img" aria-label="989 من 1000"><i id="meter"></i></div>
+  <div class="ticks en"><span>0</span><span>500</span><span>1000</span></div>
+ </div>
+ <div class="left en">11<small>هدف متبقي</small></div>
+</div></section>
+
+<section id="last"><div class="wrap">
+ <h2>الهدف رقم ٩٨٩ جا في ديربي الرياض</h2>
+ <p class="lead">سجّل وصنع هدف الفوز، والنصر تساوى مع الهلال في صدارة الدوري.</p>
+ <div class="last">
+  <div class="hl"><b class="en">2 – 1</b><span>النصر ضد الشباب</span></div>
+  <div><b>١٢ ديسمبر ٢٠٢٦</b><span>الأول بارك، الرياض</span></div>
+  <div><b class="en">13</b><span>هدف له هذا الموسم في كل البطولات</span></div>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <div><a class="logo en" href="#top">CR<b style="color:var(--red)">7</b></a><div>صفحة معجبين غير رسمية. الأرقام محدّثة حتى ١٢ ديسمبر ٢٠٢٦.</div></div>
+ <div>المصادر
+  <ul>
+   <li><a href="https://www.dailywaadaa.com/football/2026/12/12/ronaldo-scores-989th-career-goal-and-sets-up-winner-to-put-al-nassr-level-at-the-top">Daily Waadaa: الهدف ٩٨٩</a></li>
+   <li><a href="https://www.thedailyjagran.com/sports/news/cristiano-ronaldo-al-nassr-portugal-12-goals-away-from-1000-clubwise-breakdown-of-his-988-goals-10338796">Daily Jagran: توزيع الأهداف</a></li>
+   <li><a href="https://www.espn.com/soccer/story/_/id/46751020/cristiano-ronaldo-goal-tracker-road-1000-career-goals">ESPN: الطريق للألف</a></li>
+  </ul>
+ </div>
+</div></footer>
+
+<script>
+{
+const data=[
+ ["ريال مدريد","2009–2018",450],
+ ["البرتغال","المنتخب",146,"pt"],
+ ["مانشستر يونايتد","فترتين",145],
+ ["النصر","2023 – الآن",142],
+ ["يوفنتوس","2018–2021",101],
+ ["سبورتنغ","2002–2003",5]
+];
+const max=450,rows=document.getElementById('rows');
+rows.innerHTML=data.map(([n,s,v,c])=>`<div class="row ${c||''}"><div class="n">${n}<small>${s}</small></div><div class="track"><div class="fill" data-w="${v/max*100}"></div></div><div class="v en">${v}</div></div>`).join('');
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el=document.getElementById('count'),to=+el.dataset.to;
+if(!reduce){
+ const t0=performance.now(),dur=2200;
+ const tick=t=>{const p=Math.min(1,(t-t0)/dur),e=1-(1-p)**4;el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(tick)};
+ el.textContent='0';requestAnimationFrame(tick);
+}
+
+const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;
+ e.target.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');
+ const m=e.target.querySelector('#meter');if(m)m.style.width='98.9%';
+ io.unobserve(e.target)}},{threshold:.25});
+io.observe(document.getElementById('clubs'));io.observe(document.getElementById('road'));
+}
+</script>
+</body>
+</html>
