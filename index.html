@@ -19,7 +19,9 @@ a{color:inherit}
 .d{font-family:"Big Shoulders Display",Impact,sans-serif}
 .wrap{max-width:1440px;margin:0 auto;padding:0 var(--gut)}
 
-header{position:sticky;top:0;z-index:5;background:rgba(5,5,5,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header{position:fixed;top:0;left:0;right:0;z-index:5;transition:transform .35s ease,opacity .35s ease;background:rgba(5,5,5,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+html.top header{transform:translateY(-100%);opacity:0;pointer-events:none}
+main{padding-top:65px}
 header .wrap{max-width:none;padding-left:calc(var(--gut)*1.4);padding-right:calc(var(--gut)*.55);display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
 .logo{font-weight:900;font-size:30px;letter-spacing:.02em;text-decoration:none}
 .logo b{color:var(--red)}
@@ -89,8 +91,7 @@ footer ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
 footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 
 @media(max-width:860px){
- header{position:fixed;left:0;right:0;transition:transform .35s ease,opacity .35s ease}
- html.top header{transform:translateY(-100%);opacity:0;pointer-events:none}
+ main{padding-top:0}
  header .wrap,.hero .wrap{padding:0 var(--gut)}
  .hero .wrap{flex-direction:column;min-height:auto;text-align:center}
  .copy{padding:40px 0 0;width:min(84%,370px);text-align:left;transform:none}
