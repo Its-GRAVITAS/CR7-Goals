@@ -198,7 +198,7 @@ html[dir=rtl] .ic{-webkit-mask-image:linear-gradient(to left,#000 86%,transparen
 html[dir=rtl] .ic.end{-webkit-mask-image:none;mask-image:none}
 html[dir=rtl] .arr svg{transform:scaleX(-1)}
 html[dir=rtl] .vid .yr{left:auto;right:16px}html[dir=rtl] .vid .rk{right:auto;left:14px}html[dir=rtl] .vid .rec{left:auto;right:14px}
-html[dir=rtl] .icb .fx2 i{margin-right:0;margin-left:6px}
+html[dir=rtl] .icb .fx2 i{display:block;margin:0 0 2px;font-size:13px}
 html[dir=rtl] .card .v span{margin-left:0;margin-right:8px}
 html[dir=rtl] .lb .x{right:auto;left:18px}
 
@@ -343,10 +343,10 @@ const fit=()=>{const W=copy.clientWidth;if(!W)return;
   Object.assign(l.style,{fontSize:fs+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
   met.set(l,[m.a*k,m.d*k]);}
  for(const [q,pre,ch,suf] of LINES){
-  const l=copy.querySelector(q),cs=getComputedStyle(l);let fs=nf*.335,k=fs/100;const f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
-  let best;for(let n=1;n<24;n++){const t=pre+ch.repeat(n)+suf,m=scan(t,f),d=W-m.w*k;if(!best||Math.abs(d)<Math.abs(best.d))best={t,m,d}}
-  let {t,m,d}=best;if(AR){fs*=W/(m.w*k);k=fs/100;d=0}if(q=='.l1'){const c=t.indexOf(' ');l.innerHTML=t.slice(0,c)+'<span class="dim">'+t.slice(c)+'</span>'}else l.textContent=t;
-  Object.assign(l.style,{fontSize:fs+'px',letterSpacing:d/(t.length-1)+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
+  const l=copy.querySelector(q),cs=getComputedStyle(l);let fs=nf*(AR?.29:.335),k=fs/100;const f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
+  let best;for(let n=AR?0:1;n<24;n++){const t=pre+ch.repeat(n)+suf,m=scan(t,f),d=W-m.w*k;if(!best||Math.abs(d)<Math.abs(best.d))best={t,m,d}}
+  let {t,m,d}=best,ws=0;if(AR){if(q=='.l1'&&d>0){ws=d;d=0}else{fs*=W/(m.w*k);k=fs/100;d=0}}if(q=='.l1'){const c=t.indexOf(' ');l.innerHTML=t.slice(0,c)+'<span class="dim">'+t.slice(c)+'</span>'}else l.textContent=t;
+  Object.assign(l.style,{fontSize:fs+'px',wordSpacing:ws+'px',letterSpacing:d/(t.length-1)+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
   met.set(l,[m.a*k,m.d*k]);}
  const order=['.l1','.num','.goal'].map(q=>copy.querySelector(q));
  const box=order.map(l=>{const mk=document.createElement('i');mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';l.append(mk);const b=mk.getBoundingClientRect().top,r=l.getBoundingClientRect();mk.remove();const [A,D]=met.get(l);return{t:b-A,b:b+D,bt:r.top,bb:r.bottom}});

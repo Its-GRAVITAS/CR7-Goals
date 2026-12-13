@@ -198,7 +198,7 @@ html[dir=rtl] .ic{-webkit-mask-image:linear-gradient(to left,#000 86%,transparen
 html[dir=rtl] .ic.end{-webkit-mask-image:none;mask-image:none}
 html[dir=rtl] .arr svg{transform:scaleX(-1)}
 html[dir=rtl] .vid .yr{left:auto;right:16px}html[dir=rtl] .vid .rk{right:auto;left:14px}html[dir=rtl] .vid .rec{left:auto;right:14px}
-html[dir=rtl] .icb .fx2 i{margin-right:0;margin-left:6px}
+html[dir=rtl] .icb .fx2 i{display:block;margin:0 0 2px;font-size:13px}
 html[dir=rtl] .card .v span{margin-left:0;margin-right:8px}
 html[dir=rtl] .lb .x{right:auto;left:18px}
 
@@ -343,10 +343,10 @@ const fit=()=>{const W=copy.clientWidth;if(!W)return;
   Object.assign(l.style,{fontSize:fs+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
   met.set(l,[m.a*k,m.d*k]);}
  for(const [q,pre,ch,suf] of LINES){
-  const l=copy.querySelector(q),cs=getComputedStyle(l);let fs=nf*.335,k=fs/100;const f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
-  let best;for(let n=1;n<24;n++){const t=pre+ch.repeat(n)+suf,m=scan(t,f),d=W-m.w*k;if(!best||Math.abs(d)<Math.abs(best.d))best={t,m,d}}
-  let {t,m,d}=best;if(AR){fs*=W/(m.w*k);k=fs/100;d=0}if(q=='.l1'){const c=t.indexOf(' ');l.innerHTML=t.slice(0,c)+'<span class="dim">'+t.slice(c)+'</span>'}else l.textContent=t;
-  Object.assign(l.style,{fontSize:fs+'px',letterSpacing:d/(t.length-1)+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
+  const l=copy.querySelector(q),cs=getComputedStyle(l);let fs=nf*(AR?.29:.335),k=fs/100;const f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
+  let best;for(let n=AR?0:1;n<24;n++){const t=pre+ch.repeat(n)+suf,m=scan(t,f),d=W-m.w*k;if(!best||Math.abs(d)<Math.abs(best.d))best={t,m,d}}
+  let {t,m,d}=best,ws=0;if(AR){if(q=='.l1'&&d>0){ws=d;d=0}else{fs*=W/(m.w*k);k=fs/100;d=0}}if(q=='.l1'){const c=t.indexOf(' ');l.innerHTML=t.slice(0,c)+'<span class="dim">'+t.slice(c)+'</span>'}else l.textContent=t;
+  Object.assign(l.style,{fontSize:fs+'px',wordSpacing:ws+'px',letterSpacing:d/(t.length-1)+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
   met.set(l,[m.a*k,m.d*k]);}
  const order=['.l1','.num','.goal'].map(q=>copy.querySelector(q));
  const box=order.map(l=>{const mk=document.createElement('i');mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';l.append(mk);const b=mk.getBoundingClientRect().top,r=l.getBoundingClientRect();mk.remove();const [A,D]=met.get(l);return{t:b-A,b:b+D,bt:r.top,bb:r.bottom}});
@@ -368,16 +368,16 @@ if(!reduce){
 
 
 const IC=[
-["y3GF8fzegGE","2018","المقصّية","يوفنتوس 0–3 ريال مدريد","ربع نهائي دوري أبطال أوروبا · 3 أبريل 2018 · تورينو","جعلها 2–0 وأسكت تورينو. جماهير يوفنتوس وقفت تصفّق له، وأكمل ريال مدريد طريقه حتى اللقب."],
-["7H56QszsqsI","2009","صاروخية الـ40 ياردة","بورتو 0–1 مانشستر يونايتد","ربع نهائي دوري أبطال أوروبا · 15 أبريل 2009 · بورتو","هدف المباراة الوحيد، أهّل يونايتد إلى نصف النهائي ونال أول جائزة بوشكاش في التاريخ."],
-["tyOAI39mnvg","2018","ركلة حرة في شباك إسبانيا","البرتغال 3–3 إسبانيا","دور المجموعات بكأس العالم · 15 يونيو 2018 · سوتشي","تعادل في الدقيقة 88 أكمل به الهاتريك، وانتزع نقطة من بطل العالم 2010."],
-["khE3qBpFWEQ","2016","طار فوق ويلز","البرتغال 2–0 ويلز","نصف نهائي كأس أمم أوروبا · 6 يوليو 2016 · ليون","رأسية من علوٍّ شاهق فكّت التعادل، عادل بها رقم بلاتيني في اليورو، وقاد البرتغال إلى نهائي توّجت بلقبه."],
+["y3GF8fzegGE","2018","المقصّية","يوفنتوس 0–3 ريال مدريد","ربع نهائي دوري أبطال أوروبا · 3 أبريل 2018 · تورينو","رفع النتيجة إلى 2–0 وأسكت ملعب تورينو، فوقفت جماهير يوفنتوس تصفّق له، ثم أكمل ريال مدريد طريقه إلى اللقب."],
+["7H56QszsqsI","2009","صاروخية الـ40 ياردة","بورتو 0–1 مانشستر يونايتد","ربع نهائي دوري أبطال أوروبا · 15 أبريل 2009 · بورتو","الهدف الوحيد في المباراة، أهّل مانشستر يونايتد إلى نصف النهائي، ونال أول جائزة بوشكاش في التاريخ."],
+["tyOAI39mnvg","2018","ركلة حرة في شباك إسبانيا","البرتغال 3–3 إسبانيا","دور المجموعات بكأس العالم · 15 يونيو 2018 · سوتشي","هدف التعادل في الدقيقة 88، أكمل به الهاتريك وانتزع نقطة من إسبانيا بطلة العالم 2010."],
+["khE3qBpFWEQ","2016","طار فوق ويلز","البرتغال 2–0 ويلز","نصف نهائي كأس أمم أوروبا · 6 يوليو 2016 · ليون","رأسية من علوٍّ شاهق افتتحت التسجيل، عادل بها رقم بلاتيني في اليورو، وقاد البرتغال إلى النهائي الذي توّجت بلقبه."],
 ["fWiXrWh2eOI","2008","ركلة بورتسموث الحرة","مانشستر يونايتد 2–0 بورتسموث","الدوري الإنجليزي · 30 يناير 2008 · أولد ترافورد","هدفه الثاني في المباراة حسم الفوز، وعرّف العالم بالركلة الحرة المتراقصة."],
-["MgMlnuWX794","2019","هاتريك أتلتيكو","يوفنتوس 3–0 أتلتيكو مدريد","ثمن نهائي دوري أبطال أوروبا · 12 مارس 2019 · تورينو","يوفنتوس خسر الذهاب 2–0، فقلب المواجهة وحده بأهدافه الثلاثة."],
-["Rtsp6KrRE8I","2017","ثنائية كارديف","يوفنتوس 1–4 ريال مدريد","نهائي دوري أبطال أوروبا · 3 يونيو 2017 · كارديف","افتتح التسجيل وأضاف الثالث، ليصبح ريال مدريد أول فريق يحتفظ بلقب دوري الأبطال."],
-["m47Wd-U4Br8","2008","رأسية موسكو","مانشستر يونايتد 1–1 تشيلسي","نهائي دوري أبطال أوروبا · 21 مايو 2008 · موسكو","هدف افتتاح النهائي، وفاز بعده يونايتد بركلات الترجيح ورفع كأس أوروبا للمرة الثالثة."],
-["saf6aPhUMIk","2024","الهدف 900","البرتغال 2–1 كرواتيا","دوري الأمم الأوروبية · 5 سبتمبر 2024 · لشبونة","جعلها 2–0 وكان هدف الفوز، وأصبح أول لاعب في التاريخ يبلغ 900 هدف رسمي."],
-["Ji021RYgGXQ","2014","العاشرة","ريال مدريد 4–1 أتلتيكو مدريد","نهائي دوري أبطال أوروبا · 24 مايو 2014 · لشبونة","ركلة جزاء في الوقت الإضافي ختمت لقب ريال العاشر، ورفعت رصيده إلى رقم قياسي: 17 هدفاً في نسخة واحدة."]];
+["MgMlnuWX794","2019","هاتريك أتلتيكو","يوفنتوس 3–0 أتلتيكو مدريد","ثمن نهائي دوري أبطال أوروبا · 12 مارس 2019 · تورينو","خسر يوفنتوس الذهاب بهدفين دون رد، فسجّل رونالدو الأهداف الثلاثة وحده وقلب المواجهة."],
+["Rtsp6KrRE8I","2017","ثنائية كارديف","يوفنتوس 1–4 ريال مدريد","نهائي دوري أبطال أوروبا · 3 يونيو 2017 · كارديف","افتتح التسجيل وأضاف الهدف الثالث، ليصبح ريال مدريد أول فريق يحتفظ بلقب دوري الأبطال."],
+["m47Wd-U4Br8","2008","رأسية موسكو","مانشستر يونايتد 1–1 تشيلسي","نهائي دوري أبطال أوروبا · 21 مايو 2008 · موسكو","افتتح التسجيل في النهائي، ثم فاز يونايتد بركلات الترجيح ورفع كأس أوروبا للمرة الثالثة."],
+["saf6aPhUMIk","2024","الهدف 900","البرتغال 2–1 كرواتيا","دوري الأمم الأوروبية · 5 سبتمبر 2024 · لشبونة","رفع النتيجة إلى 2–0 وكان هدف الفوز، وأصبح به أول لاعب في التاريخ يبلغ 900 هدف رسمي."],
+["Ji021RYgGXQ","2014","العاشرة","ريال مدريد 4–1 أتلتيكو مدريد","نهائي دوري أبطال أوروبا · 24 مايو 2014 · لشبونة","ركلة جزاء في الوقت الإضافي ختمت لقب ريال مدريد العاشر، ورفعت رصيده إلى رقم قياسي: 17 هدفاً في نسخة واحدة."]];
 // Second where each goal happens in its video. When set, the card loops only the goal and the player opens on it.
 const START={};
 const icUl=document.getElementById('ic');
