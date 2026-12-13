@@ -63,13 +63,12 @@ section{padding:clamp(64px,9vw,120px) 0;border-bottom:1px solid var(--line)}
 h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(36px,4.6vw,56px);line-height:1.05;margin:0 0 12px;font-weight:800}
 .lead{color:var(--mute);max-width:620px;margin:0 0 48px;font-size:17px}
 
-.rows{display:grid;gap:22px}
+.rows{display:grid;gap:12px}
 .row{display:grid;grid-template-columns:180px minmax(0,1fr) 80px;align-items:center;gap:20px}
 .row .n{font-weight:600;font-size:17px}
 .row .n small{display:block;color:var(--mute);font-weight:400;font-size:13px}
 .track{height:14px;background:#151312;border-radius:8px;overflow:hidden}
 .fill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--deep),var(--red));transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
-.row.pt .fill{background:linear-gradient(90deg,#0a4a28,var(--grn) 50%,var(--red))}
 .row .v{font-size:36px;font-weight:800;text-align:right}
 
 .road{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
@@ -175,15 +174,15 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 <script>
 {
 const data=[
- ["Real Madrid","2009–2018",450],
- ["Portugal","National team",146,"pt"],
- ["Manchester United","Two spells",145],
- ["Al Nassr","2023 – present",142],
- ["Juventus","2018–2021",101],
- ["Sporting CP","2002–2003",5]
+ ["Real Madrid","2009–2018",450,"#c9a227,#ffffff"],
+ ["Portugal","National team",146,"#046a38,#da291c"],
+ ["Manchester United","Two spells",145,"#da291c,#fbe122"],
+ ["Al Nassr","2023 – present",142,"#1f4fbf,#fcd116"],
+ ["Juventus","2018–2021",101,"#6b6b6b,#ffffff"],
+ ["Sporting CP","2002–2003",5,"#008057,#9be3bf"]
 ];
 const max=450,rows=document.getElementById('rows');
-rows.innerHTML=data.map(([n,s,v,c])=>`<div class="row ${c||''}"><div class="n">${n}<small>${s}</small></div><div class="track"><div class="fill" data-w="${v/max*100}"></div></div><div class="v d">${v}</div></div>`).join('');
+rows.innerHTML=data.map(([n,s,v,c])=>`<div class="row"><div class="n">${n}<small>${s}</small></div><div class="track"><div class="fill" data-w="${v/max*100}" style="background:linear-gradient(90deg,${c})"></div></div><div class="v d">${v}</div></div>`).join('');
 
 const copy=document.querySelector('.copy'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 cv.width=2400;cv.height=500;
