@@ -20,7 +20,7 @@ a{color:inherit}
 .wrap{max-width:1440px;margin:0 auto;padding:0 var(--gut)}
 
 header{position:sticky;top:0;z-index:5;background:rgba(5,5,5,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+header .wrap{max-width:none;padding-left:calc(var(--gut)*1.4);padding-right:calc(var(--gut)*.55);display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
 .logo{font-weight:900;font-size:30px;letter-spacing:.02em;text-decoration:none}
 .logo b{color:var(--red)}
 nav{display:flex;gap:clamp(14px,3vw,36px);font-size:15px}
@@ -29,21 +29,19 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
 
 .hero{position:relative;overflow:hidden;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(50% 70% at 20% 55%,rgba(224,30,43,.26),transparent 70%),radial-gradient(40% 60% at 85% 100%,rgba(224,30,43,.3),transparent 70%)}
-.hero .wrap{padding-left:calc(var(--gut)*1.4);padding-right:calc(var(--gut)*.55);min-height:calc(100svh - 64px);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.hero .wrap{max-width:none;padding-left:calc(var(--gut)*1.4);padding-right:calc(var(--gut)*.55);min-height:calc(100svh - 64px);display:flex;align-items:center;justify-content:space-between;gap:24px}
 .big7{position:absolute;z-index:-1;right:18%;bottom:-16vw;font-size:56vw;line-height:1;font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.06);pointer-events:none}
-.copy{--w0:clamp(230px,26vw,470px);--w1:clamp(258px,29vw,525px);flex:none;width:var(--w1);padding:48px 0;transform:translateY(calc((var(--w0) - var(--w1)) * .52))}
+.copy{--w0:clamp(230px,26vw,470px);--w1:clamp(258px,29vw,525px);flex:none;width:var(--w1);padding:48px 0;transform:translateY(calc((var(--w0) - var(--w1)) * .52 - 4vh))}
 .copy .l1,.copy .num,.copy .goal{display:block;white-space:nowrap;width:max-content}
 .copy .l1{font-weight:500;color:#d9d4cd}
-.copy .num{font-weight:900;background:linear-gradient(180deg,#fff 30%,#c9c3bb);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.copy .num{font-weight:900;background:linear-gradient(180deg,#fff 30%,#c9c3bb);-webkit-background-clip:text;background-clip:text;color:transparent}
 .copy .goal{font-weight:800;color:var(--red);white-space:nowrap}
-.goal span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
-.goal span:nth-child(2n){animation-delay:.2s}
 @keyframes bob{50%{transform:translateY(-.08em)}}
 .copy p{font-family:Inter,sans-serif;color:var(--mute);margin:24px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);font-size:15px;line-height:1.5}
 .copy p b{color:var(--ink);font-weight:600}
-.photo{position:relative;flex:0 1 50%;align-self:flex-end;display:flex;justify-content:flex-end}
+.photo{position:relative;flex:1 1 0;align-self:flex-end;display:flex;justify-content:flex-end}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(to top,var(--bg),transparent);pointer-events:none}
-.photo img{width:100%;max-width:760px;max-height:calc(100svh - 110px);object-fit:contain;object-position:right bottom;height:auto;display:block;animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}
+.photo img{width:100%;max-width:1000px;max-height:calc(100svh - 100px);object-fit:contain;object-position:right bottom;height:auto;display:block;animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(40px)}}
 
 .band{background:var(--red);color:#fff}
@@ -86,7 +84,8 @@ footer ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
 footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 
 @media(max-width:860px){
- .hero .wrap{padding:0 var(--gut);flex-direction:column;min-height:auto;text-align:center}
+ header .wrap,.hero .wrap{padding:0 var(--gut)}
+ .hero .wrap{flex-direction:column;min-height:auto;text-align:center}
  .copy{padding:40px 0 0;width:min(84%,370px);text-align:left;transform:none}
  .copy p{margin:20px 0 0}
  .photo{flex:none;width:100%;justify-content:center}
@@ -113,7 +112,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
   <div class="copy d">
    <div class="l1">CR7 Scored</div>
    <div class="num" id="count" data-to="989" data-t="989">989</div>
-   <div class="goal" aria-label="Goooooooal">G<span>o</span><span>o</span><span>o</span><span>o</span><span>o</span><span>o</span><span>o</span><span>o</span>al</div>
+   <div class="goal">Goooooooal</div>
   </div>
   <div class="photo"><img src="ronaldo.webp" alt="Cristiano Ronaldo celebrating in a Portugal shirt" width="1064" height="1234"></div>
  </div>
@@ -176,20 +175,24 @@ const data=[
 const max=450,rows=document.getElementById('rows');
 rows.innerHTML=data.map(([n,s,v,c])=>`<div class="row ${c||''}"><div class="n">${n}<small>${s}</small></div><div class="track"><div class="fill" data-w="${v/max*100}"></div></div><div class="v d">${v}</div></div>`).join('');
 
-const copy=document.querySelector('.copy'),cx=document.createElement('canvas').getContext('2d');
+const copy=document.querySelector('.copy'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+cv.width=2400;cv.height=500;
+const scan=(t,font)=>{cx.clearRect(0,0,2400,500);cx.font=font;cx.textBaseline='alphabetic';cx.fillStyle='#000';cx.fillText(t,200,360);
+ const d=cx.getImageData(0,0,2400,500).data;let x0=2400,x1=-1,y0=500,y1=-1;
+ for(let y=0;y<500;y++)for(let x=0;x<2400;x++)if(d[(y*2400+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ return{l:(x0-200)/2,w:(x1+1-x0)/2,a:(360-y0)/2,d:(y1+1-360)/2}};
 const fit=()=>{const W=copy.clientWidth;if(!W)return;
- const G=W*.075,ls=['.num','.goal','.l1'].map(q=>copy.querySelector(q));let nf=0;const met=new Map;
- for(const l of ls){
-  const cs=getComputedStyle(l),t=l.dataset.t||l.textContent,top=l.classList.contains('l1');
-  cx.font=`${cs.fontWeight} 100px ${cs.fontFamily}`;
-  const m=cx.measureText(t),ink=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
-  const fs=top?nf*.24:100*W/ink,k=fs/100;if(!top&&!nf)nf=fs;
-  Object.assign(l.style,{fontSize:fs+'px',letterSpacing:(top?(W-ink*k)/(t.length-1):0)+'px',lineHeight:'1',marginLeft:m.actualBoundingBoxLeft*k+'px',marginTop:'0',marginBottom:'0'});
-  met.set(l,[m.actualBoundingBoxAscent*k,m.actualBoundingBoxDescent*k]);
+ const G=W*.075;let nf=0;const met=new Map;
+ for(const q of ['.num','.goal','.l1']){
+  const l=copy.querySelector(q),cs=getComputedStyle(l),t=l.dataset.t||l.textContent,top=q=='.l1';
+  const m=scan(t,`${cs.fontWeight} 200px ${cs.fontFamily}`);
+  const fs=top?nf*.24:100*W/m.w,k=fs/100;if(!top)nf=nf||fs;
+  Object.assign(l.style,{fontSize:fs+'px',letterSpacing:(top?(W-m.w*k)/(t.length-1):0)+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
+  met.set(l,[m.a*k,m.d*k]);
  }
  const order=['.l1','.num','.goal'].map(q=>copy.querySelector(q));
  const box=order.map(l=>{const mk=document.createElement('i');mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';l.append(mk);const b=mk.getBoundingClientRect().top,r=l.getBoundingClientRect();mk.remove();const [A,D]=met.get(l);return{t:b-A,b:b+D,bt:r.top,bb:r.bottom}});
- let prev=0;order.forEach((l,i)=>{const x=box[i];let s=i?box[i-1].b+box[i-1].s+G-x.t:x.bt-x.t;x.s=s;l.style.marginTop=(s-prev)+'px';prev=s});
+ let prev=0;order.forEach((l,i)=>{const x=box[i];const s=i?box[i-1].b+box[i-1].s+G-x.t:x.bt-x.t;x.s=s;l.style.marginTop=(s-prev)+'px';prev=s});
  const last=box[2];order[2].style.marginBottom=-(last.bb-last.b)+'px';
 };
 const ro=new ResizeObserver(fit);ro.observe(copy);
