@@ -1,5 +1,6 @@
 # CR7 Goals
 
-A dark, luxurious fan page tracking Cristiano Ronaldo's official career goals (989 as of 12 December 2026), with an animated counter, a goals-by-club breakdown, and a road-to-1000 meter.
+A fan page tracking Cristiano Ronaldo's official career goals.
+Animated goal counter, goals by club, and a road-to-1000 meter.
 
-Open `index.html` in a browser.
+Live site: https://its-gravitas.github.io/CR7-Goals/ · Made by GRAVITAS
