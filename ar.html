@@ -243,7 +243,7 @@ html[dir=rtl] .lb .x{right:auto;left:18px}
 <div class="band" id="numbers"><div class="wrap">
  <div class="stat"><b class="d">146</b><span>هدفاً مع البرتغال</span></div>
  <div class="stat"><b class="d">843</b><span>هدفاً مع الأندية</span></div>
- <div class="stat"><b class="d">11</b><span>أهداف تفصله عن الألف</span></div>
+ <div class="stat"><b class="d">11</b><span>هدفاً تفصله عن الألف</span></div>
 </div></div>
 
 <section id="iconic"><div class="wrap">
@@ -323,7 +323,7 @@ const past=[
 ];
 document.getElementById('past').innerHTML=past.map(([d,m,o,c,r,h,g],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">ضد ${o}<small>${c} · ${h?'على أرضه':'خارج أرضه'} · فوز</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');
 const rows=document.getElementById('rows');
-rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>هدفاً · ${(v/989*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/989*100}"></div></div></div>`).join('');
+rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>${(r=>r>=3&&r<=10?'أهداف':r<=2?'هدف':'هدفاً')(v%100)} · ${(v/989*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/989*100}"></div></div></div>`).join('');
 
 const copy=document.querySelector('.copy'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 cv.width=2400;cv.height=500;
