@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CR7 سجّل</title>
+<meta name="claude:search" content="A dark, luxurious fan page counting Cristiano Ronaldo's career goals, with a big animated counter beside a cut-out photo of him celebrating in a red national-team shirt. Visitors see the total, a breakdown by club and country as bars, and a progress bar on the road to 1000 goals. Styled like a sports poster or a goal tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Inter:wght@400;500;600&family=Alexandria:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050505;--ink:#f4f1ec;--mute:#9a958e;--red:#e01e2b;--deep:#7a0c14;--grn:#0e6b3a;--line:#1f1d1b;--card:#0d0c0b;--gut:clamp(24px,9vw,170px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+body{-ms-overflow-style:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.d{font-family:"Big Shoulders Display",Alexandria,Impact,sans-serif}
+.wrap{margin:0 auto;padding:0 calc(var(--gut)*.95)}
+
+header{position:fixed;top:0;left:0;right:0;z-index:5;transition:transform .35s ease,opacity .35s ease;background:rgba(5,5,5,.78);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+html.top header{transform:translateY(-100%);opacity:0;pointer-events:none}
+main{padding-top:65px}
+header .wrap{display:flex;align-items:center;justify-content:flex-start;height:56px;gap:clamp(14px,3vw,36px)}
+.logo{font-weight:900;font-size:30px;letter-spacing:.02em;text-decoration:none}
+.logo b{color:var(--red)}
+nav{display:flex;gap:clamp(14px,3vw,36px);font-size:15px}
+nav a{text-decoration:none;color:var(--mute);white-space:nowrap;padding:10px 0;transition:color .2s}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+.lang{margin-inline-start:auto;flex:none;display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);text-decoration:none;border:1px solid #2c2926;border-radius:999px;padding:6px 14px 6px 12px;transition:border-color .2s,background .2s}
+.lang:hover,.lang:focus-visible{border-color:var(--red);background:#140808}
+.lang svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6;opacity:.8}
+
+.hero{position:relative;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(50% 70% at 20% 55%,rgba(224,30,43,.26),transparent 70%),radial-gradient(40% 60% at 85% 100%,rgba(224,30,43,.3),transparent 70%)}
+.hero .wrap{max-width:none;padding-left:calc(var(--gut)*1.4);padding-right:calc(var(--gut)*.55);min-height:calc(100svh - 64px);display:flex;align-items:center;justify-content:space-between;gap:24px}
+.big7{position:absolute;z-index:-1;right:18%;bottom:-16vw;font-size:56vw;line-height:1;font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.06);pointer-events:none}
+.copy{--w0:clamp(230px,26vw,470px);--w1:clamp(258px,29vw,525px);flex:none;width:var(--w1);padding:48px 0;transform:translateY(calc((var(--w0) - var(--w1)) * .52 - 1.5vh))}
+.copy .l1,.copy .num,.copy .goal{display:block;white-space:nowrap;width:max-content}
+.copy .l1{font-weight:500;color:#f4f1ec}
+.l1 .dim{opacity:.6}
+.prog{margin-top:var(--g,28px);font-family:Inter,"IBM Plex Sans Arabic",sans-serif}
+.prog .bar{height:4px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--deep),var(--red));border-radius:4px;transition:width 2s cubic-bezier(.2,.7,.2,1) .4s}
+.prog .lab{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--mute)}
+.prog b{color:var(--ink);font-weight:600}
+.copy .num{font-weight:900;background:linear-gradient(180deg,#fff 30%,#c9c3bb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.copy .goal{font-weight:800;color:var(--red);white-space:nowrap}
+@keyframes bob{50%{transform:translateY(-.08em)}}
+.copy p{font-family:Inter,"IBM Plex Sans Arabic",sans-serif;color:var(--mute);margin:24px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);font-size:15px;line-height:1.5}
+.copy p b{color:var(--ink);font-weight:600}
+.photo{position:relative;flex:1 1 0;align-self:flex-end;display:flex;justify-content:flex-end}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:linear-gradient(to top,var(--bg),transparent);pointer-events:none}
+.photo img{width:100%;max-width:1000px;max-height:calc(100svh - 100px);object-fit:contain;object-position:right bottom;height:auto;display:block;animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+
+.band{background:var(--red);color:#fff}
+.band .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat{padding:40px 20px;border-left:1px solid rgba(255,255,255,.22);text-align:center}
+.stat:first-child{border:0}
+.stat b{display:block;font-size:clamp(48px,6vw,76px);font-weight:900;line-height:1}
+.stat span{display:block;margin-top:12px;font-size:15px;opacity:.9}
+
+section{padding:clamp(64px,9vw,120px) 0;border-bottom:1px solid var(--line)}
+h2{font-family:"Big Shoulders Display",Alexandria,Impact,sans-serif;font-size:clamp(36px,4.6vw,56px);line-height:1.05;margin:0 0 12px;font-weight:800}
+.lead{color:var(--mute);max-width:620px;margin:0 0 48px;font-size:17px}
+
+.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#clubs{padding:clamp(40px,7vh,96px) 0;min-height:100svh;display:flex;align-items:center}#clubs>.wrap{width:100%}
+#clubs .lead{margin-bottom:clamp(20px,3.5vh,40px)}
+.card{position:relative;overflow:hidden;border-radius:18px;padding:20px 24px;min-height:0;display:flex;flex-direction:column;background:var(--bg1);color:var(--fg)}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0,rgba(255,255,255,.14),transparent 55%);pointer-events:none}
+.card .n{font-weight:600;font-size:18px;line-height:1.2}
+.card small{display:block;font-weight:400;font-size:14px;opacity:.75;margin-top:4px}
+.card .v{font-size:clamp(52px,min(5vw,8.5vh),96px);font-weight:900;line-height:.9;margin-top:auto;padding-top:clamp(10px,2.4vh,24px)}
+.card .v span{font-family:Inter,"IBM Plex Sans Arabic",sans-serif;font-size:14px;font-weight:500;opacity:.75;margin-left:8px;letter-spacing:0}
+.card .track{height:4px;border-radius:4px;background:var(--tr);margin-top:clamp(10px,1.8vh,16px);overflow:hidden}
+.card .fill{height:100%;width:0;border-radius:4px;background:var(--fg);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+
+#iconic{padding:clamp(40px,7vh,96px) 0;min-height:100svh;display:flex;align-items:center}#iconic>.wrap{width:100%}
+.ich{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
+.ich .lead{margin-bottom:clamp(20px,3.5vh,40px)}
+.arr{display:flex;gap:10px;margin-bottom:clamp(20px,3.5vh,40px);flex:none}
+.arr button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;transition:border-color .2s,background .2s,opacity .2s}
+.arr button:hover{border-color:var(--red);background:#140808}.arr button:disabled{opacity:.3;cursor:default;border-color:var(--line);background:var(--card)}
+.ic{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:22px 22px 40px;margin:-22px -22px -40px;scroll-padding-left:22px;list-style:none;-webkit-mask-image:linear-gradient(to right,#000 86%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent)}
+.ic.end{-webkit-mask-image:none;mask-image:none}
+.ic::-webkit-scrollbar{display:none}
+.ic li{flex:0 0 calc((100% - 76px)/3.25);scroll-snap-align:start;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .3s,transform .3s}
+.ic li:hover{border-color:rgba(224,30,43,.55);transform:translateY(-3px)}
+.ic li:first-child{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 0 22px rgba(224,30,43,.45),0 0 60px rgba(224,30,43,.18)}
+.ic li:first-child .icb{background:linear-gradient(180deg,rgba(224,30,43,.08),transparent 70%)}
+.vid{position:relative;display:block;outline:none;width:100%;aspect-ratio:16/9;max-height:28vh;padding:0;border:0;cursor:pointer;overflow:hidden;background:radial-gradient(120% 120% at 100% 0,#3a0a0f,#0b0a09 60%);color:#fff}
+.vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:none;filter:saturate(1.05) contrast(1.05)}
+.vid img.on{opacity:1}
+.vid iframe{position:absolute;inset:-12% 0;width:100%;height:124%;border:0;pointer-events:none;filter:saturate(1.05) contrast(1.05)}
+.vid:focus-visible{box-shadow:inset 0 0 0 2px var(--red)}
+.vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.75)),repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);pointer-events:none}
+.vid .yr{position:absolute;left:16px;bottom:10px;z-index:2;font-family:"Big Shoulders Display",Alexandria,Impact,sans-serif;font-weight:900;font-size:clamp(30px,5vh,44px);line-height:1}
+.vid .rk{position:absolute;right:14px;top:12px;z-index:2;font-family:"Big Shoulders Display",Alexandria,Impact,sans-serif;font-weight:800;font-size:15px;background:var(--red);border-radius:6px;padding:3px 7px;line-height:1}
+.vid .pl{position:absolute;left:50%;top:50%;z-index:2;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(224,30,43,.92);display:grid;place-items:center;box-shadow:0 8px 30px rgba(224,30,43,.45);transition:transform .25s}
+.vid .pl::before{content:"";margin-left:4px;border-left:15px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.vid:hover .pl{transform:scale(1.1)}
+.vid .rec{position:absolute;left:14px;top:12px;z-index:2;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:6px;opacity:.85}
+.vid .rec::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red)}
+.icb{padding:clamp(12px,2vh,18px) 18px clamp(14px,2.2vh,20px);display:flex;flex-direction:column;gap:6px;flex:1}
+.icb h4{margin:0;font-size:17px;font-weight:600;line-height:1.25}
+.icb .m{font-size:14px;color:var(--ink)}.icb .m b{font-weight:600}
+.icb .c{font-size:12.5px;color:var(--mute)}
+.icb .fx2{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:13px;line-height:1.5;color:#c9c4bd}
+.icb .fx2 i{font-style:normal;color:var(--red);font-weight:600;margin-right:4px}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.86);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:24px}
+.lb.open{display:flex}
+.lb .in{width:min(1100px,100%,calc((100vh - 170px)*16/9))}
+.lb .fr{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.lb iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lb .cap{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-top:14px;flex-wrap:wrap}
+.lb .cap b{font-family:"Big Shoulders Display",Alexandria,Impact,sans-serif;font-size:28px;font-weight:800}
+.lb .cap span{color:var(--mute);font-size:14px}
+.lb .cap a{color:var(--ink);font-size:14px;text-decoration:none;border-bottom:1px solid var(--red)}
+.lb .x{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid #333;background:#111;color:#fff;font-size:22px;cursor:pointer}
+@media(max-width:1000px){.ic li{flex-basis:calc((100% - 60px)/2.2)}}
+@media(max-width:560px){.ic li{flex-basis:84%}.arr{display:none}.vid{max-height:none}}
+
+.road{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
+.meter{position:relative;height:22px;border-radius:12px;background:#151312;overflow:hidden;margin:26px 0 12px}
+.meter i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--deep),var(--red) 70%,#ff5a5f);transition:width 1.8s cubic-bezier(.2,.7,.2,1)}
+.ticks{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+.left{font-size:clamp(90px,min(13vw,22vh),200px);font-weight:900;line-height:.85;color:var(--red);text-align:center}
+.left small{display:block;font-family:Inter,"IBM Plex Sans Arabic",sans-serif;font-size:18px;font-weight:500;color:var(--ink);margin-top:16px}
+
+.nx{margin-top:clamp(24px,5vh,64px)}
+#road{padding:clamp(40px,7vh,96px) 0;min-height:100svh;display:flex;flex-direction:column;justify-content:center}#road>.wrap{width:100%}
+#road .nxh{padding-top:clamp(16px,3vh,28px);margin-bottom:clamp(12px,2vh,22px)}
+#road .fx li{padding:clamp(14px,2.4vh,22px) 22px;gap:clamp(8px,1.5vh,14px)}
+#road .fx .dt b{font-size:clamp(30px,5vh,44px)}
+.nxh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding-top:28px;border-top:1px solid var(--line);margin-bottom:22px}
+.nxh h3{font-family:"Big Shoulders Display",Alexandria,Impact,sans-serif;font-size:clamp(26px,2.8vw,34px);font-weight:800;margin:0;line-height:1.1}
+.nxh span{color:var(--mute);font-size:14px}
+.fx{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 2px 34px!important;margin:-6px -2px -34px!important;-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
+.fx::-webkit-scrollbar{display:none}
+.card,.fx li{height:212px}
+.fx li{list-style:none;flex:0 0 calc((100% - 56px)/4.4);scroll-snap-align:start;display:flex;flex-direction:column;gap:14px;padding:20px 22px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.fx li:last-child{opacity:.6}
+.fx .dt{line-height:1;display:flex;align-items:baseline;gap:8px}
+.fx .dt b{font-size:44px;font-weight:900}
+.fx .dt span{font-size:13px;color:var(--mute)}
+.fx .vs{font-weight:600;font-size:18px;line-height:1.3}
+.fx .vs small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:4px}
+.fx .ha{align-self:flex-start;margin-top:auto;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.fx .ha.h{background:var(--red);border-color:var(--red);color:#fff}
+.fx .sc{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fx .sc b{font-size:34px;font-weight:800;white-space:nowrap;line-height:1}
+.fx .gl{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--red);color:#fff;white-space:nowrap}
+.fx li.hl{background:linear-gradient(160deg,rgba(224,30,43,.34),rgba(224,30,43,.06) 75%),var(--card);border-color:rgba(224,30,43,.6);box-shadow:0 0 0 1px rgba(224,30,43,.25),0 18px 40px -18px rgba(224,30,43,.6)}
+.fx li.hl .gl{background:var(--red)}
+.fx li.hl .dt b,.fx li.hl .sc b{color:#fff}
+.fxn{color:var(--mute);font-size:13px;margin-top:14px}
+.last{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.last div{background:var(--card);padding:30px 26px}
+.last b{display:block;font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.1;margin-bottom:6px}
+.last span{color:var(--mute);font-size:15px}
+.last .hl b{color:var(--red)}
+
+footer{padding:48px 0 64px;color:var(--mute);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px}
+footer .logo{font-size:44px;color:var(--ink)}
+footer ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+footer .visits{margin-top:4px}
+footer .credit{width:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:28px;padding-top:18px;border-top:1px solid var(--line);justify-content:flex-start}
+.credit b{color:var(--ink);font-weight:600}
+.credit a{display:inline-flex;align-items:center;gap:6px;color:var(--mute);text-decoration:none}
+.credit a:hover,.credit a:focus-visible{color:var(--ink)}
+.credit svg{width:15px;height:15px;fill:currentColor}
+footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
+
+/* Arabic / RTL */
+html[dir=rtl] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,sans-serif}
+html[dir=rtl] h2{font-size:clamp(30px,3.7vw,48px);line-height:1.35;font-weight:800}
+html[dir=rtl] .nxh h3{font-size:clamp(22px,2.3vw,30px);line-height:1.4}
+html[dir=rtl] .lead{line-height:1.8}
+html[dir=rtl] .lang{padding:6px 12px 6px 14px}
+html[dir=rtl] .hero::before{background:radial-gradient(50% 70% at 80% 55%,rgba(224,30,43,.26),transparent 70%),radial-gradient(40% 60% at 15% 100%,rgba(224,30,43,.3),transparent 70%)}
+html[dir=rtl] .hero .wrap{padding-left:calc(var(--gut)*.55);padding-right:calc(var(--gut)*1.4)}
+html[dir=rtl] .copy{direction:ltr}
+html[dir=rtl] .copy .prog{direction:rtl}
+html[dir=rtl] .copy .prog .bar i{margin-left:auto;background:linear-gradient(270deg,var(--deep),var(--red))}
+html[dir=rtl] .photo img{object-position:left bottom}
+html[dir=rtl] .big7{right:auto;left:18%}
+html[dir=rtl] .stat{border-left:0;border-right:1px solid rgba(255,255,255,.22)}html[dir=rtl] .stat:first-child{border:0}
+html[dir=rtl] .meter i{inset:0 0 0 auto;background:linear-gradient(270deg,var(--deep),var(--red) 70%,#ff5a5f)}
+html[dir=rtl] .fx{-webkit-mask-image:linear-gradient(to left,#000 82%,transparent);mask-image:linear-gradient(to left,#000 82%,transparent)}
+html[dir=rtl] .ic{-webkit-mask-image:linear-gradient(to left,#000 86%,transparent);mask-image:linear-gradient(to left,#000 86%,transparent);scroll-padding-left:0;scroll-padding-right:22px}
+html[dir=rtl] .ic.end{-webkit-mask-image:none;mask-image:none}
+html[dir=rtl] .arr svg{transform:scaleX(-1)}
+html[dir=rtl] .vid .yr{left:auto;right:16px}html[dir=rtl] .vid .rk{right:auto;left:14px}html[dir=rtl] .vid .rec{left:auto;right:14px}
+html[dir=rtl] .vid .pl::before{margin-left:4px}
+html[dir=rtl] .icb .fx2 i{margin-right:0;margin-left:6px}
+html[dir=rtl] .card .v span{margin-left:0;margin-right:8px}
+html[dir=rtl] .lb .x{right:auto;left:18px}
+html[dir=rtl] .card small,html[dir=rtl] .fx small{line-height:1.6}
+
+@media(max-width:860px){
+ main{padding-top:0}
+ .wrap,header .wrap,.hero .wrap{padding:0 var(--gut)}
+ .hero .wrap{flex-direction:column;min-height:auto;text-align:center}
+ .copy{padding:40px 0 0;width:min(84%,370px);text-align:left;transform:none}
+ html[dir=rtl] .hero .wrap{padding:0 var(--gut)}
+ .copy p{margin:20px 0 0}
+ .photo{flex:none;width:100%;justify-content:center}
+ .photo img{max-width:520px}
+ .big7{right:-10%}
+ .stat{padding:26px 12px}.stat span{font-size:13px}
+ .road{grid-template-columns:1fr}
+ .last{grid-template-columns:1fr}
+ nav a:not(.k){display:none}
+}
+@media(max-width:1000px){.rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.rows{grid-template-columns:1fr}.card{min-height:200px}}
+@media(max-width:1000px){.fx li{flex-basis:calc((100% - 28px)/2.4)}}
+@media(max-width:560px){.fx li{flex-basis:72%;padding:18px}.fx .dt b{font-size:36px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="logo d" href="#top">CR<b>7</b></a>
+ <nav><a class="k" href="#numbers">الأرقام</a><a href="#iconic">الأهداف الخالدة</a><a href="#clubs">الأندية</a><a class="k" href="#road">الطريق إلى الألف</a><a href="#last">آخر هدف</a></nav>
+ <a class="lang" href="index.html" hreflang="en" lang="en"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>English</a>
+</div></header>
+
+<main id="top">
+<div class="hero">
+ <div class="wrap">
+  <div class="copy d">
+   <div class="l1" aria-label="CR7 سجّل">CR7 سجّـــل</div>
+   <div class="num" id="count" data-to="989" data-t="989">989</div>
+   <div class="goal" aria-label="هدفاً">هـــــدف</div>
+   <div class="prog"><div class="bar"><i></i></div><div class="lab"><span>الطريق إلى 1000</span><span><b>989</b> / 1000</span></div></div>
+  </div>
+  <div class="photo"><img src="ronaldo.webp" alt="كريستيانو رونالدو يحتفل بقميص البرتغال" width="1064" height="1234"></div>
+ </div>
+</div>
+
+<div class="band" id="numbers"><div class="wrap">
+ <div class="stat"><b class="d">146</b><span>هدفاً مع البرتغال</span></div>
+ <div class="stat"><b class="d">843</b><span>هدفاً مع الأندية</span></div>
+ <div class="stat"><b class="d">11</b><span>أهداف تفصله عن الألف</span></div>
+</div></div>
+
+<section id="iconic"><div class="wrap">
+ <div class="ich"><div>
+  <h2>عشرة أهداف صارت أسطورة</h2>
+  <p class="lead">مرتّبة حسب مكانتها عند الجماهير. اضغط على أي بطاقة وشاهد الهدف.</p>
+ </div><div class="arr"><button type="button" id="icp" aria-label="السابق"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="icn" aria-label="التالي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+ <ul class="ic" id="ic"></ul>
+</div></section>
+
+<section id="clubs"><div class="wrap">
+ <h2>ريال مدريد كتب نصف الحكاية</h2>
+ <p class="lead">450 هدفاً بالقميص الأبيض وحده، أي قرابة نصف رصيده. كل بطاقة توضّح أهدافه مع الفريق ونسبتها من الـ989.</p>
+ <div class="rows" id="rows"></div>
+</div></section>
+
+<section id="road"><div class="wrap road">
+ <div>
+  <h2>11 هدفاً تفصله عن التاريخ</h2>
+  <p class="lead" style="margin-bottom:0">لم يبلغ أي لاعب 1000 هدف رسمي من قبل، ورونالدو قطع 98.9% من الطريق.</p>
+  <div class="meter" role="img" aria-label="989 من 1000"><i id="meter"></i></div>
+  <div class="ticks d"><span>0</span><span>500</span><span>1000</span></div>
+ </div>
+ <div class="left d">11<small>هدفاً متبقياً</small></div>
+</div>
+<div class="wrap nx">
+ <div class="nxh"><h3>أين قد تأتي الأهداف الـ11 القادمة</h3><span>مباريات النصر القادمة</span></div>
+ <ul class="fx" id="fx" style="padding:0;margin:0"></ul>
+ <p class="fxn">المواعيد من ESPN وSports Mole حتى 13 ديسمبر 2026، وقد تتغيّر.</p>
+</div></section>
+
+<section id="last"><div class="wrap">
+ <h2>الهدف 989 جاء في ديربي الرياض</h2>
+ <p class="lead">سجّل وصنع هدف الفوز، ليتساوى النصر مع الهلال في صدارة الدوري.</p>
+ <ul class="fx past" id="past" style="padding:0;margin:0"></ul>
+ <p class="fxn">النتائج من Sports Mole وتقارير المباريات حتى 13 ديسمبر 2026.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <div><a class="logo d" href="#top">CR<b style="color:var(--red)">7</b></a><div>صفحة جماهيرية غير رسمية. الأرقام حتى 12 ديسمبر 2026.</div><div class="visits" id="visits">— اليوم · — زائر إجمالاً</div></div>
+ <div>المصادر
+  <ul>
+   <li><a href="https://www.dailywaadaa.com/football/2026/12/12/ronaldo-scores-989th-career-goal-and-sets-up-winner-to-put-al-nassr-level-at-the-top">Daily Waadaa: الهدف 989</a></li>
+   <li><a href="https://www.thedailyjagran.com/sports/news/cristiano-ronaldo-al-nassr-portugal-12-goals-away-from-1000-clubwise-breakdown-of-his-988-goals-10338796">Daily Jagran: الأهداف حسب النادي</a></li>
+   <li><a href="https://www.espn.com/soccer/story/_/id/46751020/cristiano-ronaldo-goal-tracker-road-1000-career-goals">ESPN: الطريق إلى الألف</a></li>
+   <li><a href="https://www.sportsmole.co.uk/football/al-nassr/fixtures-and-results.html">Sports Mole: مباريات النصر</a></li>
+  </ul>
+ </div>
+</div><div class="wrap"><div class="credit"><span>صُنع بواسطة <b>GRAVITAS</b></span><a href="https://t.me/ItsGRAVITAS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.4 4.1 2.9 11.2c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14.3c.3-1.3-.5-1.8-1.3-1.5zM9 13.9l8.6-5.4c.4-.3.8-.1.5.2l-7.1 6.4-.3 3.1z"/></svg>Telegram</a><a href="https://github.com/Its-GRAVITAS" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>GitHub</a></div></div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="فيديو الهدف"><button class="x" type="button" aria-label="إغلاق">&times;</button><div class="in"><div class="fr" id="lbf"></div><div class="cap"><div><b id="lbt"></b> <span id="lbm"></span></div><a id="lba" target="_blank" rel="noopener">شاهد على يوتيوب &nwarr;</a></div></div></div>
+<script>
+{
+const data=[
+ ["ريال مدريد","2009 – 2018",450,"linear-gradient(140deg,#ffffff,#e7e1d2)","#121418","rgba(18,20,24,.12)"],
+ ["البرتغال","المنتخب الوطني · 2003 – الآن",146,"linear-gradient(140deg,#0a6b3b,#046a38 30%,#b3201a 75%,#da291c)","#ffffff","rgba(255,255,255,.22)"],
+ ["مانشستر يونايتد","2003 – 2009 · 2021 – 2022",145,"linear-gradient(140deg,#e0262b,#a4141a)","#ffffff","rgba(255,255,255,.22)"],
+ ["النصر","2023 – الآن",142,"linear-gradient(140deg,#fcd116,#f0b400)","#10246b","rgba(16,36,107,.15)"],
+ ["يوفنتوس","2018 – 2021",101,"repeating-linear-gradient(90deg,#141414 0 34px,#1d1d1d 34px 68px)","#ffffff","rgba(255,255,255,.18)"],
+ ["سبورتينغ لشبونة","2002 – 2003",5,"linear-gradient(140deg,#0a8a5e,#00593c)","#ffffff","rgba(255,255,255,.22)"]
+];
+const fx=[
+ ["16","ديسمبر · الأربعاء","الفيحاء","دوري روشن السعودي",0],
+ ["27","ديسمبر · الأحد","الوصل","دوري أبطال آسيا للنخبة",1],
+ ["1","يناير · الجمعة","الهلال","دوري روشن · ديربي الرياض",1],
+ ["7","يناير · الخميس","الفتح","دوري روشن السعودي",0],
+ ["11","يناير · الاثنين","الخلود","كأس خادم الحرمين الشريفين",2]
+];
+document.getElementById('fx').innerHTML=fx.map(([d,m,o,c,h])=>`<li><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">ضد ${o}<small>${c}</small></div>${h==2?'<span></span>':`<span class="ha${h?' h':''}">${h?'على أرضه':'خارج أرضه'}</span>`}</li>`).join('');
+const past=[
+ ["12","ديسمبر · السبت","الشباب","دوري روشن · ديربي الرياض","2–1",1,"الهدف 989"],
+ ["8","ديسمبر · الثلاثاء","الغرافة","دوري أبطال آسيا للنخبة","3–1",0,""],
+ ["4","ديسمبر · الجمعة","القادسية","دوري روشن السعودي","1–0",1,"الهدف 988"],
+ ["28","نوفمبر · السبت","الحزم","دوري روشن السعودي","1–0",0,""],
+ ["24","نوفمبر · الثلاثاء","السد","دوري أبطال آسيا للنخبة","2–1",1,""]
+];
+document.getElementById('past').innerHTML=past.map(([d,m,o,c,r,h,g],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">ضد ${o}<small>${c} · ${h?'على أرضه':'خارج أرضه'} · فوز</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');
+const rows=document.getElementById('rows');
+rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>هدفاً · ${(v/989*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/989*100}"></div></div></div>`).join('');
+
+const copy=document.querySelector('.copy'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+cv.width=2400;cv.height=500;
+const scan=(t,font)=>{cx.clearRect(0,0,2400,500);cx.font=font;cx.textBaseline='alphabetic';cx.fillStyle='#000';cx.fillText(t,200,360);
+ const d=cx.getImageData(0,0,2400,500).data;let x0=2400,x1=-1,y0=500,y1=-1;
+ for(let y=0;y<500;y++)for(let x=0;x<2400;x++)if(d[(y*2400+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ return{l:(x0-200)/2,w:(x1+1-x0)/2,a:(360-y0)/2,d:(y1+1-360)/2}};
+const AR=document.documentElement.lang=='ar';
+const LINES=AR?[['.l1','CR7 سجّ','ـ','ل'],['.goal','ه','ـ','دف']]:[['.l1','CR7 Sc','o','red'],['.goal','G','o','al']];
+const fit=()=>{const W=copy.clientWidth;if(!W)return;
+ const G=W*.06;copy.style.setProperty('--g',G+'px');let nf=0;const met=new Map;
+ {const l=copy.querySelector('.num'),cs=getComputedStyle(l),t=l.dataset.t;
+  const m=scan(t,`${cs.fontWeight} 200px ${cs.fontFamily}`),fs=100*W/m.w,k=fs/100;nf=fs;
+  Object.assign(l.style,{fontSize:fs+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
+  met.set(l,[m.a*k,m.d*k]);}
+ for(const [q,pre,ch,suf] of LINES){
+  const l=copy.querySelector(q),cs=getComputedStyle(l);let fs=nf*.335,k=fs/100;const f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
+  let best;for(let n=1;n<24;n++){const t=pre+ch.repeat(n)+suf,m=scan(t,f),d=W-m.w*k;if(!best||Math.abs(d)<Math.abs(best.d))best={t,m,d}}
+  let {t,m,d}=best;if(AR){fs*=W/(m.w*k);k=fs/100;d=0}if(q=='.l1'){l.innerHTML='CR7<span class="dim">'+t.slice(3)+'</span>'}else l.textContent=t;
+  Object.assign(l.style,{fontSize:fs+'px',letterSpacing:d/(t.length-1)+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
+  met.set(l,[m.a*k,m.d*k]);}
+ const order=['.l1','.num','.goal'].map(q=>copy.querySelector(q));
+ const box=order.map(l=>{const mk=document.createElement('i');mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';l.append(mk);const b=mk.getBoundingClientRect().top,r=l.getBoundingClientRect();mk.remove();const [A,D]=met.get(l);return{t:b-A,b:b+D,bt:r.top,bb:r.bottom}});
+ let prev=0;order.forEach((l,i)=>{const x=box[i];const s=i?box[i-1].b+box[i-1].s+G-x.t:x.bt-x.t;x.s=s;l.style.marginTop=(s-prev)+'px';prev=s});
+ const last=box[2];order[2].style.marginBottom=-(last.bb-last.b)+'px';
+};
+const ro=new ResizeObserver(fit);ro.observe(copy);
+Promise.all([...['500','800','900'].map(w=>document.fonts.load(`${w} 100px "Big Shoulders Display"`)),...(AR?['500','800'].map(w=>document.fonts.load(`${w} 100px Alexandria`,'هدف')):[])]).then(fit,fit);
+document.fonts.ready.then(fit);
+requestAnimationFrame(()=>requestAnimationFrame(()=>copy.querySelector('.prog .bar i').style.width='98.9%'));
+const onScroll=()=>document.documentElement.classList.toggle('top',scrollY<8);onScroll();addEventListener('scroll',onScroll,{passive:true});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el=document.getElementById('count'),to=+el.dataset.to;
+if(!reduce){
+ const t0=performance.now(),dur=2200;
+ const tick=t=>{const p=Math.min(1,(t-t0)/dur),e=1-(1-p)**4;el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(tick)};
+ el.textContent='0';requestAnimationFrame(tick);
+}
+
+
+const IC=[
+["y3GF8fzegGE","2018","المقصّية","يوفنتوس 0–3 ريال مدريد","ربع نهائي دوري أبطال أوروبا · 3 أبريل 2018 · تورينو","جعلها 2–0 وأسكت تورينو. جماهير يوفنتوس وقفت تصفّق له، وأكمل ريال مدريد طريقه حتى اللقب."],
+["7H56QszsqsI","2009","صاروخية الـ40 ياردة","بورتو 0–1 مانشستر يونايتد","ربع نهائي دوري أبطال أوروبا · 15 أبريل 2009 · بورتو","هدف المباراة الوحيد، أهّل يونايتد إلى نصف النهائي ونال أول جائزة بوشكاش في التاريخ."],
+["tyOAI39mnvg","2018","ركلة حرة في شباك إسبانيا","البرتغال 3–3 إسبانيا","دور المجموعات بكأس العالم · 15 يونيو 2018 · سوتشي","تعادل في الدقيقة 88 أكمل به الهاتريك، وانتزع نقطة من بطل العالم 2010."],
+["khE3qBpFWEQ","2016","طار فوق ويلز","البرتغال 2–0 ويلز","نصف نهائي كأس أمم أوروبا · 6 يوليو 2016 · ليون","رأسية من علوٍّ شاهق فكّت التعادل، عادل بها رقم بلاتيني في اليورو، وقاد البرتغال إلى نهائي توّجت بلقبه."],
+["fWiXrWh2eOI","2008","ركلة بورتسموث الحرة","مانشستر يونايتد 2–0 بورتسموث","الدوري الإنجليزي · 30 يناير 2008 · أولد ترافورد","هدفه الثاني في المباراة حسم الفوز، وعرّف العالم بالركلة الحرة المتراقصة."],
+["MgMlnuWX794","2019","هاتريك أتلتيكو","يوفنتوس 3–0 أتلتيكو مدريد","ثمن نهائي دوري أبطال أوروبا · 12 مارس 2019 · تورينو","يوفنتوس خسر الذهاب 2–0، فقلب المواجهة وحده بأهدافه الثلاثة."],
+["Rtsp6KrRE8I","2017","ثنائية كارديف","يوفنتوس 1–4 ريال مدريد","نهائي دوري أبطال أوروبا · 3 يونيو 2017 · كارديف","افتتح التسجيل وأضاف الثالث، ليصبح ريال مدريد أول فريق يحتفظ بلقب دوري الأبطال."],
+["m47Wd-U4Br8","2008","رأسية موسكو","مانشستر يونايتد 1–1 تشيلسي","نهائي دوري أبطال أوروبا · 21 مايو 2008 · موسكو","هدف افتتاح النهائي، وفاز بعده يونايتد بركلات الترجيح ورفع كأس أوروبا للمرة الثالثة."],
+["saf6aPhUMIk","2024","الهدف 900","البرتغال 2–1 كرواتيا","دوري الأمم الأوروبية · 5 سبتمبر 2024 · لشبونة","جعلها 2–0 وكان هدف الفوز، وأصبح أول لاعب في التاريخ يبلغ 900 هدف رسمي."],
+["Ji021RYgGXQ","2014","العاشرة","ريال مدريد 4–1 أتلتيكو مدريد","نهائي دوري أبطال أوروبا · 24 مايو 2014 · لشبونة","ركلة جزاء في الوقت الإضافي ختمت لقب ريال العاشر، ورفعت رصيده إلى رقم قياسي: 17 هدفاً في نسخة واحدة."]];
+// Second where each goal happens in its video. When set, the card loops only the goal and the player opens on it.
+const START={};
+const icUl=document.getElementById('ic');
+icUl.innerHTML=IC.map((g,i)=>`<li><div class="vid" role="button" tabindex="0" data-i="${i}" aria-label="شاهد ${g[2]}"><span class="rec">إعادة</span><span class="rk">${String(i+1).padStart(2,'0')}</span><span class="pl"></span><span class="yr">${g[1]}</span></div><div class="icb"><h4>${g[2]}</h4><div class="m"><b>${g[3]}</b></div><div class="c">${g[4]}</div><div class="fx2"><i>أثر الهدف</i>${g[5]}</div></div></li>`).join('');
+const vids=[...icUl.querySelectorAll('.vid')];
+vids.forEach((v,i)=>{const id=IC[i][0];['mq3','mq2','mq1','mqdefault'].forEach((f,k)=>{const im=new Image();im.alt='';im.loading='lazy';im.decoding='async';im.src=`https://i.ytimg.com/vi/${id}/${f}.jpg`;im.onload=()=>{if(im.naturalWidth<=120)im.remove();else if(k===3)im.classList.add('on')};im.onerror=()=>im.remove();v.prepend(im)})});
+const live=new Set();
+const clip=(v,on)=>{const i=+v.dataset.i,id=IC[i][0],t=START[id];if(t==null)return;let f=v.querySelector('iframe');
+ if(!on){if(f){clearInterval(f._t);f.remove()}return}if(f)return;
+ const src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&disablekb=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&start=${t}&end=${t+8}`;
+ f=document.createElement('iframe');f.src=src;f.tabIndex=-1;f.title='';f.allow='autoplay';f.setAttribute('aria-hidden','true');v.prepend(f);f._t=setInterval(()=>{f.src=src},8600)};
+if(!reduce){const vio=new IntersectionObserver(es=>es.forEach(e=>{e.isIntersecting?live.add(e.target):live.delete(e.target);clip(e.target,e.isIntersecting)}),{threshold:.4});vids.forEach(v=>vio.observe(v));
+ setInterval(()=>live.forEach(v=>{const ims=[...v.querySelectorAll('img')];if(ims.length<2)return;const c=ims.findIndex(x=>x.classList.contains('on'));ims.forEach(x=>x.classList.remove('on'));ims[(c+1)%ims.length].classList.add('on')}),340);}
+const icp=document.getElementById('icp'),icn=document.getElementById('icn');
+const RTL=document.documentElement.dir=='rtl',sg=RTL?-1:1;
+const step=()=>sg*(icUl.querySelector('li').getBoundingClientRect().width+16);
+icp.onclick=()=>icUl.scrollBy({left:-step(),behavior:'smooth'});icn.onclick=()=>icUl.scrollBy({left:step(),behavior:'smooth'});
+const icUpd=()=>{const m=icUl.scrollWidth-icUl.clientWidth,x=Math.abs(icUl.scrollLeft);icp.disabled=x<4;icn.disabled=x>m-4;icUl.classList.toggle('end',x>m-4)};
+icUl.addEventListener('scroll',icUpd,{passive:true});addEventListener('resize',icUpd);icUpd();
+const lb=document.getElementById('lb'),lbf=document.getElementById('lbf');let lastV=null;
+const lbClose=()=>{lb.classList.remove('open');lbf.innerHTML='';document.body.style.overflow='';lastV&&lastV.focus()};
+vids.forEach((v,i)=>v.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();v.click()}});
+vids.forEach((v,i)=>v.onclick=()=>{const g=IC[i];lastV=v;const st=START[g[0]];lbf.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${g[0]}?autoplay=1&rel=0&modestbranding=1&playsinline=1${st!=null?'&start='+st:''}" title="${g[2]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+ document.getElementById('lbt').textContent=g[2];document.getElementById('lbm').textContent=g[3]+' · '+g[4];document.getElementById('lba').href='https://www.youtube.com/watch?v='+g[0]+(st!=null?'&t='+st+'s':'');
+ lb.classList.add('open');document.body.style.overflow='hidden';lb.querySelector('.x').focus()});
+lb.addEventListener('click',e=>{if(e.target===lb||e.target.closest('.x'))lbClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('open'))lbClose()});
+const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;
+ e.target.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');
+ const m=e.target.querySelector('#meter');if(m)m.style.width='98.9%';
+ io.unobserve(e.target)}},{threshold:.25});
+io.observe(document.getElementById('clubs'));io.observe(document.getElementById('road'));
+}
+</script>
+<script data-goatcounter="https://its-gravitas.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var el=document.getElementById('visits'),u='https://its-gravitas.goatcounter.com/counter/'+encodeURIComponent(location.pathname)+'.json';
+  function get(q){
+    return fetch(u+q).then(function(r){return r.ok?r.json():(r.status===404?{count:'0'}:null)}).then(function(d){return d&&d.count?d.count:null});
+  }
+  var t=new Date(),day=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  Promise.all([get('?start='+day),get('')]).then(function(v){
+    el.textContent=(v[0]!=null?v[0]:'—')+' اليوم · '+(v[1]!=null?v[1]:'—')+' زائر إجمالاً';
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
