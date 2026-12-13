@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#050505;--ink:#f4f1ec;--mute:#9a958e;--red:#e01e2b;--deep:#7a0c14;--grn:#0e6b3a;--line:#1f1d1b;--card:#0d0c0b;--gut:clamp(20px,6vw,96px)}
+:root{color-scheme:dark;--bg:#050505;--ink:#f4f1ec;--mute:#9a958e;--red:#e01e2b;--deep:#7a0c14;--grn:#0e6b3a;--line:#1f1d1b;--card:#0d0c0b;--gut:clamp(24px,9vw,170px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -29,16 +29,17 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(50% 70% at 20% 55%,rgba(224,30,43,.26),transparent 70%),radial-gradient(40% 60% at 85% 100%,rgba(224,30,43,.3),transparent 70%)}
 .hero .wrap{min-height:calc(100svh - 64px);display:flex;align-items:center;justify-content:space-between;gap:24px}
 .big7{position:absolute;z-index:-1;right:18%;bottom:-16vw;font-size:56vw;line-height:1;font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.06);pointer-events:none}
-.copy{flex:0 1 auto;padding:48px 0}
-.copy .l1{font-size:clamp(40px,6vw,92px);font-weight:500;line-height:1}
-.copy .num{font-size:clamp(130px,19vw,300px);font-weight:900;line-height:.86;margin:.04em 0 .06em;background:linear-gradient(180deg,#fff 30%,#c9c3bb);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.copy{flex:none;width:clamp(260px,34vw,620px);padding:48px 0}
+.copy .l1,.copy .num,.copy .goal{white-space:nowrap;width:max-content}
+.copy .l1{font-size:clamp(40px,6vw,92px);font-weight:500;line-height:1.05}
+.copy .num{font-size:clamp(130px,19vw,300px);font-weight:900;line-height:.86;margin:.02em 0 .04em;background:linear-gradient(180deg,#fff 30%,#c9c3bb);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
 .copy .goal{font-size:clamp(40px,6vw,92px);font-weight:800;line-height:1;color:var(--red);white-space:nowrap}
 .goal span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
 .goal span:nth-child(2n){animation-delay:.2s}
 @keyframes bob{50%{transform:translateY(-.08em)}}
-.copy p{font-family:Inter,sans-serif;color:var(--mute);max-width:420px;margin:28px 0 0;font-size:17px}
-.photo{flex:0 1 48%;align-self:flex-end;display:flex;justify-content:flex-end}
-.photo img{width:100%;max-width:660px;height:auto;display:block;-webkit-mask-image:linear-gradient(to top,transparent 0,#000 16%);mask-image:linear-gradient(to top,transparent 0,#000 16%);filter:drop-shadow(0 0 60px rgba(224,30,43,.25));animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}
+.copy p{font-family:Inter,sans-serif;color:var(--mute);max-width:100%;margin:28px 0 0;font-size:17px}
+.photo{flex:0 1 58%;align-self:flex-end;display:flex;justify-content:flex-end}
+.photo img{width:100%;max-width:900px;height:auto;display:block;-webkit-mask-image:linear-gradient(to top,transparent 0,#000 16%);mask-image:linear-gradient(to top,transparent 0,#000 16%);filter:drop-shadow(0 0 60px rgba(224,30,43,.25));animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(40px)}}
 
 .band{background:var(--red);color:#fff}
@@ -82,10 +83,10 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 
 @media(max-width:860px){
  .hero .wrap{flex-direction:column;min-height:auto;text-align:center}
- .copy{padding:40px 0 0}
- .copy p{margin:20px auto 0}
+ .copy{padding:40px 0 0;width:min(100%,440px);text-align:left}
+ .copy p{margin:20px 0 0}
  .photo{flex:none;width:100%;justify-content:center}
- .photo img{max-width:480px}
+ .photo img{max-width:600px}
  .big7{right:-10%}
  .band .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}
  .stat:nth-child(3){border:0;padding-left:0}
@@ -109,7 +110,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
  <div class="wrap">
   <div class="copy d">
    <div class="l1">CR7 Scored</div>
-   <div class="num" id="count" data-to="989">989</div>
+   <div class="num" id="count" data-to="989" data-t="989">989</div>
    <div class="goal" aria-label="Goooooooal">G<span>o</span><span>o</span><span>o</span><span>o</span><span>o</span><span>o</span><span>o</span><span>o</span>al</div>
    <p>Cristiano Ronaldo, the all-time top scorer in football history. Goal after goal, and the number keeps climbing.</p>
   </div>
@@ -175,6 +176,15 @@ const data=[
 const max=450,rows=document.getElementById('rows');
 rows.innerHTML=data.map(([n,s,v,c])=>`<div class="row ${c||''}"><div class="n">${n}<small>${s}</small></div><div class="track"><div class="fill" data-w="${v/max*100}"></div></div><div class="v d">${v}</div></div>`).join('');
 
+const copy=document.querySelector('.copy'),cx=document.createElement('canvas').getContext('2d');
+const fit=()=>{const W=copy.clientWidth;if(!W)return;
+ for(const l of copy.querySelectorAll('.l1,.num,.goal')){
+  const cs=getComputedStyle(l),t=l.dataset.t||l.textContent;
+  cx.font=`${cs.fontWeight} 100px ${cs.fontFamily}`;
+  const m=cx.measureText(t),ink=m.actualBoundingBoxLeft+m.actualBoundingBoxRight,fs=100*W/ink;
+  l.style.fontSize=fs+'px';l.style.marginLeft=(m.actualBoundingBoxLeft*fs/100)+'px'}};
+const ro=new ResizeObserver(fit);ro.observe(copy);
+document.fonts.ready.then(fit);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el=document.getElementById('count'),to=+el.dataset.to;
 if(!reduce){
