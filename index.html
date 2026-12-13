@@ -181,7 +181,7 @@ rows.innerHTML=data.map(([n,s,v,c])=>`<div class="row ${c||''}"><div class="n">$
 const copy=document.querySelector('.copy'),cx=document.createElement('canvas').getContext('2d');
 const fit=()=>{const W=copy.clientWidth;if(!W)return;
  let nf=0;
- for(const l of copy.querySelectorAll('.num,.l1,.goal')){
+ for(const l of ['.num','.goal','.l1'].map(q=>copy.querySelector(q))){
   const cs=getComputedStyle(l),t=l.dataset.t||l.textContent;
   cx.font=`${cs.fontWeight} 100px ${cs.fontFamily}`;
   const m=cx.measureText(t),ink=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
