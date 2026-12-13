@@ -103,7 +103,7 @@ h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(36px,4.
 .fx .ha.h{background:var(--red);border-color:var(--red);color:#fff}
 .fx .sc{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .fx .sc b{font-size:34px;font-weight:800;white-space:nowrap;line-height:1}
-.fx .gl{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink);white-space:nowrap}
+.fx .gl{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--red);color:#fff;white-space:nowrap}
 .fx li.hl{background:linear-gradient(160deg,rgba(224,30,43,.34),rgba(224,30,43,.06) 75%),var(--card);border-color:rgba(224,30,43,.6);box-shadow:0 0 0 1px rgba(224,30,43,.25),0 18px 40px -18px rgba(224,30,43,.6)}
 .fx li.hl .gl{background:var(--red)}
 .fx li.hl .dt b,.fx li.hl .sc b{color:#fff}
@@ -231,7 +231,7 @@ const past=[
  ["28","Nov · Sat","Al Hazem","Saudi Pro League","1–0",0,""],
  ["24","Nov · Tue","Al Sadd","AFC Champions League Elite","2–1",1,""]
 ];
-document.getElementById('past').innerHTML=past.map(([d,m,o,c,r,h,g],i)=>`<li class="${g?'hl':''}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c} · ${h?'Home':'Away'} · Win</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');
+document.getElementById('past').innerHTML=past.map(([d,m,o,c,r,h,g],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c} · ${h?'Home':'Away'} · Win</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');
 const rows=document.getElementById('rows');
 rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>goals · ${(v/989*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/989*100}"></div></div></div>`).join('');
 
