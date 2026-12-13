@@ -33,7 +33,14 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
 .big7{position:absolute;z-index:-1;right:18%;bottom:-16vw;font-size:56vw;line-height:1;font-weight:900;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.06);pointer-events:none}
 .copy{--w0:clamp(230px,26vw,470px);--w1:clamp(258px,29vw,525px);flex:none;width:var(--w1);padding:48px 0;transform:translateY(calc((var(--w0) - var(--w1)) * .52 - 4vh))}
 .copy .l1,.copy .num,.copy .goal{display:block;white-space:nowrap;width:max-content}
-.copy .l1{font-weight:500;color:#d9d4cd}
+.copy .l1{display:flex!important;align-items:baseline;gap:.32em;color:#d9d4cd}
+.l1 .a{font-weight:800;color:var(--ink)}.l1 .b{font-weight:500}
+.l1 .rule{flex:1;height:2px;background:linear-gradient(90deg,var(--red),rgba(224,30,43,.55));align-self:center;transform:translateY(.06em)}
+.prog{margin-top:var(--g,28px);font-family:Inter,sans-serif}
+.prog .bar{height:4px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--deep),var(--red));border-radius:4px;transition:width 2s cubic-bezier(.2,.7,.2,1) .4s}
+.prog .lab{display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--mute)}
+.prog b{color:var(--ink);font-weight:600}
 .copy .num{font-weight:900;background:linear-gradient(180deg,#fff 30%,#c9c3bb);-webkit-background-clip:text;background-clip:text;color:transparent}
 .copy .goal{font-weight:800;color:var(--red);white-space:nowrap}
 @keyframes bob{50%{transform:translateY(-.08em)}}
@@ -110,9 +117,10 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 <div class="hero">
  <div class="wrap">
   <div class="copy d">
-   <div class="l1">CR7 Scored</div>
+   <div class="l1" aria-label="CR7 Scored"><span class="a">CR7</span><i class="rule"></i><span class="b">Scored</span></div>
    <div class="num" id="count" data-to="989" data-t="989">989</div>
    <div class="goal">Goooooooal</div>
+   <div class="prog"><div class="bar"><i></i></div><div class="lab"><span>Road to 1,000</span><span><b>989</b> / 1000</span></div></div>
   </div>
   <div class="photo"><img src="ronaldo.webp" alt="Cristiano Ronaldo celebrating in a Portugal shirt" width="1064" height="1234"></div>
  </div>
@@ -182,22 +190,29 @@ const scan=(t,font)=>{cx.clearRect(0,0,2400,500);cx.font=font;cx.textBaseline='a
  for(let y=0;y<500;y++)for(let x=0;x<2400;x++)if(d[(y*2400+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  return{l:(x0-200)/2,w:(x1+1-x0)/2,a:(360-y0)/2,d:(y1+1-360)/2}};
 const fit=()=>{const W=copy.clientWidth;if(!W)return;
- const G=W*.075;let nf=0;const met=new Map;
- for(const q of ['.num','.goal','.l1']){
-  const l=copy.querySelector(q),cs=getComputedStyle(l),t=l.dataset.t||l.textContent,top=q=='.l1';
+ const G=W*.075;copy.style.setProperty('--g',G+'px');let nf=0;const met=new Map;
+ for(const q of ['.num','.goal']){
+  const l=copy.querySelector(q),cs=getComputedStyle(l),t=l.dataset.t||l.textContent;
   const m=scan(t,`${cs.fontWeight} 200px ${cs.fontFamily}`);
-  const fs=top?nf*.24:100*W/m.w,k=fs/100;if(!top)nf=nf||fs;
-  Object.assign(l.style,{fontSize:fs+'px',letterSpacing:(top?(W-m.w*k)/(t.length-1):0)+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
+  const fs=100*W/m.w,k=fs/100;nf=nf||fs;
+  Object.assign(l.style,{fontSize:fs+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
   met.set(l,[m.a*k,m.d*k]);
  }
+ {const l=copy.querySelector('.l1'),A=l.querySelector('.a'),B=l.querySelector('.b'),fs=nf*.24,k=fs/100,fam=getComputedStyle(l).fontFamily;
+  const ma=scan('CR7',`800 200px ${fam}`),mb=scan('Scored',`500 200px ${fam}`);
+  cx.font=`500 100px ${fam}`;const adv=cx.measureText('Scored').width;
+  Object.assign(l.style,{fontSize:fs+'px',lineHeight:'1',width:W+'px',marginTop:'0',marginBottom:'0'});
+  A.style.marginLeft=-ma.l*k+'px';B.style.marginRight=-(adv-mb.l-mb.w)*k+'px';
+  met.set(l,[Math.max(ma.a,mb.a)*k,Math.max(ma.d,mb.d)*k]);}
  const order=['.l1','.num','.goal'].map(q=>copy.querySelector(q));
- const box=order.map(l=>{const mk=document.createElement('i');mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';l.append(mk);const b=mk.getBoundingClientRect().top,r=l.getBoundingClientRect();mk.remove();const [A,D]=met.get(l);return{t:b-A,b:b+D,bt:r.top,bb:r.bottom}});
+ const box=order.map(l=>{const mk=document.createElement('i');mk.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';(l.querySelector('.a')||l).append(mk);const b=mk.getBoundingClientRect().top,r=l.getBoundingClientRect();mk.remove();const [A,D]=met.get(l);return{t:b-A,b:b+D,bt:r.top,bb:r.bottom}});
  let prev=0;order.forEach((l,i)=>{const x=box[i];const s=i?box[i-1].b+box[i-1].s+G-x.t:x.bt-x.t;x.s=s;l.style.marginTop=(s-prev)+'px';prev=s});
  const last=box[2];order[2].style.marginBottom=-(last.bb-last.b)+'px';
 };
 const ro=new ResizeObserver(fit);ro.observe(copy);
 Promise.all(['500','800','900'].map(w=>document.fonts.load(`${w} 100px "Big Shoulders Display"`))).then(fit,fit);
 document.fonts.ready.then(fit);
+requestAnimationFrame(()=>requestAnimationFrame(()=>copy.querySelector('.prog .bar i').style.width='98.9%'));
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el=document.getElementById('count'),to=+el.dataset.to;
 if(!reduce){
