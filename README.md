@@ -1,5 +1,5 @@
 # CR7 Goals
 
-صفحة معجبين فخمة تعرض عدد أهداف كريستيانو رونالدو الرسمية (989 هدف حتى 12 ديسمبر 2026)، مع عداد متحرك، توزيع الأهداف على الأندية والمنتخب، وعداد الطريق للألف هدف.
+A dark, luxurious fan page tracking Cristiano Ronaldo's official career goals (989 as of 12 December 2026), with an animated counter, a goals-by-club breakdown, and a road-to-1000 meter.
 
-افتح `index.html` في المتصفح.
+Open `index.html` in a browser.
