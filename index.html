@@ -79,16 +79,20 @@ h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(36px,4.
 .ich{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}
 .ich .lead{margin-bottom:clamp(20px,3.5vh,40px)}
 .arr{display:flex;gap:10px;margin-bottom:clamp(20px,3.5vh,40px);flex:none}
-.arr button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 18px/1 Inter,sans-serif;cursor:pointer;transition:border-color .2s,background .2s,opacity .2s}
+.arr button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0;cursor:pointer;transition:border-color .2s,background .2s,opacity .2s}
 .arr button:hover{border-color:var(--red);background:#140808}.arr button:disabled{opacity:.3;cursor:default;border-color:var(--line);background:var(--card)}
-.ic{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 2px 34px;margin:-6px -2px -34px;list-style:none;-webkit-mask-image:linear-gradient(to right,#000 86%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent)}
+.ic{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:22px 22px 40px;margin:-22px -22px -40px;scroll-padding-left:22px;list-style:none;-webkit-mask-image:linear-gradient(to right,#000 86%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent)}
 .ic.end{-webkit-mask-image:none;mask-image:none}
 .ic::-webkit-scrollbar{display:none}
-.ic li{flex:0 0 calc((100% - 32px)/3.25);scroll-snap-align:start;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .3s,transform .3s}
+.ic li{flex:0 0 calc((100% - 76px)/3.25);scroll-snap-align:start;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:border-color .3s,transform .3s}
 .ic li:hover{border-color:rgba(224,30,43,.55);transform:translateY(-3px)}
-.vid{position:relative;display:block;width:100%;aspect-ratio:16/9;max-height:28vh;padding:0;border:0;cursor:pointer;overflow:hidden;background:radial-gradient(120% 120% at 100% 0,#3a0a0f,#0b0a09 60%);color:#fff}
+.ic li:first-child{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 0 22px rgba(224,30,43,.45),0 0 60px rgba(224,30,43,.18)}
+.ic li:first-child .icb{background:linear-gradient(180deg,rgba(224,30,43,.08),transparent 70%)}
+.vid{position:relative;display:block;outline:none;width:100%;aspect-ratio:16/9;max-height:28vh;padding:0;border:0;cursor:pointer;overflow:hidden;background:radial-gradient(120% 120% at 100% 0,#3a0a0f,#0b0a09 60%);color:#fff}
 .vid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:none;filter:saturate(1.05) contrast(1.05)}
 .vid img.on{opacity:1}
+.vid iframe{position:absolute;inset:-12% 0;width:100%;height:124%;border:0;pointer-events:none;filter:saturate(1.05) contrast(1.05)}
+.vid:focus-visible{box-shadow:inset 0 0 0 2px var(--red)}
 .vid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.75)),repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);pointer-events:none}
 .vid .yr{position:absolute;left:16px;bottom:10px;z-index:2;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:clamp(30px,5vh,44px);line-height:1}
 .vid .rk{position:absolute;right:14px;top:12px;z-index:2;font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:15px;background:var(--red);border-radius:6px;padding:3px 7px;line-height:1}
@@ -113,7 +117,7 @@ h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(36px,4.
 .lb .cap span{color:var(--mute);font-size:14px}
 .lb .cap a{color:var(--ink);font-size:14px;text-decoration:none;border-bottom:1px solid var(--red)}
 .lb .x{position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid #333;background:#111;color:#fff;font-size:22px;cursor:pointer}
-@media(max-width:1000px){.ic li{flex-basis:calc((100% - 16px)/2.2)}}
+@media(max-width:1000px){.ic li{flex-basis:calc((100% - 60px)/2.2)}}
 @media(max-width:560px){.ic li{flex-basis:84%}.arr{display:none}.vid{max-height:none}}
 
 .road{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
@@ -218,7 +222,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
  <div class="ich"><div>
   <h2>Ten goals that became legend</h2>
   <p class="lead">Ranked the way fans remember them. Tap a card to watch the goal.</p>
- </div><div class="arr"><button type="button" id="icp" aria-label="Previous">&larr;</button><button type="button" id="icn" aria-label="Next">&rarr;</button></div></div>
+ </div><div class="arr"><button type="button" id="icp" aria-label="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="icn" aria-label="Next"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
  <ul class="ic" id="ic"></ul>
 </div></section>
 
@@ -341,12 +345,18 @@ const IC=[
 ["m47Wd-U4Br8","2008","Header in Moscow","Man Utd 1–1 Chelsea","Champions League final · 21 May 2008 · Moscow","The opening goal of the final. United went on to win on penalties and lift their third European Cup."],
 ["saf6aPhUMIk","2024","Goal 900","Portugal 2–1 Croatia","Nations League · 5 Sep 2024 · Lisbon","Made it 2–0 and proved the winner. He became the first man to reach 900 official goals."],
 ["Ji021RYgGXQ","2014","La Décima","Real Madrid 4–1 Atlético","Champions League final · 24 May 2014 · Lisbon","His extra-time penalty sealed Real's tenth European Cup and a record 17 goals in one Champions League season."]];
+// Second where each goal happens in its video. When set, the card loops only the goal and the player opens on it.
+const START={};
 const icUl=document.getElementById('ic');
-icUl.innerHTML=IC.map((g,i)=>`<li><button class="vid" type="button" data-i="${i}" aria-label="Watch ${g[2]}"><span class="rec">Replay</span><span class="rk">${String(i+1).padStart(2,'0')}</span><span class="pl"></span><span class="yr">${g[1]}</span></button><div class="icb"><h4>${g[2]}</h4><div class="m"><b>${g[3]}</b></div><div class="c">${g[4]}</div><div class="fx2"><i>Impact</i>${g[5]}</div></div></li>`).join('');
+icUl.innerHTML=IC.map((g,i)=>`<li><div class="vid" role="button" tabindex="0" data-i="${i}" aria-label="Watch ${g[2]}"><span class="rec">Replay</span><span class="rk">${String(i+1).padStart(2,'0')}</span><span class="pl"></span><span class="yr">${g[1]}</span></div><div class="icb"><h4>${g[2]}</h4><div class="m"><b>${g[3]}</b></div><div class="c">${g[4]}</div><div class="fx2"><i>Impact</i>${g[5]}</div></div></li>`).join('');
 const vids=[...icUl.querySelectorAll('.vid')];
 vids.forEach((v,i)=>{const id=IC[i][0];['mq3','mq2','mq1','mqdefault'].forEach((f,k)=>{const im=new Image();im.alt='';im.loading='lazy';im.decoding='async';im.src=`https://i.ytimg.com/vi/${id}/${f}.jpg`;im.onload=()=>{if(im.naturalWidth<=120)im.remove();else if(k===3)im.classList.add('on')};im.onerror=()=>im.remove();v.prepend(im)})});
 const live=new Set();
-if(!reduce){const vio=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?live.add(e.target):live.delete(e.target)),{threshold:.4});vids.forEach(v=>vio.observe(v));
+const clip=(v,on)=>{const i=+v.dataset.i,id=IC[i][0],t=START[id];if(t==null)return;let f=v.querySelector('iframe');
+ if(!on){if(f){clearInterval(f._t);f.remove()}return}if(f)return;
+ const src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&disablekb=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&start=${t}&end=${t+8}`;
+ f=document.createElement('iframe');f.src=src;f.tabIndex=-1;f.title='';f.allow='autoplay';f.setAttribute('aria-hidden','true');v.prepend(f);f._t=setInterval(()=>{f.src=src},8600)};
+if(!reduce){const vio=new IntersectionObserver(es=>es.forEach(e=>{e.isIntersecting?live.add(e.target):live.delete(e.target);clip(e.target,e.isIntersecting)}),{threshold:.4});vids.forEach(v=>vio.observe(v));
  setInterval(()=>live.forEach(v=>{const ims=[...v.querySelectorAll('img')];if(ims.length<2)return;const c=ims.findIndex(x=>x.classList.contains('on'));ims.forEach(x=>x.classList.remove('on'));ims[(c+1)%ims.length].classList.add('on')}),340);}
 const icp=document.getElementById('icp'),icn=document.getElementById('icn');
 const step=()=>icUl.querySelector('li').getBoundingClientRect().width+16;
@@ -355,8 +365,9 @@ const icUpd=()=>{const m=icUl.scrollWidth-icUl.clientWidth;icp.disabled=icUl.scr
 icUl.addEventListener('scroll',icUpd,{passive:true});addEventListener('resize',icUpd);icUpd();
 const lb=document.getElementById('lb'),lbf=document.getElementById('lbf');let lastV=null;
 const lbClose=()=>{lb.classList.remove('open');lbf.innerHTML='';document.body.style.overflow='';lastV&&lastV.focus()};
-vids.forEach((v,i)=>v.onclick=()=>{const g=IC[i];lastV=v;lbf.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${g[0]}?autoplay=1&rel=0&modestbranding=1&playsinline=1" title="${g[2]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
- document.getElementById('lbt').textContent=g[2];document.getElementById('lbm').textContent=g[3]+' · '+g[4];document.getElementById('lba').href='https://www.youtube.com/watch?v='+g[0];
+vids.forEach((v,i)=>v.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();v.click()}});
+vids.forEach((v,i)=>v.onclick=()=>{const g=IC[i];lastV=v;const st=START[g[0]];lbf.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${g[0]}?autoplay=1&rel=0&modestbranding=1&playsinline=1${st!=null?'&start='+st:''}" title="${g[2]}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+ document.getElementById('lbt').textContent=g[2];document.getElementById('lbm').textContent=g[3]+' · '+g[4];document.getElementById('lba').href='https://www.youtube.com/watch?v='+g[0]+(st!=null?'&t='+st+'s':'');
  lb.classList.add('open');document.body.style.overflow='hidden';lb.querySelector('.x').focus()});
 lb.addEventListener('click',e=>{if(e.target===lb||e.target.closest('.x'))lbClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('open'))lbClose()});
