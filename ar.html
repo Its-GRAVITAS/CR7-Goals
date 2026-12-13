@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A dark, luxurious fan page counting Cristiano Ronaldo's career goals, with a big animated counter beside a cut-out photo of him celebrating in a red national-team shirt. Visitors see the total, a breakdown by club and country as bars, and a progress bar on the road to 1000 goals. Styled like a sports poster or a goal tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Inter:wght@400;500;600&family=Noto+Sans+Arabic:wdth,wght@62.5..100,400..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Inter:wght@400;500;600&family=Noto+Sans+Arabic:wdth,wght@62.5..100,400..900&family=Noto+Kufi+Arabic:wght@600;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050505;--ink:#f4f1ec;--mute:#9a958e;--red:#e01e2b;--deep:#7a0c14;--grn:#0e6b3a;--line:#1f1d1b;--card:#0d0c0b;--gut:clamp(24px,9vw,170px)}
 *{box-sizing:border-box;min-width:0}
@@ -186,6 +186,9 @@ html[dir=rtl] .icb .fx2{font-size:14px;line-height:1.65}
 html[dir=rtl] nav{font-size:16px}
 html[dir=rtl] .lang{padding:6px 12px 6px 14px}
 html[dir=rtl] .hero .wrap{direction:ltr}
+html[dir=rtl] .copy :is(.l1,.goal){font-family:"Big Shoulders Display","Noto Kufi Arabic",Impact,sans-serif;font-stretch:100%}
+html[dir=rtl] .copy .l1{font-weight:600}
+html[dir=rtl] .copy .goal{font-weight:900}
 html[dir=rtl] .copy .prog{direction:rtl}
 html[dir=rtl] .copy .prog .bar i{margin-left:auto;background:linear-gradient(270deg,var(--deep),var(--red))}
 html[dir=rtl] .stat{border-left:0;border-right:1px solid rgba(255,255,255,.22)}html[dir=rtl] .stat:first-child{border:0}
@@ -231,7 +234,7 @@ html[dir=rtl] .lb .x{right:auto;left:18px}
 <div class="hero">
  <div class="wrap">
   <div class="copy d">
-   <div class="l1" aria-label="CR7 سجّل">CR7 سجّـــل</div>
+   <div class="l1" aria-label="الدون سجّل">الدون سجّـــل</div>
    <div class="num" id="count" data-to="989" data-t="989">989</div>
    <div class="goal" aria-label="هدفاً">هـــــدف</div>
    <div class="prog"><div class="bar"><i></i></div><div class="lab"><span>الطريق إلى 1000</span><span><b>989</b> / 1000</span></div></div>
@@ -327,12 +330,12 @@ rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg
 
 const copy=document.querySelector('.copy'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 cv.width=2400;cv.height=500;
-const scan=(t,font)=>{cx.clearRect(0,0,2400,500);cx.font=font;if(document.documentElement.dir=='rtl')cx.fontStretch='condensed';cx.textBaseline='alphabetic';cx.fillStyle='#000';cx.fillText(t,200,360);
+const scan=(t,font)=>{cx.clearRect(0,0,2400,500);cx.font=font;cx.textBaseline='alphabetic';cx.fillStyle='#000';cx.fillText(t,200,360);
  const d=cx.getImageData(0,0,2400,500).data;let x0=2400,x1=-1,y0=500,y1=-1;
  for(let y=0;y<500;y++)for(let x=0;x<2400;x++)if(d[(y*2400+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
  return{l:(x0-200)/2,w:(x1+1-x0)/2,a:(360-y0)/2,d:(y1+1-360)/2}};
 const AR=document.documentElement.lang=='ar';
-const LINES=AR?[['.l1','CR7 سجّ','ـ','ل'],['.goal','ه','ـ','دف']]:[['.l1','CR7 Sc','o','red'],['.goal','G','o','al']];
+const LINES=AR?[['.l1','الدون سجّ','ـ','ل'],['.goal','ه','ـ','دف']]:[['.l1','CR7 Sc','o','red'],['.goal','G','o','al']];
 const fit=()=>{const W=copy.clientWidth;if(!W)return;
  const G=W*.06;copy.style.setProperty('--g',G+'px');let nf=0;const met=new Map;
  {const l=copy.querySelector('.num'),cs=getComputedStyle(l),t=l.dataset.t;
@@ -342,7 +345,7 @@ const fit=()=>{const W=copy.clientWidth;if(!W)return;
  for(const [q,pre,ch,suf] of LINES){
   const l=copy.querySelector(q),cs=getComputedStyle(l);let fs=nf*.335,k=fs/100;const f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
   let best;for(let n=1;n<24;n++){const t=pre+ch.repeat(n)+suf,m=scan(t,f),d=W-m.w*k;if(!best||Math.abs(d)<Math.abs(best.d))best={t,m,d}}
-  let {t,m,d}=best;if(AR){fs*=W/(m.w*k);k=fs/100;d=0}if(q=='.l1'){l.innerHTML='CR7<span class="dim">'+t.slice(3)+'</span>'}else l.textContent=t;
+  let {t,m,d}=best;if(AR){fs*=W/(m.w*k);k=fs/100;d=0}if(q=='.l1'){const c=t.indexOf(' ');l.innerHTML=t.slice(0,c)+'<span class="dim">'+t.slice(c)+'</span>'}else l.textContent=t;
   Object.assign(l.style,{fontSize:fs+'px',letterSpacing:d/(t.length-1)+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
   met.set(l,[m.a*k,m.d*k]);}
  const order=['.l1','.num','.goal'].map(q=>copy.querySelector(q));
@@ -351,7 +354,7 @@ const fit=()=>{const W=copy.clientWidth;if(!W)return;
  const last=box[2];order[2].style.marginBottom=-(last.bb-last.b)+'px';
 };
 const ro=new ResizeObserver(fit);ro.observe(copy);
-Promise.all([...['500','800','900'].map(w=>document.fonts.load(`${w} 100px "Big Shoulders Display"`)),...(AR?['500','800'].map(w=>document.fonts.load(`${w} 100px "Noto Sans Arabic"`,'هدف')):[])]).then(fit,fit);
+Promise.all([...['500','800','900'].map(w=>document.fonts.load(`${w} 100px "Big Shoulders Display"`)),...(AR?['600','900'].map(w=>document.fonts.load(`${w} 100px "Noto Kufi Arabic"`,'الدون سجّـل هـدف')):[])]).then(fit,fit);
 document.fonts.ready.then(fit);
 requestAnimationFrame(()=>requestAnimationFrame(()=>copy.querySelector('.prog .bar i').style.width='98.9%'));
 const onScroll=()=>document.documentElement.classList.toggle('top',scrollY<8);onScroll();addEventListener('scroll',onScroll,{passive:true});
