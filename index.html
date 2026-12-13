@@ -63,13 +63,15 @@ section{padding:clamp(64px,9vw,120px) 0;border-bottom:1px solid var(--line)}
 h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(36px,4.6vw,56px);line-height:1.05;margin:0 0 12px;font-weight:800}
 .lead{color:var(--mute);max-width:620px;margin:0 0 48px;font-size:17px}
 
-.rows{display:grid;gap:12px}
-.row{display:grid;grid-template-columns:180px minmax(0,1fr) 80px;align-items:center;gap:20px}
-.row .n{font-weight:600;font-size:17px}
-.row .n small{display:block;color:var(--mute);font-weight:400;font-size:13px}
-.track{height:14px;background:#151312;border-radius:8px;overflow:hidden}
-.fill{height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,var(--deep),var(--red));transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
-.row .v{font-size:36px;font-weight:800;text-align:right}
+.rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{position:relative;overflow:hidden;border-radius:20px;padding:28px 28px 26px;min-height:250px;display:flex;flex-direction:column;background:var(--bg1);color:var(--fg)}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 100% 0,rgba(255,255,255,.14),transparent 55%);pointer-events:none}
+.card .n{font-weight:600;font-size:19px;line-height:1.2}
+.card small{display:block;font-weight:400;font-size:14px;opacity:.75;margin-top:4px}
+.card .v{font-size:clamp(76px,7.5vw,116px);font-weight:900;line-height:.9;margin-top:auto;padding-top:28px}
+.card .v span{font-family:Inter,sans-serif;font-size:14px;font-weight:500;opacity:.75;margin-left:8px;letter-spacing:0}
+.card .track{height:4px;border-radius:4px;background:var(--tr);margin-top:18px;overflow:hidden}
+.card .fill{height:100%;width:0;border-radius:4px;background:var(--fg);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
 
 .road{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
 .meter{position:relative;height:22px;border-radius:12px;background:#151312;overflow:hidden;margin:26px 0 12px}
@@ -104,7 +106,8 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
  .last{grid-template-columns:1fr}
  nav a:not(.k){display:none}
 }
-@media(max-width:520px){.row{grid-template-columns:110px minmax(0,1fr) 56px;gap:12px}.row .v{font-size:28px}}
+@media(max-width:1000px){.rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.rows{grid-template-columns:1fr}.card{min-height:200px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -135,7 +138,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 
 <section id="clubs"><div class="wrap">
  <h2>Real Madrid wrote half the story</h2>
- <p class="lead">450 goals in white alone come close to half his total. Here is how all 989 split across his clubs and Portugal.</p>
+ <p class="lead">450 goals in white alone come close to half his total. Each card shows a team's goals and its share of all 989.</p>
  <div class="rows" id="rows"></div>
 </div></section>
 
@@ -174,15 +177,15 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 <script>
 {
 const data=[
- ["Real Madrid","2009–2018",450,"#c9a227,#ffffff"],
- ["Portugal","National team",146,"#046a38,#da291c"],
- ["Manchester United","Two spells",145,"#da291c,#fbe122"],
- ["Al Nassr","2023 – present",142,"#1f4fbf,#fcd116"],
- ["Juventus","2018–2021",101,"#6b6b6b,#ffffff"],
- ["Sporting CP","2002–2003",5,"#008057,#9be3bf"]
+ ["Real Madrid","2009 – 2018",450,"linear-gradient(140deg,#ffffff,#e7e1d2)","#121418","rgba(18,20,24,.12)"],
+ ["Portugal","National team · 2003 – present",146,"linear-gradient(140deg,#0a6b3b,#046a38 30%,#b3201a 75%,#da291c)","#ffffff","rgba(255,255,255,.22)"],
+ ["Manchester United","2003 – 2009 · 2021 – 2022",145,"linear-gradient(140deg,#e0262b,#a4141a)","#ffffff","rgba(255,255,255,.22)"],
+ ["Al Nassr","2023 – present",142,"linear-gradient(140deg,#fcd116,#f0b400)","#10246b","rgba(16,36,107,.15)"],
+ ["Juventus","2018 – 2021",101,"repeating-linear-gradient(90deg,#141414 0 34px,#1d1d1d 34px 68px)","#ffffff","rgba(255,255,255,.18)"],
+ ["Sporting CP","2002 – 2003",5,"linear-gradient(140deg,#0a8a5e,#00593c)","#ffffff","rgba(255,255,255,.22)"]
 ];
-const max=450,rows=document.getElementById('rows');
-rows.innerHTML=data.map(([n,s,v,c])=>`<div class="row"><div class="n">${n}<small>${s}</small></div><div class="track"><div class="fill" data-w="${v/max*100}" style="background:linear-gradient(90deg,${c})"></div></div><div class="v d">${v}</div></div>`).join('');
+const rows=document.getElementById('rows');
+rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>goals · ${(v/989*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/989*100}"></div></div></div>`).join('');
 
 const copy=document.querySelector('.copy'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 cv.width=2400;cv.height=500;
