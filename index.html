@@ -82,6 +82,10 @@ h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(36px,4.
 .left{font-size:clamp(110px,15vw,200px);font-weight:900;line-height:.85;color:var(--red);text-align:center}
 .left small{display:block;font-family:Inter,sans-serif;font-size:18px;font-weight:500;color:var(--ink);margin-top:16px}
 
+.nx{margin-top:clamp(48px,7vw,88px)}
+.nxh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;padding-top:28px;border-top:1px solid var(--line);margin-bottom:22px}
+.nxh h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(26px,2.8vw,34px);font-weight:800;margin:0;line-height:1.1}
+.nxh span{color:var(--mute);font-size:14px}
 .fx{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 2px 34px!important;margin:-6px -2px -34px!important;-webkit-mask-image:linear-gradient(to right,#000 82%,transparent);mask-image:linear-gradient(to right,#000 82%,transparent)}
 .fx::-webkit-scrollbar{display:none}
 .fx li{list-style:none;flex:0 0 calc((100% - 56px)/4.4);scroll-snap-align:start;display:flex;flex-direction:column;gap:14px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:18px}
@@ -172,11 +176,9 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
   <div class="ticks d"><span>0</span><span>500</span><span>1000</span></div>
  </div>
  <div class="left d">11<small>goals to go</small></div>
-</div></section>
-
-<section id="next"><div class="wrap">
- <h2>The next chances to score</h2>
- <p class="lead">Al Nassr's upcoming matches. Every one is a shot at closing the gap to 1,000.</p>
+</div>
+<div class="wrap nx">
+ <div class="nxh"><h3>Where the next 11 can come</h3><span>Al Nassr's upcoming matches</span></div>
  <ul class="fx" id="fx" style="padding:0;margin:0"></ul>
  <p class="fxn">Schedule from ESPN and Sports Mole as of 13 December 2026. Dates can change.</p>
 </div></section>
