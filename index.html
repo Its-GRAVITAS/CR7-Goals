@@ -198,7 +198,7 @@ const fit=()=>{const W=copy.clientWidth;if(!W)return;
   Object.assign(l.style,{fontSize:fs+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
   met.set(l,[m.a*k,m.d*k]);}
  for(const [q,pre,suf] of [['.l1','CR7 Sc','red'],['.goal','G','al']]){
-  const l=copy.querySelector(q),cs=getComputedStyle(l),fs=nf*.37,k=fs/100,f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
+  const l=copy.querySelector(q),cs=getComputedStyle(l),fs=nf*.335,k=fs/100,f=`${cs.fontWeight} 200px ${cs.fontFamily}`;
   let best;for(let n=1;n<24;n++){const t=pre+'o'.repeat(n)+suf,m=scan(t,f),d=W-m.w*k;if(!best||Math.abs(d)<Math.abs(best.d))best={t,m,d}}
   const {t,m,d}=best;if(q=='.l1'){l.innerHTML='CR7<span class="dim">'+t.slice(3)+'</span>'}else l.textContent=t;
   Object.assign(l.style,{fontSize:fs+'px',letterSpacing:d/(t.length-1)+'px',lineHeight:'1',marginLeft:-m.l*k+'px',marginTop:'0',marginBottom:'0'});
