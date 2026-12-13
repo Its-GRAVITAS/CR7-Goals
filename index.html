@@ -92,6 +92,12 @@ h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-size:clamp(36px,4.
 .fx .vs small{display:block;font-weight:400;font-size:13px;color:var(--mute);margin-top:2px}
 .fx .ha{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .fx .ha.h{background:var(--red);border-color:var(--red);color:#fff}
+.fx .sc{display:flex;align-items:center;gap:12px}
+.fx .sc b{font-size:28px;font-weight:800;white-space:nowrap}
+.fx .gl{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--ink);white-space:nowrap}
+.fx li.hl{background:linear-gradient(100deg,rgba(224,30,43,.28),rgba(224,30,43,.06) 70%),var(--card);border-color:rgba(224,30,43,.6);box-shadow:0 0 0 1px rgba(224,30,43,.25),0 18px 50px -20px rgba(224,30,43,.6)}
+.fx li.hl .gl{background:var(--red)}
+.fx li.hl .dt b,.fx li.hl .sc b{color:#fff}
 .fxn{color:var(--mute);font-size:13px;margin-top:14px}
 .last{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .last div{background:var(--card);padding:30px 26px}
@@ -121,7 +127,7 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 }
 @media(max-width:1000px){.rows{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.rows{grid-template-columns:1fr}.card{min-height:200px}}
-@media(max-width:560px){.fx li{grid-template-columns:52px minmax(0,1fr) auto;gap:12px;padding:14px}.fx .dt b{font-size:32px}.fx .vs{font-size:16px}}
+@media(max-width:560px){.fx li{grid-template-columns:52px minmax(0,1fr) auto;gap:12px;padding:14px}.fx .dt b{font-size:32px}.fx .vs{font-size:16px}.fx .sc{flex-direction:column-reverse;align-items:flex-end;gap:6px}.fx .gl{font-size:11px;padding:4px 8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -170,17 +176,14 @@ footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
  <h2>The next chances to score</h2>
  <p class="lead">Al Nassr's upcoming matches. Every one is a shot at closing the gap to 1,000.</p>
  <ul class="fx" id="fx" style="padding:0;margin:0"></ul>
- <p class="fxn">Schedule from ESPN as of 13 December 2026. Dates can change.</p>
+ <p class="fxn">Schedule from ESPN and Sports Mole as of 13 December 2026. Dates can change.</p>
 </div></section>
 
 <section id="last"><div class="wrap">
  <h2>Goal 989 came in the Riyadh derby</h2>
  <p class="lead">He scored and set up the winner, pulling Al Nassr level with Al Hilal at the top of the league.</p>
- <div class="last">
-  <div class="hl"><b class="d">2 – 1</b><span>Al Nassr vs Al Shabab</span></div>
-  <div><b class="d">12 Dec 2026</b><span>Al-Awwal Park, Riyadh</span></div>
-  <div><b class="d">13</b><span>Goals this season, all competitions</span></div>
- </div>
+ <ul class="fx past" id="past" style="padding:0;margin:0"></ul>
+ <p class="fxn">Results from Sports Mole and match reports, as of 13 December 2026.</p>
 </div></section>
 </main>
 
@@ -208,11 +211,19 @@ const data=[
 const fx=[
  ["16","Dec · Wed","Al Fayha","Saudi Pro League",0],
  ["27","Dec · Sun","Al Wasl","AFC Champions League Elite",1],
- ["1","Jan · Fri","Al Hilal","Saudi Pro League · Riyadh derby",0],
+ ["1","Jan · Fri","Al Hilal","Saudi Pro League · Riyadh derby",1],
  ["7","Jan · Thu","Al Fateh","Saudi Pro League",0],
- ["11","Jan · Mon","Al Kholood","King's Cup",1]
+ ["11","Jan · Mon","Al Kholood","King's Cup",2]
 ];
-document.getElementById('fx').innerHTML=fx.map(([d,m,o,c,h])=>`<li><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c}</small></div><span class="ha${h?' h':''}">${h?'Home':'Away'}</span></li>`).join('');
+document.getElementById('fx').innerHTML=fx.map(([d,m,o,c,h])=>`<li><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c}</small></div>${h==2?'<span></span>':`<span class="ha${h?' h':''}">${h?'Home':'Away'}</span>`}</li>`).join('');
+const past=[
+ ["12","Dec · Sat","Al Shabab","Saudi Pro League · Riyadh derby","2–1",1,"Goal 989"],
+ ["8","Dec · Tue","Al Gharafa","AFC Champions League Elite","3–1",0,""],
+ ["4","Dec · Fri","Al Qadsiah","Saudi Pro League","1–0",1,"Goal 988"],
+ ["28","Nov · Sat","Al Hazem","Saudi Pro League","1–0",0,""],
+ ["24","Nov · Tue","Al Sadd","AFC Champions League Elite","2–1",1,""]
+];
+document.getElementById('past').innerHTML=past.map(([d,m,o,c,r,h,g],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c} · ${h?'Home':'Away'} · Win</small></div><div class="sc">${g?`<span class="gl">${g}</span>`:''}<b class="d">${r}</b></div></li>`).join('');
 const rows=document.getElementById('rows');
 rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>goals · ${(v/989*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/989*100}"></div></div></div>`).join('');
 
