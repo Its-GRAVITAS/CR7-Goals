@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="top">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -89,6 +89,8 @@ footer ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
 footer a{color:var(--mute)}footer a:hover{color:var(--ink)}
 
 @media(max-width:860px){
+ header{position:fixed;left:0;right:0;transition:transform .35s ease,opacity .35s ease}
+ html.top header{transform:translateY(-100%);opacity:0;pointer-events:none}
  header .wrap,.hero .wrap{padding:0 var(--gut)}
  .hero .wrap{flex-direction:column;min-height:auto;text-align:center}
  .copy{padding:40px 0 0;width:min(84%,370px);text-align:left;transform:none}
@@ -208,6 +210,7 @@ const ro=new ResizeObserver(fit);ro.observe(copy);
 Promise.all([...['500','800','900'].map(w=>document.fonts.load(`${w} 100px "Big Shoulders Display"`))]).then(fit,fit);
 document.fonts.ready.then(fit);
 requestAnimationFrame(()=>requestAnimationFrame(()=>copy.querySelector('.prog .bar i').style.width='98.9%'));
+const onScroll=()=>document.documentElement.classList.toggle('top',scrollY<8);onScroll();addEventListener('scroll',onScroll,{passive:true});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el=document.getElementById('count'),to=+el.dataset.to;
 if(!reduce){
