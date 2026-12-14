@@ -313,6 +313,13 @@ function livePage(res, s, ar) {
   return new Response(out.body, { status: out.status, headers: h });
 }
 
+function noindex(res, live) {
+  if (live) return res;
+  const out = new Response(res.body, res);
+  out.headers.set("X-Robots-Tag", "noindex, nofollow");
+  return out;
+}
+
 const goalsStub = (env) => env.GOALS.get(env.GOALS.idFromName("site"));
 
 export default {
@@ -339,7 +346,20 @@ export default {
       if (update) ctx.waitUntil(goalsStub(env).onUpdate(update));
       return new Response("ok");
     }
-    const res = await env.ASSETS.fetch(request);
+    // Only cr7-goals.com is the real site: www redirects there, and every other host
+    // (v2.cr7-goals.com, *.workers.dev) asks search engines not to index it.
+    if (url.hostname === "www.cr7-goals.com") {
+      url.hostname = "cr7-goals.com";
+      return Response.redirect(url.toString(), 301);
+    }
+    const live = url.hostname === "cr7-goals.com";
+    if (url.pathname === "/robots.txt") {
+      const body = live
+        ? "User-agent: *\nAllow: /\n\nSitemap: https://cr7-goals.com/sitemap.xml\n"
+        : "User-agent: *\nDisallow: /\n";
+      return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });
+    }
+    const res = noindex(await env.ASSETS.fetch(request), live);
     if (request.method === "GET" && (res.headers.get("content-type") || "").includes("text/html") && res.status === 200) {
       const s = await goalsStub(env).status().catch(() => null);
       if (s) return livePage(res, s, /\/ar(\.html)?$/.test(url.pathname));
