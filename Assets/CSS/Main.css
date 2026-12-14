@@ -239,3 +239,4 @@ html[dir=rtl] .lb .x{right:auto;left:18px}
 .tg{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:12px 20px;border-radius:999px;background:#229ed9;color:#fff;font-family:Inter,"Noto Sans Arabic",sans-serif;font-size:15px;font-weight:600;line-height:1.2;text-decoration:none;transition:background .2s,transform .2s}
 .tg:hover,.tg:focus-visible{background:#1c8cc2;transform:translateY(-1px)}
 .tg svg{width:18px;height:18px;fill:currentColor;flex:none}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
