@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "cr7-goals",
+  "name": "cr7-goals-v2",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
