@@ -2,7 +2,7 @@
 
 No player in history has ever scored 1,000 official goals, and Cristiano Ronaldo is now only a handful away. This fan page follows that chase goal by goal: a big live count of every official goal he has scored, where each one came from, the legendary moments you can watch again, and the matches where the next goals could come. Open it before every Al Nassr game and watch the road to 1,000 get shorter.
 
-**Live site:** https://its-gravitas.github.io/CR7-Goals/
+**Live site:** https://cr7-goals.com
 
 ## Features
 - **Goal counter:** an animated count of his official career goals and how far he is from 1,000.
