@@ -1,6 +1,16 @@
-// Serves the static site and a tiny visitor counter at /api/visits.
-// GET returns {today,total}; POST counts one visit first. Days follow Riyadh time (UTC+3).
+// Serves the static site, a visitor counter at /api/visits, the live goal count at /api/goals,
+// and the Telegram goal-alert bot (@CR7roadto1000Bot) at /api/telegram.
+// A cron runs every minute: during Ronaldo's matches it reads ESPN's scoreboard, and when one of
+// his goals has stood for 3 minutes (VAR) it raises the count and messages every subscriber.
 import { DurableObject } from "cloudflare:workers";
+
+const RONALDO = "22774"; // ESPN athlete id
+const TEAMS = { "817": "nas", "482": "por" }; // ESPN team ids: Al Nassr, Portugal
+const START = { total: 989, por: 146, nas: 142, asof: "2026-12-12" }; // figures when the bot went live
+const ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer";
+const VAR_WAIT = 180e3; // a goal must stand this long before it counts
+const BATCH = 25; // Telegram messages per alarm run (limit is ~30/s)
+const HOOK_VERSION = "1";
 
 export class Counter extends DurableObject {
   constructor(ctx, env) {
@@ -19,18 +29,324 @@ export class Counter extends DurableObject {
   }
 }
 
+// ---------- text helpers ----------
+const fmt = (n) => Number(n).toLocaleString("en");
+const arNoun = (n) => { const r = n % 100; return r >= 3 && r <= 10 ? "أهداف" : r <= 2 ? "هدف" : "هدفاً"; };
+const enNoun = (n) => (n === 1 ? "goal" : "goals");
+const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const dayText = (iso, ar) => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${(ar ? AR_MONTHS : EN_MONTHS)[m - 1]} ${y}`; };
+const riyadhDay = (t = Date.now()) => new Date(t + 3 * 3600e3).toISOString().slice(0, 10);
+
+function alertText(g, ar) {
+  const left = 1000 - g.total;
+  const site = ar ? "https://cr7-goals.com/ar.html" : "https://cr7-goals.com";
+  const line = g.score ? `\n🆚 ${g.score}${g.minute ? " · " + g.minute : ""}` : "";
+  if (g.total === 1000) {
+    return ar
+      ? `🐐 الألفية!\n\nكريستيانو رونالدو سجّل الهدف رقم 1000 في مسيرته${line}\nأول لاعب في التاريخ يوصل للألف 👑\n\n${site}`
+      : `🐐 1,000!\n\nCristiano Ronaldo has scored goal number 1,000${line}\nThe first player in history to get there 👑\n\n${site}`;
+  }
+  const tail = left > 0
+    ? (ar ? `🔥 باقي ${left} ${arNoun(left)} على الألفية` : `🔥 ${left} to go to 1,000`)
+    : (ar ? "👑 ما زال يكتب التاريخ بعد الألف" : "👑 Still counting after 1,000");
+  return ar
+    ? `⚽️ الدون سجّـل!\n\nالهدف رقم ${fmt(g.total)} في مسيرته${line}\n\n${tail}\n\n${site}`
+    : `⚽️ Ronaldo scores!\n\nCareer goal #${fmt(g.total)}${line}\n\n${tail}\n\n${site}`;
+}
+
+async function sha(s) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 48);
+}
+
+export class Goals extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    const sql = ctx.storage.sql;
+    sql.exec("CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)");
+    sql.exec("CREATE TABLE IF NOT EXISTS subs (chat INTEGER PRIMARY KEY, lang TEXT NOT NULL, since INTEGER NOT NULL)");
+    sql.exec("CREATE TABLE IF NOT EXISTS outbox (id INTEGER PRIMARY KEY AUTOINCREMENT, chat INTEGER NOT NULL, text TEXT NOT NULL)");
+    sql.exec("CREATE TABLE IF NOT EXISTS matches (event TEXT PRIMARY KEY, league TEXT NOT NULL, kickoff INTEGER NOT NULL, counted INTEGER NOT NULL DEFAULT 0, pending_n INTEGER, pending_since INTEGER, done INTEGER NOT NULL DEFAULT 0)");
+    sql.exec("CREATE TABLE IF NOT EXISTS log (t INTEGER NOT NULL, msg TEXT NOT NULL)");
+  }
+  get sql() { return this.ctx.storage.sql; }
+  kv(k, fallback = null) { const r = this.sql.exec("SELECT v FROM kv WHERE k = ?", k).toArray()[0]; return r ? JSON.parse(r.v) : fallback; }
+  setKv(k, v) { this.sql.exec("INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", k, JSON.stringify(v)); }
+  log(msg) {
+    this.sql.exec("INSERT INTO log (t, msg) VALUES (?, ?)", Date.now(), String(msg).slice(0, 500));
+    this.sql.exec("DELETE FROM log WHERE t < ?", Date.now() - 30 * 86400e3);
+  }
+
+  state() { return this.kv("state", START); }
+  status() {
+    const s = this.state();
+    return { ...s, left: Math.max(0, 1000 - s.total), last: this.kv("last") };
+  }
+
+  // ---------- Telegram ----------
+  async tg(method, body) {
+    const token = this.env.Telegram_Bot_Token;
+    if (!token) return { ok: false, description: "no token" };
+    const r = await fetch(`${this.env.TG_BASE || "https://api.telegram.org"}/bot${token}/${method}`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+    });
+    return r.json().catch(() => ({ ok: false, status: r.status }));
+  }
+  reply(chat, text) { return this.tg("sendMessage", { chat_id: chat, text, disable_web_page_preview: true }); }
+
+  async ensureWebhook(origin) {
+    if (!this.env.Telegram_Bot_Token || this.kv("hook") === HOOK_VERSION + origin) return;
+    const res = await this.tg("setWebhook", {
+      url: origin + "/api/telegram", secret_token: await sha("tg:" + this.env.Telegram_Bot_Token),
+      allowed_updates: ["message"], drop_pending_updates: false,
+    });
+    if (res.ok) {
+      this.setKv("hook", HOOK_VERSION + origin);
+      await this.tg("setMyCommands", { commands: [
+        { command: "start", description: "تفعيل تنبيهات الأهداف · Turn on goal alerts" },
+        { command: "status", description: "كم سجّل الدون؟ · Current count" },
+        { command: "stop", description: "إيقاف التنبيهات · Stop alerts" },
+      ] });
+    }
+    this.log("setWebhook " + JSON.stringify(res));
+  }
+
+  isAdmin(chat) {
+    return String(this.env.ADMIN_IDS || "").split(",").map((s) => s.trim()).filter(Boolean).includes(String(chat));
+  }
+
+  async onUpdate(u) {
+    const m = u.message;
+    if (!m || !m.chat || m.chat.type !== "private" || typeof m.text !== "string") return;
+    const chat = m.chat.id;
+    const [cmd0, ...args] = m.text.trim().split(/\s+/);
+    const cmd = cmd0.toLowerCase().replace(/@.*$/, "");
+    const sub = this.sql.exec("SELECT lang FROM subs WHERE chat = ?", chat).toArray()[0];
+    const ar = sub ? sub.lang === "ar" : !/^en/i.test(m.from?.language_code || "");
+    const s = this.status();
+    const now = ar
+      ? `حالياً: ${fmt(s.total)} هدف${s.left ? `، باقي ${s.left} ${arNoun(s.left)} على الألفية` : ""}.`
+      : `Right now: ${fmt(s.total)} goals${s.left ? `, ${s.left} to go to 1,000` : ""}.`;
+
+    if (cmd === "/start") {
+      const lang = ar ? "ar" : "en";
+      this.sql.exec("INSERT INTO subs (chat, lang, since) VALUES (?, ?, ?) ON CONFLICT(chat) DO NOTHING", chat, lang, Date.now());
+      return this.reply(chat, ar
+        ? `أهلاً 👋 تم تفعيل التنبيهات ✅\nكل ما سجّل الدون بيوصلك تنبيه هنا.\n\n${now}\n\nللإيقاف أرسل /stop\nFor English send /english`
+        : `Hi 👋 Alerts are on ✅\nYou'll get a message here every time Ronaldo scores.\n\n${now}\n\nTo stop, send /stop\nللعربية أرسل /arabic`);
+    }
+    if (cmd === "/english" || cmd === "/arabic") {
+      const lang = cmd === "/arabic" ? "ar" : "en";
+      this.sql.exec("INSERT INTO subs (chat, lang, since) VALUES (?, ?, ?) ON CONFLICT(chat) DO UPDATE SET lang = excluded.lang", chat, lang, Date.now());
+      return this.reply(chat, lang === "ar" ? "تمام، التنبيهات بالعربي ✅" : "Done, alerts will be in English ✅");
+    }
+    if (cmd === "/stop") {
+      this.sql.exec("DELETE FROM subs WHERE chat = ?", chat);
+      return this.reply(chat, ar ? "تم إيقاف التنبيهات. ترجّع متى ما بغيت بـ /start" : "Alerts are off. Send /start any time to turn them back on.");
+    }
+    if (cmd === "/status") return this.reply(chat, now);
+    if (cmd === "/id") return this.reply(chat, String(chat));
+
+    if (this.isAdmin(chat)) {
+      if (cmd === "/stats") {
+        const n = this.sql.exec("SELECT COUNT(*) AS n FROM subs").one().n;
+        const q = this.sql.exec("SELECT COUNT(*) AS n FROM outbox").one().n;
+        const live = this.sql.exec("SELECT event, league, kickoff, counted FROM matches WHERE done = 0 ORDER BY kickoff LIMIT 3").toArray()
+          .map((x) => `${x.league} ${x.event} ${new Date(x.kickoff).toISOString().slice(0, 16)}Z counted=${x.counted}`).join("\n");
+        const logs = this.sql.exec("SELECT t, msg FROM log ORDER BY t DESC LIMIT 5").toArray()
+          .map((x) => new Date(x.t).toISOString().slice(5, 16) + " " + x.msg).join("\n");
+        return this.reply(chat, `Subscribers: ${n}\nQueued: ${q}\nTotal: ${s.total} (por ${s.por}, nas ${s.nas})\n\nNext:\n${live || "-"}\n\nLog:\n${logs || "-"}`);
+      }
+      if (cmd === "/test") return this.reply(chat, alertText({ total: s.total + 1, score: "Al Nassr 1–0 Test FC", minute: "58'" }, ar));
+      if (cmd === "/goal") {
+        const team = ["por", "nas"].includes(args[0]) ? args.shift() : "nas";
+        this.addGoal({ team, score: args.join(" "), minute: "" });
+        return this.reply(chat, `✅ ${this.state().total} — sending to subscribers`);
+      }
+      if (cmd === "/undo") {
+        const st = this.state(); const team = ["por", "nas"].includes(args[0]) ? args[0] : "nas";
+        st.total -= 1; if (st[team] > 0) st[team] -= 1; this.setKv("state", st);
+        return this.reply(chat, `↩️ ${st.total} (no message sent)`);
+      }
+      if (cmd === "/set" && /^\d+$/.test(args[0] || "")) {
+        const st = this.state(); const d = +args[0] - st.total;
+        st.total = +args[0]; st.nas = Math.max(0, st.nas + d); this.setKv("state", st);
+        return this.reply(chat, `✔️ total ${st.total}, Al Nassr ${st.nas}, Portugal ${st.por} (no message sent)`);
+      }
+    }
+    return this.reply(chat, ar ? `${now}\n\n/start تفعيل · /stop إيقاف` : `${now}\n\n/start on · /stop off`);
+  }
+
+  // Count one goal and queue a message to every subscriber.
+  addGoal(g) {
+    const st = this.state();
+    st.total += 1;
+    if (g.team && st[g.team] != null) st[g.team] += 1;
+    st.asof = riyadhDay();
+    this.setKv("state", st);
+    const last = { total: st.total, score: g.score || "", minute: g.minute || "", at: Date.now() };
+    this.setKv("last", last);
+    this.log(`goal ${st.total} ${g.score || ""} ${g.minute || ""}`);
+    this.sql.exec("INSERT INTO outbox (chat, text) SELECT chat, CASE lang WHEN 'ar' THEN ? ELSE ? END FROM subs",
+      alertText(last, true), alertText(last, false));
+    this.ctx.storage.setAlarm(Date.now() + 50);
+  }
+
+  async alarm() {
+    const rows = this.sql.exec("SELECT id, chat, text FROM outbox ORDER BY id LIMIT ?", BATCH).toArray();
+    let wait = 1100;
+    await Promise.all(rows.map(async (r) => {
+      const res = await this.tg("sendMessage", { chat_id: r.chat, text: r.text, disable_web_page_preview: true }).catch(() => null);
+      if (res && res.ok) return this.sql.exec("DELETE FROM outbox WHERE id = ?", r.id);
+      const code = res?.error_code;
+      if (code === 429) { wait = Math.max(wait, (res.parameters?.retry_after || 3) * 1000); return; }
+      if (code === 403 || code === 400) this.sql.exec("DELETE FROM subs WHERE chat = ?", r.chat); // blocked the bot / chat gone
+      this.sql.exec("DELETE FROM outbox WHERE id = ?", r.id);
+    }));
+    if (this.sql.exec("SELECT COUNT(*) AS n FROM outbox").one().n > 0) this.ctx.storage.setAlarm(Date.now() + wait);
+  }
+
+  // ---------- match watching ----------
+  async refreshFixtures() {
+    const seen = new Set();
+    for (const team of Object.keys(TEAMS)) {
+      const r = await fetch(`${this.env.ESPN_BASE || ESPN}/all/teams/${team}/schedule?fixture=true`, { headers: { "user-agent": "Mozilla/5.0" } });
+      if (!r.ok) { this.log(`fixtures ${team} HTTP ${r.status}`); continue; }
+      const j = await r.json();
+      for (const e of j.events || []) {
+        const league = e.league?.slug || e.competitions?.[0]?.league?.slug || e.season?.slug;
+        const kickoff = Date.parse(e.date);
+        if (!league || !kickoff || seen.has(e.id)) continue;
+        seen.add(e.id);
+        this.sql.exec("INSERT INTO matches (event, league, kickoff) VALUES (?, ?, ?) ON CONFLICT(event) DO UPDATE SET league = excluded.league, kickoff = excluded.kickoff", e.id, league, kickoff);
+      }
+    }
+    this.sql.exec("DELETE FROM matches WHERE kickoff < ?", Date.now() - 30 * 86400e3);
+    this.setKv("fixturesAt", Date.now());
+  }
+
+  // Reads one match from the league scoreboard: Ronaldo's goals so far and whether it is over.
+  async readMatch(m) {
+    const day = new Date(m.kickoff - 5 * 3600e3).toISOString().slice(0, 10).replaceAll("-", "");
+    const r = await fetch(`${this.env.ESPN_BASE || ESPN}/${m.league}/scoreboard?dates=${day}`, { headers: { "user-agent": "Mozilla/5.0" } });
+    if (!r.ok) { this.log(`scoreboard ${m.league} HTTP ${r.status}`); return null; }
+    const j = await r.json();
+    return parseMatch(j, m.event);
+  }
+
+  async tick(origin) {
+    await this.ensureWebhook(origin).catch((e) => this.log("hook " + e));
+    const now = Date.now();
+    if (now - (this.kv("fixturesAt", 0)) > 3 * 3600e3) await this.refreshFixtures().catch((e) => this.log("fixtures " + e));
+    const live = this.sql.exec("SELECT * FROM matches WHERE done = 0 AND kickoff <= ? AND kickoff >= ?", now + 5 * 60e3, now - 5 * 3600e3).toArray();
+    for (const m of live) {
+      const info = await this.readMatch(m).catch((e) => { this.log("read " + e); return null; });
+      if (!info) continue;
+      const n = info.goals.length;
+      if (n > m.counted) {
+        if (m.pending_since == null || n !== m.pending_n) {
+          // new goal seen: start (or restart) the VAR wait, but never restart the clock on an earlier goal
+          const since = m.pending_since != null && n > m.pending_n ? m.pending_since : now;
+          this.sql.exec("UPDATE matches SET pending_n = ?, pending_since = ? WHERE event = ?", n, since, m.event);
+        } else if (now - m.pending_since >= (+this.env.VAR_WAIT_MS || VAR_WAIT)) {
+          for (let i = m.counted; i < n; i++) {
+            const g = info.goals[i];
+            this.addGoal({ team: TEAMS[g.team] || null, score: info.score, minute: g.minute });
+          }
+          this.sql.exec("UPDATE matches SET counted = ?, pending_n = NULL, pending_since = NULL WHERE event = ?", n, m.event);
+        }
+      } else if (m.pending_since != null) {
+        this.log(`goal dropped before counting in ${m.event} (VAR?)`);
+        this.sql.exec("UPDATE matches SET pending_n = NULL, pending_since = NULL WHERE event = ?", m.event);
+      }
+      // stop watching 20 minutes after full time, once nothing is pending
+      if (info.over && m.pending_since == null && n <= m.counted) {
+        const endSeen = this.kv("end:" + m.event);
+        if (!endSeen) this.setKv("end:" + m.event, now);
+        else if (now - endSeen > 20 * 60e3) {
+          this.sql.exec("UPDATE matches SET done = 1 WHERE event = ?", m.event);
+          this.sql.exec("DELETE FROM kv WHERE k = ?", "end:" + m.event);
+        }
+      }
+    }
+  }
+}
+
+// Ronaldo's goals in one event of an ESPN scoreboard (own goals and shoot-out kicks are left out).
+export function parseMatch(board, eventId) {
+  const e = (board.events || []).find((x) => x.id === eventId);
+  if (!e) return null;
+  const c = e.competitions?.[0] || {};
+  const teams = c.competitors || [];
+  const home = teams.find((t) => t.homeAway === "home") || teams[0];
+  const away = teams.find((t) => t.homeAway === "away") || teams[1];
+  const name = (t) => t?.team?.shortDisplayName || t?.team?.displayName || "";
+  const goals = (c.details || [])
+    .filter((d) => d.scoringPlay && !d.ownGoal && !d.shootout && (d.athletesInvolved || [])[0]?.id === RONALDO)
+    .map((d) => ({ minute: d.clock?.displayValue || "", team: d.team?.id || teams.find((t) => TEAMS[t.team?.id])?.team?.id || "" }));
+  return {
+    goals,
+    over: e.status?.type?.state === "post",
+    score: home && away ? `${name(home)} ${home.score ?? ""}–${away.score ?? ""} ${name(away)}` : "",
+  };
+}
+
+// Puts the live figures into the HTML so the page never shows a stale number.
+function livePage(res, s, ar) {
+  const left = Math.max(0, 1000 - s.total), pct = (Math.min(1000, s.total) / 10).toFixed(1);
+  const text = {
+    total: String(s.total), left: String(left), pct, por: String(s.por), clubs: String(s.total - s.por),
+    "ar-n": arNoun(left), "en-n": enNoun(left), asof: dayText(s.asof, ar),
+    "ar-left": (left % 100 >= 3 && left % 100 <= 10) ? "أهداف متبقية" : left % 100 <= 2 ? "هدف متبقٍ" : "هدفاً متبقياً",
+  };
+  const set = (k) => ({ element(el) { if (k in text) el.setInnerContent(text[k]); } });
+  let rw = new HTMLRewriter()
+    .on("head", { element(el) { el.append(`<script>window.CR7G=${JSON.stringify({ total: s.total, por: s.por, nas: s.nas })}</script>`, { html: true }); } })
+    .on("#count", { element(el) { el.setAttribute("data-to", String(s.total)); el.setAttribute("data-t", String(s.total)); } })
+    .on("#pin", { element(el) { el.setAttribute("style", `--p:${pct}%`); } })
+    .on(".meter", { element(el) { el.setAttribute("aria-label", ar ? `${s.total} من 1000` : `${s.total} of 1000`); } });
+  for (const k of Object.keys(text)) rw = rw.on(`[data-k="${k}"]`, set(k));
+  const out = rw.transform(res);
+  const h = new Headers(out.headers);
+  h.set("Cache-Control", "no-cache");
+  return new Response(out.body, { status: out.status, headers: h });
+}
+
+const goalsStub = (env) => env.GOALS.get(env.GOALS.idFromName("site"));
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/visits") {
       if (request.method !== "GET" && request.method !== "POST") {
         return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, POST" } });
       }
-      const day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+      const day = riyadhDay();
       const stub = env.COUNTER.get(env.COUNTER.idFromName("site"));
       const data = await stub.visit(day, request.method === "POST");
       return Response.json(data, { headers: { "Cache-Control": "no-store" } });
     }
-    return env.ASSETS.fetch(request);
+    if (url.pathname === "/api/goals") {
+      return Response.json(await goalsStub(env).status(), { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
+    }
+    if (url.pathname === "/api/telegram") {
+      if (request.method !== "POST" || !env.Telegram_Bot_Token) return new Response("Not found", { status: 404 });
+      if (request.headers.get("x-telegram-bot-api-secret-token") !== await sha("tg:" + env.Telegram_Bot_Token)) {
+        return new Response("Forbidden", { status: 403 });
+      }
+      const update = await request.json().catch(() => null);
+      if (update) ctx.waitUntil(goalsStub(env).onUpdate(update));
+      return new Response("ok");
+    }
+    const res = await env.ASSETS.fetch(request);
+    if (request.method === "GET" && (res.headers.get("content-type") || "").includes("text/html") && res.status === 200) {
+      const s = await goalsStub(env).status().catch(() => null);
+      if (s) return livePage(res, s, /\/ar(\.html)?$/.test(url.pathname));
+    }
+    return res;
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(goalsStub(env).tick(env.SITE_ORIGIN || "https://cr7-goals.com"));
   },
 };

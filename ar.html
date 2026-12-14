@@ -24,16 +24,16 @@
    <div class="l1" aria-label="الدون سجّل">الدون سجّـــل</div>
    <div class="num" id="count" data-to="989" data-t="989">989</div>
    <div class="goal" aria-label="هدفاً">هـــــدف</div>
-   <div class="prog"><div class="bar"><i></i></div><div class="lab"><span>الطريق إلى 1000</span><span><b>989</b> / 1000</span></div></div>
+   <div class="prog"><div class="bar"><i></i></div><div class="lab"><span>الطريق إلى 1000</span><span><b data-k="total">989</b> / 1000</span></div></div>
   </div>
   <div class="photo"><img src="Assets/Images/Ronaldo.webp" alt="كريستيانو رونالدو يحتفل بقميص البرتغال" width="1064" height="1234"></div>
  </div>
 </div>
 
 <div class="band" id="numbers"><div class="wrap">
- <div class="stat"><b class="d">146</b><span>هدفاً مع البرتغال</span></div>
- <div class="stat"><b class="d">843</b><span>هدفاً مع الأندية</span></div>
- <div class="stat"><b class="d">11</b><span>هدفاً تفصله عن الألف</span></div>
+ <div class="stat"><b class="d" data-k="por">146</b><span>هدفاً مع البرتغال</span></div>
+ <div class="stat"><b class="d" data-k="clubs">843</b><span>هدفاً مع الأندية</span></div>
+ <div class="stat"><b class="d" data-k="left">11</b><span><span data-k="ar-n">هدفاً</span> تفصله عن الألف</span></div>
 </div></div>
 
 <section id="iconic"><div class="wrap">
@@ -54,24 +54,24 @@
 
 <section id="clubs"><div class="wrap">
  <h2>ريال مدريد كتب نصف الحكاية</h2>
- <p class="lead">450 هدفاً بالقميص الأبيض وحده، أي قرابة نصف رصيده. كل بطاقة توضّح أهدافه مع الفريق ونسبتها من الـ989.</p>
+ <p class="lead">450 هدفاً بالقميص الأبيض وحده، أي قرابة نصف رصيده. كل بطاقة توضّح أهدافه مع الفريق ونسبتها من الـ<span data-k="total">989</span>.</p>
  <div class="rows" id="rows"></div>
 </div></section>
 
 <section id="road"><div class="wrap road">
  <div>
-  <h2>11 هدفاً تفصله عن التاريخ</h2>
-  <p class="lead" style="margin-bottom:0">لم يبلغ أي لاعب 1000 هدف رسمي من قبل، ورونالدو قطع 98.9% من الطريق.</p>
+  <h2><span data-k="left">11</span> <span data-k="ar-n">هدفاً</span> تفصله عن التاريخ</h2>
+  <p class="lead" style="margin-bottom:0">لم يبلغ أي لاعب 1000 هدف رسمي من قبل، ورونالدو قطع <span data-k="pct">98.9</span>% من الطريق.</p>
   <div class="mtr">
-   <div class="pin" id="pin" style="--p:98.9%"><b class="d">989</b><span>باقي 11</span></div>
+   <div class="pin" id="pin" style="--p:98.9%"><b class="d" data-k="total">989</b><span>باقي <span data-k="left">11</span></span></div>
    <div class="meter" role="img" aria-label="989 من 1000"><i id="meter"></i><s></s></div>
    <div class="ticks d"><span style="--p:0%">0</span><span style="--p:50%">500</span><span style="--p:100%">1000</span></div>
   </div>
  </div>
- <div class="left d">11<small>هدفاً متبقياً</small></div>
+ <div class="left d"><span data-k="left">11</span><small data-k="ar-left">هدفاً متبقياً</small><a class="tg" href="https://t.me/CR7roadto1000Bot?start=site" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.3 2.9 11.5c-1.1.4-1.1 1.1-.2 1.4l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.6c.3-1.3-.5-1.8-1.4-1.5zM8.7 14.1l9.6-6.1c.5-.3.9-.1.5.2l-8 7.3-.3 3.4-1.8-4.8z"/></svg>فعّل تنبيهات الأهداف بتلجرام</a></div>
 </div>
 <div class="wrap nx">
- <div class="nxh"><h3>أين قد تأتي الأهداف الـ11 القادمة</h3><span>مباريات النصر القادمة</span></div>
+ <div class="nxh"><h3>أين قد تأتي الأهداف الـ<span data-k="left">11</span> القادمة</h3><span>مباريات النصر القادمة</span></div>
  <ul class="fx" id="fx" style="padding:0;margin:0"></ul>
  <p class="fxn">المواعيد من ESPN و Sports Mole حتى 13 ديسمبر 2026، وقد تتغيّر.</p>
 </div></section>
@@ -85,7 +85,7 @@
 </main>
 
 <footer><div class="wrap">
- <div><a class="logo d" href="#top">CR<b style="color:var(--red)">7</b></a><div>صفحة جماهيرية غير رسمية. الأرقام حتى 12 ديسمبر 2026.</div><div class="visits" id="visits">— اليوم · — زائر إجمالاً</div></div>
+ <div><a class="logo d" href="#top">CR<b style="color:var(--red)">7</b></a><div>صفحة جماهيرية غير رسمية. الأرقام حتى <span data-k="asof">12 ديسمبر 2026</span>.</div><div class="visits" id="visits">— اليوم · — زائر إجمالاً</div></div>
  <div>المصادر
   <ul>
    <li><a href="https://www.dailywaadaa.com/football/2026/12/12/ronaldo-scores-989th-career-goal-and-sets-up-winner-to-put-al-nassr-level-at-the-top">الهدف 989 – <bdi>Daily Waadaa</bdi></a></li>
