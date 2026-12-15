@@ -31,7 +31,7 @@ The goal count, matches and results update automatically from ESPN. Club totals,
 - **No sign-up:** just open it, and the site works well on phones.
 
 ## How it works
-- **Cloudflare Worker** (`src/worker.js`) serves the pages and keeps the live data in Durable Objects.
+- **Cloudflare Worker** (`Source/Worker.js`) serves the pages and keeps the live data in Durable Objects.
 - **ESPN** (free, unofficial API): a cron every minute watches Al Nassr's and Portugal's matches. When one of Ronaldo's goals has stood for 3 minutes (VAR), the count goes up and the Telegram bot messages every subscriber. Every 3 hours, and right after each match, it also refreshes the upcoming matches, recent results and the latest goal on the site.
 - **Telegram bot** [@CR7roadto1000Bot](https://t.me/CR7roadto1000Bot): goal alerts in private messages, in Arabic or English.
 - **APIs:** `/api/goals` (live count), `/api/matches` (fixtures and results), `/api/visits` (visitor counter), `/api/telegram` (bot webhook).
@@ -39,24 +39,24 @@ The goal count, matches and results update automatically from ESPN. Club totals,
 
 ## Project structure
 ```
-public/                          everything the browser loads (served as-is)
-  index.html                     English page
-  ar.html                        Arabic page
-  404.html                       "page not found" page (both languages)
-  favicon.ico, site.webmanifest  browser icon and app info
-  sitemap.xml                    page list for search engines
-  Assets/
-    CSS/Main.css                 styles (shared by both pages)
-    JS/AppEnglish.js             content and interactions, English page
-    JS/AppArabic.js              content and interactions, Arabic page
-    JS/VisitorCounter.js         visitor counter
-    Icons/                       favicon and app icons (red 7)
-    Images/RonaldoClubs.webp     hero photo
-    Images/Share.jpg             preview image for links shared on WhatsApp, X, etc.
-    Images/Trophies/             trophy photos
-src/
-  worker.js                      Cloudflare Worker: pages, live count, ESPN, Telegram bot, APIs
-wrangler.jsonc                   Cloudflare Worker settings
+index.html                     English page
+ar.html                        Arabic page
+404.html                       "page not found" page (both languages)
+favicon.ico                    browser icon
+site.webmanifest               app info for phones
+sitemap.xml                    page list for search engines
+Assets/
+  CSS/Main.css                 styles (shared by both pages)
+  JS/AppEnglish.js             content and interactions, English page
+  JS/AppArabic.js              content and interactions, Arabic page
+  JS/VisitorCounter.js         visitor counter
+  Icons/                       favicon and app icons (red 7)
+  Images/RonaldoClubs.webp     hero photo
+  Images/Share.jpg             preview image for links shared on WhatsApp, X, etc.
+  Images/Trophies/             trophy photos
+Source/
+  Worker.js                    Cloudflare Worker: pages, live count, ESPN, Telegram bot, APIs
+wrangler.jsonc                 Cloudflare Worker settings
 ```
 No build step: edit the files directly and push. The goal count is live, so never change the numbers in the HTML by hand; use the bot's admin commands instead.
 
