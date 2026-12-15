@@ -1,34 +1,49 @@
 # CR7 Goals
 
-No player in history has ever scored 1,000 official goals, and Cristiano Ronaldo is now only a handful away. This fan page follows that chase goal by goal: a big live count of every official goal he has scored, where each one came from, the legendary moments you can watch again, and the matches where the next goals could come. Open it before every Al Nassr game and watch the road to 1,000 get shorter.
+No player in history has ever scored 1,000 official goals, and Cristiano Ronaldo is now only a handful away. This fan page follows that chase goal by goal: a live count of every official goal he has scored, where each one came from, the legendary moments you can watch again, and the matches where the next goals could come. Open it before every Al Nassr game and watch the road to 1,000 get shorter.
 
 **Live site:** https://cr7-goals.com
 
+## What's covered
+Every official goal of his career, from Sporting CP to Al Nassr and Portugal:
+
+| Section | What you see |
+|---|---|
+| Goal counter | His total official goals, updated automatically when he scores |
+| Numbers | Goals for Portugal, goals for clubs and goals left to 1,000 |
+| Iconic goals | 10 legendary goals, from the Moscow header (2008) to goal 900 (2024) |
+| Trophy cabinet | 5 Champions Leagues, 5 Ballon d'Ors, Euro 2016, 2 Nations Leagues, league titles in England, Spain, Italy and Saudi Arabia, and more |
+| Goals by team | Sporting CP · Manchester United · Real Madrid · Juventus · Al Nassr · Portugal |
+| Road to 1000 | A progress meter and Al Nassr's upcoming matches |
+| Latest goal | His most recent matches, results and goals |
+
+Figures come from match reports, ESPN and Sports Mole, and each page shows the date they were last checked.
+
 ## Features
+- **Live goal count:** the total, the numbers and the progress meter update by themselves after each of his goals.
 - **Goal counter:** an animated count of his official career goals and how far he is from 1,000.
-- **Key numbers:** goals for Portugal, goals for clubs and goals left to 1,000.
-- **Ten iconic goals:** the most famous goals of his career, each one playable on YouTube with one tap.
-- **Trophy cabinet:** his major titles and Ballon d'Ors, with the years he won them.
-- **Goals by team:** how his goals split across Sporting, Manchester United, Real Madrid, Juventus, Al Nassr and Portugal.
-- **Road to 1000:** a progress meter plus Al Nassr's upcoming matches.
-- **Latest goal:** his most recent matches, results and goals.
-- **English / Arabic:** a full English page and a full Arabic page.
+- **Iconic goals:** tap any card to watch the goal on YouTube.
+- **Trophy cabinet:** each title with the years he won it.
+- **Goals by team:** each team's goals and its share of his total.
+- **Road to 1000:** a progress meter plus the next matches where the goals can come.
+- **Arabic / English:** a full English page and a full Arabic page, one tap apart.
 - **Visitor counter:** visits today and in total.
+- **No sign-up:** just open it, and the site works well on phones.
 
 ## Project structure
 ```
-index.html                          English page
-ar.html                             Arabic page
+index.html                       English page
+ar.html                          Arabic page
 Assets/
-  CSS/Main.css                      styles (shared by both pages)
-  JS/AppEnglish.js                  content and interactions for the English page
-  JS/AppArabic.js                   content and interactions for the Arabic page
-  JS/VisitorCounter.js              visitor counter
-  Images/Ronaldo.webp               hero photo
-  Images/Trophies/                  trophy photos
-worker.js                           Cloudflare Worker: serves the site and the visitor counter API
-wrangler.jsonc                      Cloudflare Worker settings
+  CSS/Main.css                   styles (shared by both pages)
+  Images/Ronaldo.webp            hero photo
+  Images/Trophies/               trophy photos
+  JS/AppEnglish.js               content and interactions for the English page
+  JS/AppArabic.js                content and interactions for the Arabic page
+  JS/VisitorCounter.js           visitor counter (visits to this site only)
+worker.js                        Cloudflare Worker: serves the site, the live goal count and the visitor counter
+wrangler.jsonc                   Cloudflare Worker settings
 ```
-A static site with no build step: edit the files directly. Goal numbers, matches and results live in the two App files.
+A static site hosted on Cloudflare Workers, with no build step: every file is edited directly. Matches, results and the goals by team live in the two App files; the live goal count is kept by `worker.js`.
 
 Made by **GRAVITAS**
