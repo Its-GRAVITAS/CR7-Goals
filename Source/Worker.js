@@ -161,6 +161,7 @@ export class Goals extends DurableObject {
       queued: this.sql.exec("SELECT COUNT(*) AS n FROM outbox").one().n,
       next: this.sql.exec("SELECT event, league, kickoff, counted FROM matches WHERE done = 0 ORDER BY kickoff LIMIT 5").toArray(),
       log: this.sql.exec("SELECT t, msg FROM log ORDER BY t DESC LIMIT 15").toArray(),
+      matches: this.matchesData(),
     };
   }
 
