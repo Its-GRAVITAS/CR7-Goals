@@ -237,8 +237,8 @@ html[dir=rtl] .lb .x{right:auto;left:18px}
 @media(max-width:560px){.fx li{flex-basis:72%;padding:18px}.fx .dt b{font-size:36px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 .tgw{display:flex;justify-content:center;padding-top:clamp(26px,4vw,40px)}
-.tg{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:18px;background:linear-gradient(100deg,rgba(224,30,43,.16),rgba(224,30,43,.03) 55%),var(--card);border:1px solid rgba(224,30,43,.35);color:var(--ink);text-decoration:none;font-family:Inter,"Noto Sans Arabic",sans-serif;line-height:1.3;transition:border-color .25s,box-shadow .25s,transform .25s}
-.tg:hover,.tg:focus-visible{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 10px 34px rgba(224,30,43,.25);transform:translateY(-2px)}
+.tg{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:18px;background:linear-gradient(100deg,rgba(224,30,43,.16),rgba(224,30,43,.03) 55%),var(--card);border:2px solid rgba(224,30,43,.8);color:var(--ink);text-decoration:none;font-family:Inter,"Noto Sans Arabic",sans-serif;line-height:1.3;transition:border-color .25s,box-shadow .25s,transform .25s}
+.tg:hover,.tg:focus-visible{border-color:#ff4b52;box-shadow:0 10px 34px rgba(224,30,43,.25);transform:translateY(-2px)}
 .tgi{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
 .tgi svg{width:22px;height:22px}
 .tgi.bell{background:var(--red);box-shadow:0 0 18px rgba(224,30,43,.45)}
@@ -249,8 +249,8 @@ html[dir=rtl] .lb .x{right:auto;left:18px}
 .tgi.tgl svg{fill:#fff}
 .tg:hover .tgi.tgl{background:#229ed9;border-color:#229ed9}
 .tgt{flex:1;display:flex;flex-direction:column;gap:2px}
-.tgt b{font-size:16px;font-weight:600}
-.tgt small{font-size:13px;color:var(--mute)}
+.tgt b{font-size:17px;font-weight:700}
+.tgt small{font-size:14px;color:#bdb7af}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .nxh h3 span{color:inherit;font-size:inherit}
 .stat span span{display:inline;margin:0;font-size:inherit;opacity:1}
