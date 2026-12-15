@@ -27,7 +27,7 @@ The goal count, matches and results update automatically from ESPN. Club totals,
 - **Goals by team:** each team's goals and its share of his total.
 - **Road to 1000:** a progress meter plus the next matches where the goals can come.
 - **Arabic / English:** a full English page and a full Arabic page, one tap apart.
-- **Visitor counter:** visits today and in total.
+- **Visitor counter:** people today and in total. Each visitor counts once a day, and bots, crawlers and link previews are left out.
 - **No sign-up:** just open it, and the site works well on phones.
 
 ## How it works

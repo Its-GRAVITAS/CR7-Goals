@@ -16,9 +16,17 @@ export class Counter extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER NOT NULL)");
+    // One row per visitor per day: a hash of day + IP + browser, so the raw IP is never stored.
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS seen (h TEXT PRIMARY KEY, day TEXT NOT NULL)");
   }
-  visit(day, add) {
+  // visitor: hash for this day, or null when the request should not count (bot, reload, other site).
+  visit(day, visitor) {
     const sql = this.ctx.storage.sql;
+    let add = false;
+    if (visitor) {
+      sql.exec("DELETE FROM seen WHERE day < ?", day);
+      add = sql.exec("INSERT INTO seen (h, day) VALUES (?, ?) ON CONFLICT(h) DO NOTHING RETURNING h", visitor, day).toArray().length > 0;
+    }
     if (add) {
       for (const k of [day, "total"]) {
         sql.exec("INSERT INTO hits (k, n) VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1", k);
@@ -407,6 +415,34 @@ function noindex(res, live) {
   return out;
 }
 
+// ---------- visitor counter ----------
+// Bots, crawlers, link previews, scripts and headless browsers. In-app browsers (Telegram, WhatsApp,
+// Instagram, Snapchat...) still count because they are people.
+const BOT_UA = /bot|crawl|spider|slurp|scrape|facebookexternalhit|embedly|lighthouse|pagespeed|headless|phantom|selenium|puppeteer|playwright|python|curl|wget|httpclient|okhttp|axios|node-fetch|go-http|java\/|libwww|uptime|pingdom|statuscake|gtmetrix|semrush|ahrefs|mj12|petal|bytespider|ccbot|chatgpt-user|claude-user|perplexity-user|google-|bingpreview/i;
+
+// Counts only a real browser on this site's own page: a browser user agent, the page's own origin,
+// and not flagged as a bot by Cloudflare (where the plan provides that signal).
+function isHuman(request, url) {
+  const ua = request.headers.get("user-agent") || "";
+  if (!/Mozilla\//.test(ua) || BOT_UA.test(ua)) return false;
+  const origin = request.headers.get("origin");
+  if (origin && origin !== url.origin) return false;
+  const site = request.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin") return false;
+  const bm = request.cf?.botManagement;
+  if (bm && (bm.verifiedBot || (typeof bm.score === "number" && bm.score < 30))) return false;
+  if (request.cf?.verifiedBotCategory) return false;
+  return true;
+}
+
+// Same person, same day: one hash. Different day: a new hash, so visitors can't be followed across days.
+async function visitorKey(request, day) {
+  const ip = request.headers.get("cf-connecting-ip") || "";
+  const ua = request.headers.get("user-agent") || "";
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${day}|${ip}|${ua}`));
+  return [...new Uint8Array(b)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 const goalsStub = (env) => env.GOALS.get(env.GOALS.idFromName("site"));
 
 export default {
@@ -418,7 +454,8 @@ export default {
       }
       const day = riyadhDay();
       const stub = env.COUNTER.get(env.COUNTER.idFromName("site"));
-      const data = await stub.visit(day, request.method === "POST");
+      const visitor = request.method === "POST" && isHuman(request, url) ? await visitorKey(request, day) : null;
+      const data = await stub.visit(day, visitor);
       return Response.json(data, { headers: { "Cache-Control": "no-store" } });
     }
     if (url.pathname === "/api/goals") {
