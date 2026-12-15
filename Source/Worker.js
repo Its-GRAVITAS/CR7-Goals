@@ -39,7 +39,7 @@ export class Counter extends DurableObject {
 
 // ---------- text helpers ----------
 const fmt = (n) => Number(n).toLocaleString("en");
-const arNoun = (n) => { const r = n % 100; return r >= 3 && r <= 10 ? "أهداف" : r <= 2 ? "هدف" : "هدفاً"; };
+const arNoun = (n) => { const r = n % 100; return n === 2 ? "هدفان" : r >= 3 && r <= 10 ? "أهداف" : r <= 2 ? "هدف" : "هدفاً"; };
 const enNoun = (n) => (n === 1 ? "goal" : "goals");
 const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -48,7 +48,7 @@ const riyadhDay = (t = Date.now()) => new Date(t + 3 * 3600e3).toISOString().sli
 
 function alertText(g, ar) {
   const left = 1000 - g.total;
-  const site = ar ? "https://cr7-goals.com/ar.html" : "https://cr7-goals.com";
+  const site = ar ? "https://cr7-goals.com/ar" : "https://cr7-goals.com";
   const line = g.score ? `\n🆚 ${g.score}${g.minute ? " · " + g.minute : ""}` : "";
   if (g.total === 1000) {
     return ar
@@ -173,9 +173,23 @@ export class Goals extends DurableObject {
         return this.reply(chat, `✅ ${this.state().total} — sending to subscribers`);
       }
       if (cmd === "/undo") {
+        // Puts back the count, the "as of" date and the latest goal as they were before the last goal.
+        const prev = this.kv("prev");
+        if (prev && prev.state && prev.state.total === this.state().total - 1) {
+          this.setKv("state", prev.state);
+          if (prev.last) this.setKv("last", prev.last); else this.sql.exec("DELETE FROM kv WHERE k = 'last'");
+          this.sql.exec("DELETE FROM kv WHERE k = 'prev'");
+          return this.reply(chat, `↩️ ${prev.state.total} (no message sent)`);
+        }
         const st = this.state(); const team = ["por", "nas"].includes(args[0]) ? args[0] : "nas";
         st.total -= 1; if (st[team] > 0) st[team] -= 1; this.setKv("state", st);
         return this.reply(chat, `↩️ ${st.total} (no message sent)`);
+      }
+      if (cmd === "/asof" && /^\d{4}-\d{2}-\d{2}$/.test(args[0] || "")) {
+        const st = this.state(); st.asof = args[0]; this.setKv("state", st);
+        const last = this.kv("last");
+        if (last && last.total > st.total) this.sql.exec("DELETE FROM kv WHERE k = 'last'");
+        return this.reply(chat, `✔️ figures as of ${st.asof} (no message sent)`);
       }
       if (cmd === "/set" && /^\d+$/.test(args[0] || "")) {
         const st = this.state(); const d = +args[0] - st.total;
@@ -188,6 +202,7 @@ export class Goals extends DurableObject {
 
   // Count one goal and queue a message to every subscriber.
   addGoal(g) {
+    this.setKv("prev", { state: this.state(), last: this.kv("last") });
     const st = this.state();
     st.total += 1;
     if (g.team && st[g.team] != null) st[g.team] += 1;
@@ -393,15 +408,16 @@ function livePage(res, s, ar, m) {
   const text = {
     total: String(s.total), left: String(left), pct, por: String(s.por), clubs: String(s.total - s.por),
     "ar-n": arNoun(left), "en-n": enNoun(left), asof: dayText(s.asof, ar),
-    "ar-left": (left % 100 >= 3 && left % 100 <= 10) ? "أهداف متبقية" : left % 100 <= 2 ? "هدف متبقٍ" : "هدفاً متبقياً",
+    "ar-left": left === 2 ? "هدفان متبقيان" : (left % 100 >= 3 && left % 100 <= 10) ? "أهداف متبقية" : left % 100 <= 2 ? "هدف متبقٍ" : "هدفاً متبقياً",
   };
   const set = (k) => ({ element(el) { if (k in text) el.setInnerContent(text[k]); } });
   let rw = new HTMLRewriter()
     .on("head", { element(el) { el.append(`<script>window.CR7G=${JSON.stringify({ total: s.total, por: s.por, nas: s.nas })}${m ? `;window.CR7M=${JSON.stringify(m).replace(/</g, "\\u003c")}` : ""}</script>`, { html: true }); } })
-    .on("#count", { element(el) { el.setAttribute("data-to", String(s.total)); el.setAttribute("data-t", String(s.total)); } })
+    .on("#count", { element(el) { el.setAttribute("data-to", String(s.total)); el.setAttribute("data-t", String(s.total)); el.setInnerContent(String(s.total)); } })
     .on("#pin", { element(el) { el.setAttribute("style", `--p:${pct}%`); } })
     .on(".meter", { element(el) { el.setAttribute("aria-label", ar ? `${s.total} من 1000` : `${s.total} of 1000`); } });
   for (const k of Object.keys(text)) rw = rw.on(`[data-k="${k}"]`, set(k));
+
   const out = rw.transform(res);
   const h = new Headers(out.headers);
   h.set("Cache-Control", "no-cache");
