@@ -1,9 +1,10 @@
 {
+const G=Object.assign({total:989,por:146,nas:142},window.CR7G),PCT=Math.min(1000,G.total)/10+'%';
 const data=[
  ["Real Madrid","2009 – 2018",450,"linear-gradient(140deg,#ffffff,#e7e1d2)","#121418","rgba(18,20,24,.12)"],
- ["Portugal","National team · 2003 – present",146,"linear-gradient(140deg,#0a6b3b,#046a38 30%,#b3201a 75%,#da291c)","#ffffff","rgba(255,255,255,.22)"],
+ ["Portugal","National team · 2003 – present",G.por,"linear-gradient(140deg,#0a6b3b,#046a38 30%,#b3201a 75%,#da291c)","#ffffff","rgba(255,255,255,.22)"],
  ["Manchester United","2003 – 2009 · 2021 – 2022",145,"linear-gradient(140deg,#e0262b,#a4141a)","#ffffff","rgba(255,255,255,.22)"],
- ["Al Nassr","2023 – present",142,"linear-gradient(140deg,#fcd116,#f0b400)","#10246b","rgba(16,36,107,.15)"],
+ ["Al Nassr","2023 – present",G.nas,"linear-gradient(140deg,#fcd116,#f0b400)","#10246b","rgba(16,36,107,.15)"],
  ["Juventus","2018 – 2021",101,"repeating-linear-gradient(90deg,#141414 0 34px,#1d1d1d 34px 68px)","#ffffff","rgba(255,255,255,.18)"],
  ["Sporting CP","2002 – 2003",5,"linear-gradient(140deg,#0a8a5e,#00593c)","#ffffff","rgba(255,255,255,.22)"]
 ];
@@ -14,7 +15,7 @@ const fx=[
  ["7","Jan · Thu","Al Fateh","Saudi Pro League",0],
  ["11","Jan · Mon","Al Kholood","King's Cup",1]
 ];
-document.getElementById('fx').innerHTML=fx.map(([d,m,o,c,h])=>`<li><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c}</small></div>${h==2?'<span></span>':`<span class="ha${h?' h':''}">${h?'Home':'Away'}</span>`}</li>`).join('');
+const drawFx=a=>{document.getElementById('fx').innerHTML=a.map(([d,m,o,c,h])=>`<li><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c}</small></div>${h==2?'<span></span>':`<span class="ha${h?' h':''}">${h?'Home':'Away'}</span>`}</li>`).join('');};
 const past=[
  ["12","Dec · Sat","Al Shabab","Saudi Pro League · Riyadh derby","2–1",1,"Goal 989"],
  ["8","Dec · Tue","Al Gharafa","AFC Champions League Elite","3–1",0,""],
@@ -22,9 +23,28 @@ const past=[
  ["28","Nov · Sat","Al Hazem","Saudi Pro League","1–0",0,""],
  ["24","Nov · Tue","Al Sadd","AFC Champions League Elite","2–1",1,"Goal 987"]
 ];
-document.getElementById('past').innerHTML=past.map(([d,m,o,c,r,h,g],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c} · ${h?'Home':'Away'} · Win</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');
+const drawPast=a=>{document.getElementById('past').innerHTML=a.map(([d,m,o,c,r,h,g,w],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c} · ${h?'Home':'Away'} · ${w||'Win'}</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');};
+drawFx(fx);drawPast(past);
+// Live lists from ESPN (the worker puts them in window.CR7M; other hosts fetch them)
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const LG={'ksa.1':'Saudi Pro League','afc.champions':'AFC Champions League Elite','afc.cl':'AFC Champions League Elite','ksa.kings.cup':"King's Cup",'ksa.super_cup':'Saudi Super Cup','uefa.nations':'UEFA Nations League','fifa.worldq.uefa':'World Cup qualifier','fifa.world':'World Cup','uefa.euroq':'Euro qualifier','uefa.euro':'Euro','fifa.friendly':'International friendly','club.friendly':'Friendly'};
+const DERBY=/hilal|shabab$/i;
+const rd=t=>{const d=new Date(Date.parse(t)+108e5);return[String(d.getUTCDate()),MON[d.getUTCMonth()]+' · '+WD[d.getUTCDay()],MONL[d.getUTCMonth()]]};
+const comp=m=>(LG[m.league]||m.leagueName)+(m.team=='nas'&&DERBY.test(m.opp.replace(/^al[- ]?/i,''))?' · Riyadh derby':'');
+const tag=n=>!n||!n.length?'':n.length==1?'Goal '+n[0]:'Goals '+n[0]+'–'+n[n.length-1];
+const useM=M=>{if(!M)return;
+ if(M.next&&M.next.length){drawFx(M.next.map(m=>[...rd(m.date).slice(0,2),m.opp,comp(m),m.home]));
+  if(M.next.some(m=>m.team=='por'))document.getElementById('fxs').textContent="Al Nassr and Portugal's upcoming matches";
+  document.getElementById('fxn1').textContent='Schedule updates automatically from ESPN. Dates can change.'}
+ if(M.past&&M.past.length){drawPast(M.past.map(m=>[...rd(m.date).slice(0,2),m.opp,comp(m),m.us+'–'+m.them,m.home,tag(m.nums),m.us>m.them?'Win':m.us<m.them?'Loss':'Draw']));
+  document.getElementById('fxn2').textContent='Results update automatically from ESPN.';
+  const L=M.past.find(m=>m.nums&&m.nums.length),h=document.getElementById('lgh');
+  if(L&&h&&L.nums[L.nums.length-1]!=+h.dataset.n){const k=L.nums.length,me=L.team=='por'?'Portugal':'Al Nassr',r=rd(L.date);
+   h.textContent=tag(L.nums)+' came'+(comp(L).includes('derby')?' in the Riyadh derby':' against '+L.opp);
+   document.getElementById('lgl').textContent=(L.us>L.them?`${me} beat ${L.opp}`:L.us<L.them?`${me} lost to ${L.opp}`:`${me} drew with ${L.opp}`)+` ${L.us}–${L.them} in the ${LG[L.league]||L.leagueName} on ${r[0]} ${r[2]}`+(k>1?`, with Ronaldo scoring ${k==2?'twice':k+' times'}.`:'.')}}};
+if(window.CR7M)useM(window.CR7M);else fetch('https://cr7-goals.com/api/matches').then(r=>r.json()).then(useM).catch(()=>{});
 const rows=document.getElementById('rows');
-rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>goals · ${(v/989*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/989*100}"></div></div></div>`).join('');
+rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>goals · ${(v/G.total*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/G.total*100}"></div></div></div>`).join('');
 
 const copy=document.querySelector('.copy'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
 cv.width=2400;cv.height=500;
@@ -54,7 +74,7 @@ const fit=()=>{const W=copy.clientWidth;if(!W)return;
 const ro=new ResizeObserver(fit);ro.observe(copy);
 Promise.all([...['500','800','900'].map(w=>document.fonts.load(`${w} 100px "Big Shoulders Display"`)),...(AR?['600','900'].map(w=>document.fonts.load(`${w} 100px "Noto Kufi Arabic"`,'الدون سجّـل هـدف')):[])]).then(fit,fit);
 document.fonts.ready.then(fit);
-requestAnimationFrame(()=>requestAnimationFrame(()=>copy.querySelector('.prog .bar i').style.width='98.9%'));
+requestAnimationFrame(()=>requestAnimationFrame(()=>copy.querySelector('.prog .bar i').style.width=PCT));
 const onScroll=()=>document.documentElement.classList.toggle('top',scrollY<8);onScroll();addEventListener('scroll',onScroll,{passive:true});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el=document.getElementById('count'),to=+el.dataset.to;
@@ -130,7 +150,7 @@ lb.addEventListener('click',e=>{if(e.target===lb||e.target.closest('.x'))lbClose
 addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('open'))lbClose()});
 const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;
  e.target.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%');
- const m=e.target.querySelector('#meter');if(m){m.style.width='98.9%';document.getElementById('pin').classList.add('on')}
+ const m=e.target.querySelector('#meter');if(m){m.style.width=PCT;document.getElementById('pin').classList.add('on')}
  io.unobserve(e.target)}},{threshold:.25});
 io.observe(document.getElementById('clubs'));io.observe(document.getElementById('road'));
 }
