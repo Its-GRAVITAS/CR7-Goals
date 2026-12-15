@@ -15,7 +15,7 @@ const fx=[
  ["7","Jan · Thu","Al Fateh","Saudi Pro League",0],
  ["11","Jan · Mon","Al Kholood","King's Cup",1]
 ];
-document.getElementById('fx').innerHTML=fx.map(([d,m,o,c,h])=>`<li><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c}</small></div>${h==2?'<span></span>':`<span class="ha${h?' h':''}">${h?'Home':'Away'}</span>`}</li>`).join('');
+const drawFx=a=>{document.getElementById('fx').innerHTML=a.map(([d,m,o,c,h])=>`<li><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c}</small></div>${h==2?'<span></span>':`<span class="ha${h?' h':''}">${h?'Home':'Away'}</span>`}</li>`).join('');};
 const past=[
  ["12","Dec · Sat","Al Shabab","Saudi Pro League · Riyadh derby","2–1",1,"Goal 989"],
  ["8","Dec · Tue","Al Gharafa","AFC Champions League Elite","3–1",0,""],
@@ -23,7 +23,26 @@ const past=[
  ["28","Nov · Sat","Al Hazem","Saudi Pro League","1–0",0,""],
  ["24","Nov · Tue","Al Sadd","AFC Champions League Elite","2–1",1,"Goal 987"]
 ];
-document.getElementById('past').innerHTML=past.map(([d,m,o,c,r,h,g],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c} · ${h?'Home':'Away'} · Win</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');
+const drawPast=a=>{document.getElementById('past').innerHTML=a.map(([d,m,o,c,r,h,g,w],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c} · ${h?'Home':'Away'} · ${w||'Win'}</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');};
+drawFx(fx);drawPast(past);
+// Live lists from ESPN (the worker puts them in window.CR7M; other hosts fetch them)
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const LG={'ksa.1':'Saudi Pro League','afc.champions':'AFC Champions League Elite','afc.cl':'AFC Champions League Elite','ksa.kings.cup':"King's Cup",'ksa.super_cup':'Saudi Super Cup','uefa.nations':'UEFA Nations League','fifa.worldq.uefa':'World Cup qualifier','fifa.world':'World Cup','uefa.euroq':'Euro qualifier','uefa.euro':'Euro','fifa.friendly':'International friendly','club.friendly':'Friendly'};
+const DERBY=/hilal|shabab$/i;
+const rd=t=>{const d=new Date(Date.parse(t)+108e5);return[String(d.getUTCDate()),MON[d.getUTCMonth()]+' · '+WD[d.getUTCDay()],MONL[d.getUTCMonth()]]};
+const comp=m=>(LG[m.league]||m.leagueName)+(m.team=='nas'&&DERBY.test(m.opp.replace(/^al[- ]?/i,''))?' · Riyadh derby':'');
+const tag=n=>!n||!n.length?'':n.length==1?'Goal '+n[0]:'Goals '+n[0]+'–'+n[n.length-1];
+const useM=M=>{if(!M)return;
+ if(M.next&&M.next.length){drawFx(M.next.map(m=>[...rd(m.date).slice(0,2),m.opp,comp(m),m.home]));
+  if(M.next.some(m=>m.team=='por'))document.getElementById('fxs').textContent="Al Nassr and Portugal's upcoming matches";
+  document.getElementById('fxn1').textContent='Schedule updates automatically from ESPN. Dates can change.'}
+ if(M.past&&M.past.length){drawPast(M.past.map(m=>[...rd(m.date).slice(0,2),m.opp,comp(m),m.us+'–'+m.them,m.home,tag(m.nums),m.us>m.them?'Win':m.us<m.them?'Loss':'Draw']));
+  document.getElementById('fxn2').textContent='Results update automatically from ESPN.';
+  const L=M.past.find(m=>m.nums&&m.nums.length),h=document.getElementById('lgh');
+  if(L&&h&&L.nums[L.nums.length-1]!=+h.dataset.n){const k=L.nums.length,me=L.team=='por'?'Portugal':'Al Nassr',r=rd(L.date);
+   h.textContent=tag(L.nums)+' came'+(comp(L).includes('derby')?' in the Riyadh derby':' against '+L.opp);
+   document.getElementById('lgl').textContent=(L.us>L.them?`${me} beat ${L.opp}`:L.us<L.them?`${me} lost to ${L.opp}`:`${me} drew with ${L.opp}`)+` ${L.us}–${L.them} in the ${LG[L.league]||L.leagueName} on ${r[0]} ${r[2]}`+(k>1?`, with Ronaldo scoring ${k==2?'twice':k+' times'}.`:'.')}}};
+if(window.CR7M)useM(window.CR7M);else fetch('https://cr7-goals.com/api/matches').then(r=>r.json()).then(useM).catch(()=>{});
 const rows=document.getElementById('rows');
 rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>goals · ${(v/G.total*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/G.total*100}"></div></div></div>`).join('');
 

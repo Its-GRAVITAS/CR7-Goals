@@ -226,6 +226,65 @@ export class Goals extends DurableObject {
     this.setKv("fixturesAt", Date.now());
   }
 
+  // Builds the "upcoming" and "recent" lists for the site from ESPN's team schedules.
+  async refreshSchedule() {
+    const now = Date.now(), up = [], done = [];
+    for (const team of Object.keys(TEAMS)) {
+      for (const q of ["?fixture=true", ""]) {
+        const r = await fetch(`${this.env.ESPN_BASE || ESPN}/all/teams/${team}/schedule${q}`, { headers: { "user-agent": "Mozilla/5.0" } }).catch(() => null);
+        if (!r || !r.ok) { this.log(`schedule ${team}${q} HTTP ${r?.status}`); continue; }
+        const j = await r.json().catch(() => ({}));
+        for (const e of j.events || []) {
+          const m = eventInfo(e, team);
+          if (!m || !m.date || !m.opp) continue;
+          if (m.state === "post" && m.us != null && m.them != null) done.push(m);
+          else if (m.state === "pre" && Date.parse(m.date) > now - 3 * 3600e3) up.push(m);
+        }
+      }
+    }
+    if (!up.length && !done.length) return; // keep the last good copy
+    const uniq = (a) => [...new Map(a.map((m) => [m.id, m])).values()];
+    const next = uniq(up).sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 5);
+    const past = uniq(done).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 5);
+    for (const m of past) {
+      // Ronaldo's goals in that match (minutes), read once from its scoreboard and then kept
+      let g = this.kv("goals:" + m.id);
+      if (!Array.isArray(g)) {
+        const info = await this.readMatch({ event: m.id, league: m.league, kickoff: Date.parse(m.date) }).catch(() => null);
+        if (info && info.over) { g = info.goals.map((x) => x.minute); this.setKv("goals:" + m.id, g); }
+      }
+      m.goals = Array.isArray(g) ? g : null;
+      delete m.state;
+    }
+    for (const m of next) { delete m.state; delete m.us; delete m.them; }
+    const keep = new Set(past.map((m) => "goals:" + m.id));
+    for (const { k } of this.sql.exec("SELECT k FROM kv WHERE k LIKE 'goals:%'").toArray()) if (!keep.has(k)) this.sql.exec("DELETE FROM kv WHERE k = ?", k);
+    this.setKv("schedule", { at: now, next, past });
+  }
+
+  // The lists with goal numbers counted back from the live total.
+  matchesData() {
+    const sc = this.kv("schedule");
+    if (!sc) return null;
+    const now = Date.now();
+    const next = sc.next.filter((m) => Date.parse(m.date) > now - 2 * 3600e3);
+    const past = sc.past.map((m) => ({ ...m }));
+    // goals already counted in matches newer than the latest result (a match being played now)
+    const newest = past[0] ? Date.parse(past[0].date) : 0;
+    const ids = past.map((m) => m.id);
+    let n = this.state().total - this.sql.exec("SELECT event, counted FROM matches WHERE kickoff > ?", newest + 60e3).toArray()
+      .filter((r) => !ids.includes(r.event)).reduce((a, r) => a + r.counted, 0);
+    for (const m of past) {
+      if (!m.goals || n == null) { m.nums = null; n = null; continue; }
+      m.nums = m.goals.map((_, i) => n - m.goals.length + 1 + i);
+      n -= m.goals.length;
+      delete m.goals;
+    }
+    return { at: sc.at, next, past };
+  }
+
+  pageData() { return { s: this.status(), m: this.matchesData() }; }
+
   // Reads one match from the league scoreboard: Ronaldo's goals so far and whether it is over.
   async readMatch(m) {
     const day = new Date(m.kickoff - 5 * 3600e3).toISOString().slice(0, 10).replaceAll("-", "");
@@ -239,6 +298,10 @@ export class Goals extends DurableObject {
     await this.ensureWebhook(origin).catch((e) => this.log("hook " + e));
     const now = Date.now();
     if (now - (this.kv("fixturesAt", 0)) > 3 * 3600e3) await this.refreshFixtures().catch((e) => this.log("fixtures " + e));
+    if (now - (this.kv("schedAt", 0)) > 3 * 3600e3) {
+      this.setKv("schedAt", now);
+      await this.refreshSchedule().catch((e) => this.log("schedule " + e));
+    }
     const live = this.sql.exec("SELECT * FROM matches WHERE done = 0 AND kickoff <= ? AND kickoff >= ?", now + 5 * 60e3, now - 5 * 3600e3).toArray();
     for (const m of live) {
       const info = await this.readMatch(m).catch((e) => { this.log("read " + e); return null; });
@@ -266,11 +329,34 @@ export class Goals extends DurableObject {
         if (!endSeen) this.setKv("end:" + m.event, now);
         else if (now - endSeen > 20 * 60e3) {
           this.sql.exec("UPDATE matches SET done = 1 WHERE event = ?", m.event);
+          this.setKv("schedAt", 0); // refresh the site's match lists on the next tick
           this.sql.exec("DELETE FROM kv WHERE k = ?", "end:" + m.event);
         }
       }
     }
   }
+}
+
+// One event of an ESPN team schedule, seen from Ronaldo's side (Al Nassr or Portugal).
+export function eventInfo(e, teamId) {
+  const c = e.competitions?.[0] || {};
+  const teams = c.competitors || [];
+  const us = teams.find((t) => String(t.team?.id ?? t.id) === String(teamId));
+  const them = teams.find((t) => t !== us);
+  if (!us || !them) return null;
+  const score = (t) => {
+    const v = t.score && typeof t.score === "object" ? (t.score.displayValue ?? t.score.value) : t.score;
+    return v == null || v === "" || isNaN(+v) ? null : +v;
+  };
+  const st = c.status?.type || e.status?.type || {};
+  return {
+    id: String(e.id), date: e.date || c.date, team: TEAMS[String(teamId)],
+    league: e.league?.slug || c.league?.slug || e.season?.slug || "",
+    leagueName: e.league?.name || c.league?.name || "",
+    opp: them.team?.shortDisplayName || them.team?.displayName || them.team?.name || "",
+    home: c.neutralSite ? 2 : us.homeAway === "home" ? 1 : 0,
+    state: st.state || (st.completed ? "post" : ""), us: score(us), them: score(them),
+  };
 }
 
 // Ronaldo's goals in one event of an ESPN scoreboard (own goals and shoot-out kicks are left out).
@@ -293,7 +379,7 @@ export function parseMatch(board, eventId) {
 }
 
 // Puts the live figures into the HTML so the page never shows a stale number.
-function livePage(res, s, ar) {
+function livePage(res, s, ar, m) {
   const left = Math.max(0, 1000 - s.total), pct = (Math.min(1000, s.total) / 10).toFixed(1);
   const text = {
     total: String(s.total), left: String(left), pct, por: String(s.por), clubs: String(s.total - s.por),
@@ -302,7 +388,7 @@ function livePage(res, s, ar) {
   };
   const set = (k) => ({ element(el) { if (k in text) el.setInnerContent(text[k]); } });
   let rw = new HTMLRewriter()
-    .on("head", { element(el) { el.append(`<script>window.CR7G=${JSON.stringify({ total: s.total, por: s.por, nas: s.nas })}</script>`, { html: true }); } })
+    .on("head", { element(el) { el.append(`<script>window.CR7G=${JSON.stringify({ total: s.total, por: s.por, nas: s.nas })}${m ? `;window.CR7M=${JSON.stringify(m).replace(/</g, "\\u003c")}` : ""}</script>`, { html: true }); } })
     .on("#count", { element(el) { el.setAttribute("data-to", String(s.total)); el.setAttribute("data-t", String(s.total)); } })
     .on("#pin", { element(el) { el.setAttribute("style", `--p:${pct}%`); } })
     .on(".meter", { element(el) { el.setAttribute("aria-label", ar ? `${s.total} من 1000` : `${s.total} of 1000`); } });
@@ -337,6 +423,9 @@ export default {
     if (url.pathname === "/api/goals") {
       return Response.json(await goalsStub(env).status(), { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
+    if (url.pathname === "/api/matches") {
+      return Response.json(await goalsStub(env).matchesData(), { headers: { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" } });
+    }
     if (url.pathname === "/api/telegram") {
       if (request.method !== "POST" || !env.Telegram_Bot_Token) return new Response("Not found", { status: 404 });
       if (request.headers.get("x-telegram-bot-api-secret-token") !== await sha("tg:" + env.Telegram_Bot_Token)) {
@@ -366,8 +455,8 @@ export default {
     }
     const res = noindex(await env.ASSETS.fetch(request), live);
     if (request.method === "GET" && (res.headers.get("content-type") || "").includes("text/html") && res.status === 200) {
-      const s = await goalsStub(env).status().catch(() => null);
-      if (s) return livePage(res, s, /\/ar(\.html)?$/.test(url.pathname));
+      const d = await goalsStub(env).pageData().catch(() => null);
+      if (d) return livePage(res, d.s, /\/ar(\.html)?$/.test(url.pathname), d.m);
     }
     return res;
   },
