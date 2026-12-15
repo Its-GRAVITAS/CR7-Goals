@@ -15,7 +15,7 @@ const fx=[
  ["7","يناير · الخميس","الفتح","دوري روشن السعودي",0],
  ["11","يناير · الاثنين","الخلود","كأس خادم الحرمين الشريفين",1]
 ];
-document.getElementById('fx').innerHTML=fx.map(([d,m,o,c,h])=>`<li><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">ضد ${o}<small>${c}</small></div>${h==2?'<span></span>':`<span class="ha${h?' h':''}">${h?'على أرضه':'خارج أرضه'}</span>`}</li>`).join('');
+const drawFx=a=>{document.getElementById('fx').innerHTML=a.map(([d,m,o,c,h])=>`<li><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">ضد ${o}<small>${c}</small></div>${h==2?'<span></span>':`<span class="ha${h?' h':''}">${h?'على أرضه':'خارج أرضه'}</span>`}</li>`).join('');};
 const past=[
  ["12","ديسمبر · السبت","الشباب","دوري روشن · ديربي الرياض","2–1",1,"الهدف 989"],
  ["8","ديسمبر · الثلاثاء","الغرافة","دوري أبطال آسيا للنخبة","3–1",0,""],
@@ -23,7 +23,28 @@ const past=[
  ["28","نوفمبر · السبت","الحزم","دوري روشن السعودي","1–0",0,""],
  ["24","نوفمبر · الثلاثاء","السد","دوري أبطال آسيا للنخبة","2–1",1,"الهدف 987"]
 ];
-document.getElementById('past').innerHTML=past.map(([d,m,o,c,r,h,g],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">ضد ${o}<small>${c} · ${h?'على أرضه':'خارج أرضه'} · فوز</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');
+const drawPast=a=>{document.getElementById('past').innerHTML=a.map(([d,m,o,c,r,h,g,w],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">ضد ${o}<small>${c} · ${h?'على أرضه':'خارج أرضه'} · ${w||'فوز'}</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');};
+drawFx(fx);drawPast(past);
+// Live lists from ESPN (the worker puts them in window.CR7M; other hosts fetch them)
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const LG={'ksa.1':'دوري روشن السعودي','afc.champions':'دوري أبطال آسيا للنخبة','afc.cl':'دوري أبطال آسيا للنخبة','ksa.kings.cup':'كأس خادم الحرمين الشريفين','ksa.super_cup':'كأس السوبر السعودي','uefa.nations':'دوري الأمم الأوروبية','fifa.worldq.uefa':'تصفيات كأس العالم','fifa.world':'كأس العالم','uefa.euroq':'تصفيات كأس أمم أوروبا','uefa.euro':'كأس أمم أوروبا','fifa.friendly':'مباراة دولية ودية','club.friendly':'مباراة ودية'};
+const TN={hilal:'الهلال',nassr:'النصر',ittihad:'الاتحاد',ahli:'الأهلي',shabab:'الشباب',ettifaq:'الاتفاق',taawoun:'التعاون',taawon:'التعاون',fateh:'الفتح',fayha:'الفيحاء',khaleej:'الخليج',riyadh:'الرياض',okhdood:'الأخدود',akhdoud:'الأخدود',qadsiah:'القادسية',qadisiyah:'القادسية',kholood:'الخلود',hazem:'الحزم',hazm:'الحزم',damac:'ضمك',najma:'النجمة',neom:'نيوم',orobah:'العروبة',wehda:'الوحدة',raed:'الرائد',abha:'أبها',tai:'الطائي',wasl:'الوصل',gharafa:'الغرافة',sadd:'السد',duhail:'الدحيل',rayyan:'الريان',ain:'العين',sharjah:'الشارقة',shababalahli:'شباب الأهلي',wahda:'الوحدة',esteghlal:'استقلال طهران',persepolis:'بيرسبوليس',tractor:'تراكتور',sepahan:'سباهان',pakhtakor:'باختاكور',goa:'غوا',istiklol:'استقلول',portugal:'البرتغال',spain:'إسبانيا',france:'فرنسا',germany:'ألمانيا',italy:'إيطاليا',england:'إنجلترا',netherlands:'هولندا',belgium:'بلجيكا',croatia:'كرواتيا',denmark:'الدنمارك',poland:'بولندا',scotland:'اسكتلندا',ireland:'أيرلندا',republicofireland:'أيرلندا',hungary:'المجر',armenia:'أرمينيا',slovakia:'سلوفاكيا',slovenia:'سلوفينيا',sweden:'السويد',norway:'النرويج',switzerland:'سويسرا',austria:'النمسا',czechia:'التشيك',czechrepublic:'التشيك',turkey:'تركيا',turkiye:'تركيا',greece:'اليونان',serbia:'صربيا',georgia:'جورجيا',luxembourg:'لوكسمبورغ',iceland:'آيسلندا',finland:'فنلندا',wales:'ويلز',ukraine:'أوكرانيا',romania:'رومانيا',bosniaandherzegovina:'البوسنة والهرسك',liechtenstein:'ليختنشتاين',brazil:'البرازيل',argentina:'الأرجنتين',mexico:'المكسيك',usa:'أمريكا',unitedstates:'أمريكا',uruguay:'الأوروغواي',colombia:'كولومبيا',morocco:'المغرب',saudiarabia:'السعودية',japan:'اليابان',southkorea:'كوريا الجنوبية',ghana:'غانا',nigeria:'نيجيريا'};
+const tn=o=>{const k=o.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');return TN[k]||TN[k.replace(/^al/,'')]||o};
+const DERBY=/hilal|shabab$/i;
+const rd=t=>{const d=new Date(Date.parse(t)+108e5);return[String(d.getUTCDate()),MON[d.getUTCMonth()]+' · '+WD[d.getUTCDay()]]};
+const comp=m=>(LG[m.league]||m.leagueName)+(m.team=='nas'&&DERBY.test(m.opp.replace(/^al[- ]?/i,''))?' · ديربي الرياض':'');
+const tag=n=>!n||!n.length?'':n.length==1?'الهدف '+n[0]:(n.length==2?'الهدفان ':'الأهداف ')+n[0]+'–'+n[n.length-1];
+const useM=M=>{if(!M)return;
+ if(M.next&&M.next.length){drawFx(M.next.map(m=>[...rd(m.date),tn(m.opp),comp(m),m.home]));
+  if(M.next.some(m=>m.team=='por'))document.getElementById('fxs').textContent='مباريات النصر والبرتغال القادمة';
+  document.getElementById('fxn1').textContent='المواعيد تتحدث تلقائياً من ESPN، وقد تتغيّر.'}
+ if(M.past&&M.past.length){drawPast(M.past.map(m=>[...rd(m.date),tn(m.opp),comp(m),m.us+'–'+m.them,m.home,tag(m.nums),m.us>m.them?'فوز':m.us<m.them?'خسارة':'تعادل']));
+  document.getElementById('fxn2').textContent='النتائج تتحدث تلقائياً من ESPN.';
+  const L=M.past.find(m=>m.nums&&m.nums.length),h=document.getElementById('lgh');
+  if(L&&h&&L.nums[L.nums.length-1]!=+h.dataset.n){const k=L.nums.length,o=tn(L.opp),me=L.team=='por'?'البرتغال':'النصر',d=rd(L.date)[0]+' '+rd(L.date)[1].split(' · ')[0];
+   h.textContent=(k>1?tag(L.nums)+(k==2?' جاءا':' جاءت'):'الهدف '+L.nums[0]+' جاء')+(comp(L).includes('ديربي')?' في ديربي الرياض':' أمام '+o);
+   document.getElementById('lgl').textContent=(L.us>L.them?`فاز ${me} على ${o}`:L.us<L.them?`خسر ${me} أمام ${o}`:`تعادل ${me} مع ${o}`)+` ${L.us}–${L.them} في ${LG[L.league]||L.leagueName} يوم ${d}`+(k>1?`، وسجّل رونالدو ${k==2?'هدفين':k+' أهداف'}.`:'.')}}};
+if(window.CR7M)useM(window.CR7M);else fetch('https://cr7-goals.com/api/matches').then(r=>r.json()).then(useM).catch(()=>{});
 const rows=document.getElementById('rows');
 rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>${(r=>r>=3&&r<=10?'أهداف':r<=2?'هدف':'هدفاً')(v%100)} · ${(v/G.total*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/G.total*100}"></div></div></div>`).join('');
 

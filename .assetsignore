@@ -1,11 +1,11 @@
-.git/
+.git
 .github
 .nojekyll
 .assetsignore
 README.md
 wrangler.jsonc
+Source
 node_modules
 .wrangler
 package.json
 package-lock.json
-worker.js
