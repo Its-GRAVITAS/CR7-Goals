@@ -3,6 +3,7 @@
 // A cron runs every minute: during Ronaldo's matches it reads ESPN's scoreboard, and when one of
 // his goals has stood for 3 minutes (VAR) it raises the count and messages every subscriber.
 import { DurableObject } from "cloudflare:workers";
+import { ADMIN_PAGE } from "./AdminPage.js";
 
 const RONALDO = "22774"; // ESPN athlete id
 const TEAMS = { "817": "nas", "482": "por" }; // ESPN team ids: Al Nassr, Portugal
@@ -18,22 +19,53 @@ export class Counter extends DurableObject {
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER NOT NULL)");
     // One row per visitor per day: a hash of day + IP + browser, so the raw IP is never stored.
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS seen (h TEXT PRIMARY KEY, day TEXT NOT NULL)");
+    // Daily totals for the admin page: one row per day + kind (os, browser, country...) + value.
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS stats (day TEXT NOT NULL, dim TEXT NOT NULL, val TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, dim, val))");
   }
-  // visitor: hash for this day, or null when the request should not count (bot, reload, other site).
-  visit(day, visitor) {
+  bump(day, dim, val) {
+    this.ctx.storage.sql.exec("INSERT INTO stats (day, dim, val, n) VALUES (?, ?, ?, 1) ON CONFLICT(day, dim, val) DO UPDATE SET n = n + 1", day, dim, String(val || "?").slice(0, 80));
+  }
+  // visitor: hash for this day, or null when the request should not count (bot, other site).
+  // info: { page, dims: [[kind, value]...] } for a counted page view; skipped: reason a request was left out.
+  visit(day, visitor, info, skipped) {
     const sql = this.ctx.storage.sql;
     let add = false;
     if (visitor) {
       sql.exec("DELETE FROM seen WHERE day < ?", day);
       add = sql.exec("INSERT INTO seen (h, day) VALUES (?, ?) ON CONFLICT(h) DO NOTHING RETURNING h", visitor, day).toArray().length > 0;
+      if (info) {
+        this.bump(day, "views", "all");
+        this.bump(day, "viewpage", info.page);
+      }
     }
+    if (skipped) this.bump(day, "skipped", skipped);
     if (add) {
       for (const k of [day, "total"]) {
         sql.exec("INSERT INTO hits (k, n) VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1", k);
       }
+      if (info) for (const [dim, val] of info.dims) this.bump(day, dim, val);
     }
     const get = (k) => sql.exec("SELECT n FROM hits WHERE k = ?", k).toArray()[0]?.n ?? 0;
     return { today: get(day), total: get("total") };
+  }
+  // Everything the admin page shows, for the last `days` days (0 = since the stats began).
+  report(today, days) {
+    const sql = this.ctx.storage.sql;
+    const from = days > 0 ? new Date(Date.parse(today + "T00:00:00Z") - (days - 1) * 86400e3).toISOString().slice(0, 10) : "0000";
+    const daily = sql.exec("SELECT k AS day, n FROM hits WHERE k != 'total' AND k >= ? ORDER BY k", from).toArray();
+    const views = Object.fromEntries(sql.exec("SELECT day, n FROM stats WHERE dim = 'views' AND day >= ?", from).toArray().map((r) => [r.day, r.n]));
+    const dims = {};
+    for (const r of sql.exec("SELECT dim, val, SUM(n) AS n FROM stats WHERE day >= ? AND dim != 'views' GROUP BY dim, val ORDER BY n DESC", from).toArray()) {
+      (dims[r.dim] ||= []).push([r.val, r.n]);
+    }
+    const get = (k) => sql.exec("SELECT n FROM hits WHERE k = ?", k).toArray()[0]?.n ?? 0;
+    const since = sql.exec("SELECT MIN(day) AS d FROM stats").toArray()[0]?.d || null;
+    return {
+      today, from: days > 0 ? from : (daily[0]?.day || today), statsSince: since,
+      total: get("total"), todayVisitors: get(today), todayViews: views[today] || 0,
+      days: daily.map((r) => ({ day: r.day, visitors: r.n, views: views[r.day] || 0 })),
+      dims,
+    };
   }
 }
 
@@ -118,6 +150,18 @@ export class Goals extends DurableObject {
       ] });
     }
     this.log("setWebhook " + JSON.stringify(res));
+  }
+
+  adminInfo() {
+    const subs = this.sql.exec("SELECT lang, COUNT(*) AS n FROM subs GROUP BY lang").toArray();
+    return {
+      goals: this.status(),
+      subscribers: subs.reduce((a, r) => a + r.n, 0),
+      subsByLang: Object.fromEntries(subs.map((r) => [r.lang, r.n])),
+      queued: this.sql.exec("SELECT COUNT(*) AS n FROM outbox").one().n,
+      next: this.sql.exec("SELECT event, league, kickoff, counted FROM matches WHERE done = 0 ORDER BY kickoff LIMIT 5").toArray(),
+      log: this.sql.exec("SELECT t, msg FROM log ORDER BY t DESC LIMIT 15").toArray(),
+    };
   }
 
   isAdmin(chat) {
@@ -459,6 +503,104 @@ async function visitorKey(request, day) {
   return [...new Uint8Array(b)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+// Why a request to /api/visits was not counted (shown on the admin page).
+function skipReason(request, url) {
+  const ua = request.headers.get("user-agent") || "";
+  if (!ua) return "no browser";
+  if (!/Mozilla\//.test(ua)) return "script / app";
+  const m = ua.match(BOT_UA);
+  if (m) return m[0].toLowerCase();
+  if (request.cf?.verifiedBotCategory || request.cf?.botManagement?.verifiedBot) return "cloudflare bot";
+  return "other site";
+}
+
+// Simple, readable names from the user agent.
+function uaInfo(ua) {
+  const os = /iPhone|iPod/.test(ua) ? "iOS" : /iPad/.test(ua) ? "iPadOS" : /Android/.test(ua) ? "Android"
+    : /Windows NT/.test(ua) ? "Windows" : /CrOS/.test(ua) ? "ChromeOS" : /Mac OS X|Macintosh/.test(ua) ? "macOS"
+    : /Linux/.test(ua) ? "Linux" : "Other";
+  const browser = /Instagram/.test(ua) ? "Instagram app" : /FBAN|FBAV|FB_IAB/.test(ua) ? "Facebook app"
+    : /Snapchat/.test(ua) ? "Snapchat app" : /musical_ly|TikTok|BytedanceWebview/.test(ua) ? "TikTok app"
+    : /Telegram/.test(ua) ? "Telegram app" : /WhatsApp/.test(ua) ? "WhatsApp app" : /Twitter/.test(ua) ? "X app"
+    : /Edg(e|A|iOS)?\//.test(ua) ? "Edge" : /SamsungBrowser/.test(ua) ? "Samsung Internet" : /OPR\/|Opera/.test(ua) ? "Opera"
+    : /YaBrowser/.test(ua) ? "Yandex" : /Firefox|FxiOS/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome"
+    : /Safari/.test(ua) ? "Safari" : "Other";
+  const device = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? "Tablet"
+    : /Mobi|iPhone|Android/.test(ua) ? "Mobile" : "Desktop";
+  return { os, browser, device };
+}
+
+// Where the visitor came from: the other site's name, or "Direct".
+function refName(ref, own) {
+  try {
+    const h = new URL(ref).hostname.replace(/^(www|m|l|lm|mobile)\./, "");
+    if (!h || h === own || h.endsWith("." + own)) return null;
+    const known = { "t.co": "X (Twitter)", "x.com": "X (Twitter)", "twitter.com": "X (Twitter)", "instagram.com": "Instagram",
+      "facebook.com": "Facebook", "snapchat.com": "Snapchat", "tiktok.com": "TikTok", "youtube.com": "YouTube",
+      "web.telegram.org": "Telegram", "t.me": "Telegram", "wa.me": "WhatsApp", "web.whatsapp.com": "WhatsApp" };
+    if (known[h]) return known[h];
+    if (/(^|\.)google\./.test(h)) return "Google";
+    if (/(^|\.)bing\.com$/.test(h)) return "Bing";
+    return h;
+  } catch { return null; }
+}
+
+// What one counted page view tells us, without anything that identifies the person.
+function visitInfo(request, body, url) {
+  const ua = request.headers.get("user-agent") || "";
+  const { os, browser, device } = uaInfo(ua);
+  const cf = request.cf || {};
+  const page = body?.p === "ar" ? "Arabic" : "English";
+  const lang = (request.headers.get("accept-language") || "").split(",")[0].split("-")[0].toLowerCase() || "?";
+  const hour = String(new Date(Date.now() + 3 * 3600e3).getUTCHours()).padStart(2, "0");
+  const ref = refName(String(body?.r || ""), url.hostname.replace(/^www\./, "")) || "Direct";
+  return {
+    page,
+    dims: [["page", page], ["os", os], ["browser", browser], ["device", device], ["country", cf.country || "?"],
+      ["city", cf.city ? `${cf.city}${cf.country ? ", " + cf.country : ""}` : "?"], ["ref", ref], ["lang", lang], ["hour", hour]],
+  };
+}
+
+// ---------- admin ----------
+const COOKIE = "cr7a";
+const adminToken = (env) => sha("admin:" + env.ADMIN_PASSWORD);
+async function isAdminReq(request, env) {
+  if (!env.ADMIN_PASSWORD) return false;
+  const c = (request.headers.get("cookie") || "").split(/;\s*/).find((x) => x.startsWith(COOKIE + "="));
+  return !!c && c.slice(COOKIE.length + 1) === await adminToken(env);
+}
+const adminHeaders = { "content-type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" };
+
+async function admin(request, env, url) {
+  if (url.pathname === "/admin/login" && request.method === "POST") {
+    const form = await request.formData().catch(() => null);
+    const pw = String(form?.get("password") || "");
+    if (env.ADMIN_PASSWORD && await sha("admin:" + pw) === await adminToken(env)) {
+      return new Response(null, { status: 303, headers: { Location: "/admin", "Set-Cookie": `${COOKIE}=${await adminToken(env)}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict` } });
+    }
+    await new Promise((r) => setTimeout(r, 800)); // slows down guessing
+    return new Response(null, { status: 303, headers: { Location: "/admin?wrong=1" } });
+  }
+  if (url.pathname === "/admin/logout") {
+    return new Response(null, { status: 303, headers: { Location: "/admin", "Set-Cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict` } });
+  }
+  if (url.pathname === "/admin/data") {
+    if (!await isAdminReq(request, env)) return Response.json({ error: "login" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    const days = Math.max(0, Math.min(3650, parseInt(url.searchParams.get("days") || "30", 10) || 0));
+    const today = riyadhDay();
+    const [visits, bot] = await Promise.all([
+      env.COUNTER.get(env.COUNTER.idFromName("site")).report(today, days),
+      goalsStub(env).adminInfo(),
+    ]);
+    return Response.json({ visits, bot }, { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+  }
+  if (url.pathname === "/admin" || url.pathname === "/admin/") {
+    const state = !env.ADMIN_PASSWORD ? "nopass" : await isAdminReq(request, env) ? "in" : "out";
+    return new Response(ADMIN_PAGE.replace("__STATE__", state), { headers: adminHeaders });
+  }
+  return new Response("Not found", { status: 404 });
+}
+
 const goalsStub = (env) => env.GOALS.get(env.GOALS.idFromName("site"));
 
 export default {
@@ -470,10 +612,18 @@ export default {
       }
       const day = riyadhDay();
       const stub = env.COUNTER.get(env.COUNTER.idFromName("site"));
-      const visitor = request.method === "POST" && isHuman(request, url) ? await visitorKey(request, day) : null;
-      const data = await stub.visit(day, visitor);
+      let visitor = null, info = null, skipped = null;
+      if (request.method === "POST" && !(await isAdminReq(request, env))) {
+        if (isHuman(request, url)) {
+          visitor = await visitorKey(request, day);
+          const body = await request.json().catch(() => ({}));
+          info = visitInfo(request, body, url);
+        } else skipped = skipReason(request, url);
+      }
+      const data = await stub.visit(day, visitor, info, skipped);
       return Response.json(data, { headers: { "Cache-Control": "no-store" } });
     }
+    if (url.pathname === "/admin" || url.pathname.startsWith("/admin/")) return admin(request, env, url);
     if (url.pathname === "/api/goals") {
       return Response.json(await goalsStub(env).status(), { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }

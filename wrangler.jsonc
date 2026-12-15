@@ -7,7 +7,7 @@
     "directory": "./",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/", "/index.html", "/ar", "/ar.html", "/robots.txt", "/api/*"]
+    "run_worker_first": ["/", "/index.html", "/ar", "/ar.html", "/robots.txt", "/api/*", "/admin", "/admin/*"]
   },
   "durable_objects": {
     "bindings": [

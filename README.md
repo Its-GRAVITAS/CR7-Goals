@@ -35,6 +35,7 @@ The goal count, matches and results update automatically from ESPN. Club totals,
 - **ESPN** (free, unofficial API): a cron every minute watches Al Nassr's and Portugal's matches. When one of Ronaldo's goals has stood for 3 minutes (VAR), the count goes up and the Telegram bot messages every subscriber. Every 3 hours, and right after each match, it also refreshes the upcoming matches, recent results and the latest goal on the site.
 - **Telegram bot** [@CR7roadto1000Bot](https://t.me/CR7roadto1000Bot): goal alerts in private messages, in Arabic or English.
 - **APIs:** `/api/goals` (live count), `/api/matches` (fixtures and results), `/api/visits` (visitor counter), `/api/telegram` (bot webhook).
+- **Admin page:** `/admin`, behind the `ADMIN_PASSWORD` Worker secret: visitors and page views per day, page, country, city, OS, browser, device, referrer, language, hour, filtered bots and the Telegram bot.
 - **Deploys** happen automatically on every push: `main` goes to cr7-goals.com, `v2` goes to v2.cr7-goals.com (a test copy, hidden from search engines).
 
 ## Project structure
@@ -56,6 +57,7 @@ Assets/
   Images/Trophies/             trophy photos
 Source/
   Worker.js                    Cloudflare Worker: pages, live count, ESPN, Telegram bot, APIs
+  AdminPage.js                 the /admin page (visitor stats)
 wrangler.jsonc                 Cloudflare Worker settings
 ```
 No build step: edit the files directly and push. The goal count is live, so never change the numbers in the HTML by hand; use the bot's admin commands instead.
