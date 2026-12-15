@@ -123,7 +123,7 @@ h2{font-family:"Big Shoulders Display","Noto Sans Arabic",Impact,sans-serif;font
 .tm .ct{position:absolute;left:18px;bottom:10px;z-index:2;display:flex;align-items:baseline;gap:6px;color:#fff;line-height:1}
 .tm .ct b{font-family:"Big Shoulders Display","Noto Sans Arabic",Impact,sans-serif;font-weight:900;font-size:clamp(44px,7vh,64px)}
 .tm .ct span{font-size:14px;font-weight:600;opacity:.85}
-.tm .cr{position:absolute;right:10px;bottom:8px;z-index:2;font-size:10px;color:rgba(255,255,255,.6);text-decoration:none;direction:ltr}.tm .cr:hover{color:#fff}
+.tm .cr{position:absolute;right:10px;top:8px;z-index:2;font-size:10px;color:rgba(255,255,255,.6);text-decoration:none;direction:ltr}.tm .cr:hover{color:#fff}
 .yrs{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 .yrs span{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;font-size:15px;line-height:1;padding:5px 9px;border-radius:999px;border:1px solid #2c2926;color:var(--ink)}
 html[dir=rtl] .tm .ct{left:auto;right:18px}html[dir=rtl] .tm .cr{right:auto;left:10px}

@@ -27,21 +27,29 @@ Figures come from match reports, ESPN and Sports Mole, and each page shows the d
 - **Goals by team:** each team's goals and its share of his total.
 - **Road to 1000:** a progress meter plus the next matches where the goals can come.
 - **Arabic / English:** a full English page and a full Arabic page, one tap apart.
+- **Telegram goal alerts:** the @CR7roadto1000Bot bot messages every subscriber when he scores.
 - **Visitor counter:** visits today and in total.
+- **Search and sharing:** titles and descriptions in both languages, hreflang, structured data, a sitemap and share cards for WhatsApp and X.
 - **No sign-up:** just open it, and the site works well on phones.
 
 ## Project structure
 ```
-index.html                       English page
-ar.html                          Arabic page
+index.html                       English page (https://cr7-goals.com/)
+ar.html                          Arabic page (https://cr7-goals.com/ar)
+404.html                         page shown for a missing address
+sitemap.xml                      list of both pages for search engines
+site.webmanifest, favicon.ico    app name and icons
 Assets/
   CSS/Main.css                   styles (shared by both pages)
-  Images/Ronaldo.webp            hero photo
+  Icons/                         favicon and home screen icons
+  Images/RonaldoClubs.webp       hero photo (Ronaldo in five shirts)
+  Images/Ronaldo.webp            earlier hero photo, not used now
+  Images/Share.jpg               picture shown when the link is shared
   Images/Trophies/               trophy photos
   JS/AppEnglish.js               content and interactions for the English page
   JS/AppArabic.js                content and interactions for the Arabic page
   JS/VisitorCounter.js           visitor counter (visits to this site only)
-worker.js                        Cloudflare Worker: serves the site, the live goal count and the visitor counter
+worker.js                        Cloudflare Worker: serves the site, robots.txt, the live goal count, the Telegram bot and the visitor counter
 wrangler.jsonc                   Cloudflare Worker settings
 ```
 A static site hosted on Cloudflare Workers, with no build step: every file is edited directly. Matches, results and the goals by team live in the two App files; the live goal count is kept by `worker.js`.
