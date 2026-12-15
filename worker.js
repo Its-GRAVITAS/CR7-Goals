@@ -348,8 +348,13 @@ export default {
     }
     // Only cr7-goals.com is the real site: www redirects there, and every other host
     // (v2.cr7-goals.com, *.workers.dev) asks search engines not to index it.
-    if (url.hostname === "www.cr7-goals.com") {
-      url.hostname = "cr7-goals.com";
+    if (url.hostname === "www.cr7-goals.com" || (url.protocol === "http:" && url.hostname.endsWith("cr7-goals.com"))) {
+      url.hostname = url.hostname.replace(/^www\./, "");
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
+    if (url.pathname === "/index.html" || url.pathname === "/ar.html") {
+      url.pathname = url.pathname === "/ar.html" ? "/ar" : "/";
       return Response.redirect(url.toString(), 301);
     }
     const live = url.hostname === "cr7-goals.com";
