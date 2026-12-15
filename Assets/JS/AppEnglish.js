@@ -13,7 +13,7 @@ const fx=[
  ["27","Dec · Sun","Al Wasl","AFC Champions League Elite",1],
  ["1","Jan · Fri","Al Hilal","Saudi Pro League · Riyadh derby",1],
  ["7","Jan · Thu","Al Fateh","Saudi Pro League",0],
- ["11","Jan · Mon","Al Kholood","King's Cup",2]
+ ["11","Jan · Mon","Al Kholood","King's Cup",1]
 ];
 document.getElementById('fx').innerHTML=fx.map(([d,m,o,c,h])=>`<li><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c}</small></div>${h==2?'<span></span>':`<span class="ha${h?' h':''}">${h?'Home':'Away'}</span>`}</li>`).join('');
 const past=[
@@ -21,7 +21,7 @@ const past=[
  ["8","Dec · Tue","Al Gharafa","AFC Champions League Elite","3–1",0,""],
  ["4","Dec · Fri","Al Qadsiah","Saudi Pro League","1–0",1,"Goal 988"],
  ["28","Nov · Sat","Al Hazem","Saudi Pro League","1–0",0,""],
- ["24","Nov · Tue","Al Sadd","AFC Champions League Elite","2–1",1,""]
+ ["24","Nov · Tue","Al Sadd","AFC Champions League Elite","2–1",1,"Goal 987"]
 ];
 document.getElementById('past').innerHTML=past.map(([d,m,o,c,r,h,g],i)=>`<li class="${i?'':'hl'}"><div class="dt"><b class="d">${d}</b><span>${m}</span></div><div class="vs">vs ${o}<small>${c} · ${h?'Home':'Away'} · Win</small></div><div class="sc"><b class="d">${r}</b>${g?`<span class="gl">${g}</span>`:''}</div></li>`).join('');
 const rows=document.getElementById('rows');
