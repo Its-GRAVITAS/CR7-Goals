@@ -298,7 +298,8 @@ export class Goals extends DurableObject {
     await this.ensureWebhook(origin).catch((e) => this.log("hook " + e));
     const now = Date.now();
     if (now - (this.kv("fixturesAt", 0)) > 3 * 3600e3) await this.refreshFixtures().catch((e) => this.log("fixtures " + e));
-    if (now - (this.kv("schedAt", 0)) > 3 * 3600e3) {
+    if (now - (this.kv("schedAt", 0)) > 3 * 3600e3 || this.kv("schedV") !== 2) {
+      this.setKv("schedV", 2);
       this.setKv("schedAt", now);
       await this.refreshSchedule().catch((e) => this.log("schedule " + e));
     }
@@ -353,7 +354,7 @@ export function eventInfo(e, teamId) {
     id: String(e.id), date: e.date || c.date, team: TEAMS[String(teamId)],
     league: e.league?.slug || c.league?.slug || e.season?.slug || "",
     leagueName: e.league?.name || c.league?.name || "",
-    opp: them.team?.shortDisplayName || them.team?.displayName || them.team?.name || "",
+    opp: (them.team?.shortDisplayName || them.team?.displayName || them.team?.name || "").replace(/^Al-/, "Al "),
     home: c.neutralSite ? 2 : us.homeAway === "home" ? 1 : 0,
     state: st.state || (st.completed ? "post" : ""), us: score(us), them: score(them),
   };
