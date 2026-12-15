@@ -236,3 +236,6 @@ html[dir=rtl] .lb .x{right:auto;left:18px}
 @media(max-width:1000px){.fx li{flex-basis:calc((100% - 28px)/2.4)}}
 @media(max-width:560px){.fx li{flex-basis:72%;padding:18px}.fx .dt b{font-size:36px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.tg{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:12px 20px;border-radius:999px;background:#229ed9;color:#fff;font-family:Inter,"Noto Sans Arabic",sans-serif;font-size:15px;font-weight:600;line-height:1.2;text-decoration:none;transition:background .2s,transform .2s}
+.tg:hover,.tg:focus-visible{background:#1c8cc2;transform:translateY(-1px)}
+.tg svg{width:18px;height:18px;fill:currentColor;flex:none}
