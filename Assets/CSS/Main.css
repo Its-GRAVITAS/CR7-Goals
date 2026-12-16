@@ -147,7 +147,7 @@ html[dir=rtl] .meter i{background:linear-gradient(270deg,var(--deep),var(--red) 
 .left small{display:block;font-family:Inter,"Noto Sans Arabic",sans-serif;font-size:18px;font-weight:500;color:var(--ink);margin-top:16px}
 
 .nx{margin-top:clamp(24px,5vh,64px)}
-#road{padding:clamp(40px,7vh,96px) 0;min-height:100svh;display:flex;flex-direction:column;justify-content:center}#road>.wrap{width:100%}
+#road{padding:clamp(60px,10vh,130px) 0 clamp(40px,7vh,96px);min-height:100svh;display:flex;flex-direction:column;justify-content:center}#road>.wrap{width:100%}
 #road .nxh{padding-top:clamp(16px,3vh,28px);margin-bottom:clamp(12px,2vh,22px)}
 #road .fx li{padding:clamp(14px,2.4vh,22px) 22px;gap:clamp(8px,1.5vh,14px)}
 #road .fx .dt b{font-size:clamp(30px,5vh,44px)}
