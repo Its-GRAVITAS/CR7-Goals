@@ -36,7 +36,7 @@ const comp=m=>(LG[m.league]||m.leagueName)+(m.team=='nas'&&DERBY.test(m.opp.repl
 const tag=n=>!n||!n.length?'':n.length==1?'الهدف '+n[0]:(n.length==2?'الهدفان ':'الأهداف ')+n[0]+'–'+n[n.length-1];
 const LIC={goal:'⚽',pen:'⚽',og:'⚽',yellow:'🟨',red:'🟥'};
 const liveCard=m=>{const me=m.team=='por'?'البرتغال':'النصر',o=tn(m.opp),ht=/HT|Half/i.test(m.clock),ft=m.state=='post',clk=ft?'انتهت':ht?'استراحة':m.state=='pre'?'تبدأ قريباً':(m.clock||'').replace(/'.*$/,"'");
- const ev=(m.events||[]).slice(-3).reverse().map(e=>`<span class="lev${e.cr7?' cr7':''}"><i>${LIC[e.kind]||''}</i>${e.cr7?'رونالدو':e.who}${e.kind=='pen'?' (ركلة جزاء)':e.kind=='og'?' (عكسي)':''}<b>${e.min}</b></span>`).join('');
+ const ev=(m.events||[]).slice(-3).reverse().map(e=>`<span class="lev${e.cr7?' cr7':''}"><i>${LIC[e.kind]||''}</i>${e.cr7?'رونالدو':e.who||(e.kind=='yellow'?'بطاقة صفراء':e.kind=='red'?'بطاقة حمراء':'هدف')}${e.kind=='pen'?' (ركلة جزاء)':e.kind=='og'?' (عكسي)':''}<b>${e.min}</b></span>`).join('');
  return `<li class="live"><div class="lhd"><span class="ldot">${ft?'النتيجة النهائية':'مباشر'}</span><span class="lclk">${clk}</span></div><div class="lsc"><span>${me}</span><b class="d">${m.them}–${m.us}</b><span>${o}</span></div><div class="levs">${ev||'<span class="lev none">ما فيه أهداف للحين</span>'}</div><small class="lcp">${comp(m)}</small></li>`};
 const useM=M=>{if(!M)return;
  if(M.next&&M.next.length){drawFx(M.next.map(m=>[...rd(m.date),tn(m.opp),comp(m),m.home]));
