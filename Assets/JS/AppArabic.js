@@ -34,17 +34,26 @@ const DERBY=/hilal|shabab$/i;
 const rd=t=>{const d=new Date(Date.parse(t)+108e5);return[String(d.getUTCDate()),MON[d.getUTCMonth()]+' · '+WD[d.getUTCDay()]]};
 const comp=m=>(LG[m.league]||m.leagueName)+(m.team=='nas'&&DERBY.test(m.opp.replace(/^al[- ]?/i,''))?' · ديربي الرياض':'');
 const tag=n=>!n||!n.length?'':n.length==1?'الهدف '+n[0]:(n.length==2?'الهدفان ':'الأهداف ')+n[0]+'–'+n[n.length-1];
+const LIC={goal:'⚽',pen:'⚽',og:'⚽',yellow:'🟨',red:'🟥'};
+const liveCard=m=>{const me=m.team=='por'?'البرتغال':'النصر',o=tn(m.opp),ht=/HT|Half/i.test(m.clock),ft=m.state=='post',clk=ft?'انتهت':ht?'استراحة':m.state=='pre'?'تبدأ قريباً':(m.clock||'').replace(/'.*$/,"'");
+ const ev=(m.events||[]).slice(-3).reverse().map(e=>`<span class="lev${e.cr7?' cr7':''}"><i>${LIC[e.kind]||''}</i>${e.cr7?'رونالدو':e.who||(e.kind=='yellow'?'بطاقة صفراء':e.kind=='red'?'بطاقة حمراء':'هدف')}${e.kind=='pen'?' (ركلة جزاء)':e.kind=='og'?' (عكسي)':''}<b>${e.min}</b></span>`).join('');
+ return `<li class="live"><div class="lhd"><span class="ldot">${ft?'النتيجة النهائية':'مباشر'}</span><span class="lclk">${clk}</span></div><div class="lsc"><span>${me}</span><b class="d">${m.them}–${m.us}</b><span>${o}</span></div><div class="levs">${ev||'<span class="lev none">ما فيه أهداف للحين</span>'}</div><small class="lcp">${comp(m)}</small></li>`};
 const useM=M=>{if(!M)return;
  if(M.next&&M.next.length){drawFx(M.next.map(m=>[...rd(m.date),tn(m.opp),comp(m),m.home]));
   if(M.next.some(m=>m.team=='por'))document.getElementById('fxs').textContent='مباريات النصر والبرتغال القادمة';
   document.getElementById('fxn1').textContent='المواعيد تتحدث تلقائياً من ESPN، وقد تتغيّر.'}
+ if(M.live&&M.live.length){if(!(M.next&&M.next.length))document.getElementById('fx').innerHTML='';document.getElementById('fx').insertAdjacentHTML('afterbegin',M.live.map(liveCard).join(''))}
  if(M.past&&M.past.length){drawPast(M.past.map(m=>[...rd(m.date),tn(m.opp),comp(m),m.us+'–'+m.them,m.home,tag(m.nums),m.us>m.them?'فوز':m.us<m.them?'خسارة':'تعادل']));
   document.getElementById('fxn2').textContent='النتائج تتحدث تلقائياً من ESPN.';
   const L=M.past.find(m=>m.nums&&m.nums.length),h=document.getElementById('lgh');
   if(L&&h&&L.nums[L.nums.length-1]!=+h.dataset.n){const k=L.nums.length,o=tn(L.opp),me=L.team=='por'?'البرتغال':'النصر',d=rd(L.date)[0]+' '+rd(L.date)[1].split(' · ')[0];
    h.textContent=(k>1?tag(L.nums)+(k==2?' جاءا':' جاءت'):'الهدف '+L.nums[0]+' جاء')+(comp(L).includes('ديربي')?' في ديربي الرياض':' أمام '+o);
    document.getElementById('lgl').textContent=(L.us>L.them?`فاز ${me} على ${o}`:L.us<L.them?`خسر ${me} أمام ${o}`:`تعادل ${me} مع ${o}`)+` ${L.us}–${L.them} في ${LG[L.league]||L.leagueName} يوم ${d}`+(k>1?`، وسجّل رونالدو ${k==2?'هدفين':k+' أهداف'}.`:'.')}}};
-if(window.CR7M)useM(window.CR7M);else fetch('https://cr7-goals.com/api/matches').then(r=>r.json()).then(useM).catch(()=>{});
+const MURL=location.hostname=='cr7-goals.com'?'/api/matches':'https://cr7-goals.com/api/matches';
+const soon=M=>M&&((M.live&&M.live.some(l=>l.state!='post'))||(M.next||[]).some(m=>{const t=Date.parse(m.date)-Date.now();return t<15*6e4&&t>-3*36e5}));
+let lastM=window.CR7M;const poll=()=>fetch(MURL,{cache:'no-store'}).then(r=>r.json()).then(M=>{lastM=M;useM(M)}).catch(()=>{});
+if(window.CR7M)useM(window.CR7M);else poll();
+setInterval(()=>{if(!document.hidden&&soon(lastM))poll()},30000);
 const rows=document.getElementById('rows');
 rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>${(r=>r>=3&&r<=10?'أهداف':r<=2?'هدف':'هدفاً')(v%100)} · ${(v/G.total*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/G.total*100}"></div></div></div>`).join('');
 
