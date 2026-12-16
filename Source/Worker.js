@@ -348,7 +348,11 @@ export class Goals extends DurableObject {
       n -= m.goals.length;
       delete m.goals;
     }
-    return { at: sc.at, next, past };
+    // matches being played now (read from ESPN every minute by the cron)
+    const live = this.sql.exec("SELECT v FROM kv WHERE k LIKE 'live:%'").toArray().map((r) => JSON.parse(r.v))
+      .filter((l) => now - l.at < 4 * 60e3).sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+    const liveIds = new Set(live.map((l) => l.id));
+    return { at: sc.at, live, next: next.filter((m) => !liveIds.has(m.id)), past: past.filter((m) => !liveIds.has(m.id)) };
   }
 
   pageData() { return { s: this.status(), m: this.matchesData() }; }
@@ -359,7 +363,9 @@ export class Goals extends DurableObject {
     const r = await fetch(`${this.env.ESPN_BASE || ESPN}/${m.league}/scoreboard?dates=${day}`, { headers: { "user-agent": "Mozilla/5.0" } });
     if (!r.ok) { this.log(`scoreboard ${m.league} HTTP ${r.status}`); return null; }
     const j = await r.json();
-    return parseMatch(j, m.event);
+    const info = parseMatch(j, m.event);
+    if (info) info.live = parseLive(j, m.event, m.league);
+    return info;
   }
 
   async tick(origin) {
@@ -375,6 +381,7 @@ export class Goals extends DurableObject {
     for (const m of live) {
       const info = await this.readMatch(m).catch((e) => { this.log("read " + e); return null; });
       if (!info) continue;
+      if (info.live) this.setKv("live:" + m.event, { ...info.live, at: now });
       const n = info.goals.length;
       if (n > m.counted) {
         if (m.pending_since == null || n !== m.pending_n) {
@@ -398,6 +405,7 @@ export class Goals extends DurableObject {
         if (!endSeen) this.setKv("end:" + m.event, now);
         else if (now - endSeen > 20 * 60e3) {
           this.sql.exec("UPDATE matches SET done = 1 WHERE event = ?", m.event);
+          this.sql.exec("DELETE FROM kv WHERE k = ?", "live:" + m.event);
           this.setKv("schedAt", 0); // refresh the site's match lists on the next tick
           this.sql.exec("DELETE FROM kv WHERE k = ?", "end:" + m.event);
         }
@@ -425,6 +433,38 @@ export function eventInfo(e, teamId) {
     opp: (them.team?.shortDisplayName || them.team?.displayName || them.team?.name || "").replace(/^Al-/, "Al "),
     home: c.neutralSite ? 2 : us.homeAway === "home" ? 1 : 0,
     state: st.state || (st.completed ? "post" : ""), us: score(us), them: score(them),
+  };
+}
+
+// A match being played: score, clock and the main events (goals and cards), seen from Ronaldo's side.
+export function parseLive(board, eventId, league) {
+  const e = (board.events || []).find((x) => x.id === eventId);
+  if (!e) return null;
+  const c = e.competitions?.[0] || {};
+  const teams = c.competitors || [];
+  const us = teams.find((t) => TEAMS[String(t.team?.id ?? t.id)]);
+  const them = teams.find((t) => t !== us);
+  if (!us || !them) return null;
+  const usId = String(us.team?.id ?? us.id);
+  const st = c.status?.type || e.status?.type || {};
+  const score = (t) => { const v = t.score && typeof t.score === "object" ? (t.score.displayValue ?? t.score.value) : t.score; return v == null || v === "" || isNaN(+v) ? 0 : +v; };
+  const events = (c.details || []).filter((d) => !d.shootout).map((d) => {
+    const a = (d.athletesInvolved || [])[0] || {};
+    return {
+      min: d.clock?.displayValue || "",
+      kind: d.scoringPlay ? (d.ownGoal ? "og" : d.penaltyKick ? "pen" : "goal") : d.redCard ? "red" : d.yellowCard ? "yellow" : "",
+      side: String(d.team?.id) === usId ? "us" : "them",
+      who: a.shortName || a.displayName || "",
+      cr7: a.id === RONALDO,
+    };
+  }).filter((x) => x.kind);
+  return {
+    id: String(e.id), date: e.date || c.date, team: TEAMS[usId], league: league || "",
+    leagueName: board.leagues?.[0]?.name || "",
+    opp: (them.team?.shortDisplayName || them.team?.displayName || "").replace(/^Al-/, "Al "),
+    home: c.neutralSite ? 2 : us.homeAway === "home" ? 1 : 0,
+    us: score(us), them: score(them),
+    state: st.state || "", clock: st.shortDetail || c.status?.displayClock || "", events,
   };
 }
 
@@ -629,7 +669,8 @@ export default {
       return Response.json(await goalsStub(env).status(), { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
     }
     if (url.pathname === "/api/matches") {
-      return Response.json(await goalsStub(env).matchesData(), { headers: { "Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*" } });
+      const md = await goalsStub(env).matchesData();
+      return Response.json(md, { headers: { "Cache-Control": md?.live?.length ? "no-store" : "public, max-age=60", "Access-Control-Allow-Origin": "*" } });
     }
     if (url.pathname === "/api/telegram") {
       if (request.method !== "POST" || !env.Telegram_Bot_Token) return new Response("Not found", { status: 404 });
