@@ -20,5 +20,5 @@
     { "tag": "v2", "new_sqlite_classes": ["Goals"] }
   ],
   "triggers": { "crons": ["* * * * *"] },
-  "vars": { "SITE_ORIGIN": "https://cr7-goals.com", "ADMIN_IDS": "2009524944" }
+  "vars": { "SITE_ORIGIN": "https://cr7-goals.com" }
 }

@@ -236,6 +236,25 @@ export class Goals extends DurableObject {
     };
   }
 
+  // Admin login lock: 3 wrong passwords from one IP lock it out for LOCK_MIN minutes.
+  loginLocked(ip) {
+    const r = this.kv("lock:" + ip);
+    return r && r.until > Date.now() ? r.until : 0;
+  }
+  async loginFail(ip) {
+    const r = this.kv("lock:" + ip) || { n: 0, until: 0 };
+    if (r.until && r.until <= Date.now()) { r.n = 0; r.until = 0; }
+    r.n += 1;
+    if (r.n >= LOGIN_TRIES) {
+      r.until = Date.now() + LOCK_MIN * 60000;
+      this.log(`admin login locked for ${LOCK_MIN} min after ${r.n} wrong passwords`);
+      const ids = String(this.env.ADMIN_IDS || "").split(",").map((x) => x.trim()).filter(Boolean);
+      for (const id of ids) await this.reply(id, `🔒 لوحة الأدمن: ${r.n} محاولات دخول بكلمة سر غلط، انقفل الدخول من هذا الجهاز ${LOCK_MIN} دقيقة.`).catch(() => null);
+    }
+    this.setKv("lock:" + ip, r);
+    return r.until > Date.now() ? r.until : 0;
+  }
+  loginOk(ip) { this.sql.exec("DELETE FROM kv WHERE k = ?", "lock:" + ip); }
   isAdmin(chat) {
     return String(this.env.ADMIN_IDS || "").split(",").map((s) => s.trim()).filter(Boolean).includes(String(chat));
   }
@@ -792,14 +811,28 @@ async function isAdminReq(request, env) {
 }
 const adminHeaders = { "content-type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer" };
 
+const LOGIN_TRIES = 3, LOCK_MIN = 15;
+function lockedPage(until) {
+  const min = Math.max(1, Math.ceil((until - Date.now()) / 60000));
+  const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة الأدمن مقفلة</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0d;color:#f2f2f2;font-family:"Noto Sans Arabic",system-ui,sans-serif;text-align:center}div{max-width:360px;padding:28px;border:1px solid #2a2a2e;border-radius:16px;background:#141417}h1{color:#e11d2e;font-size:22px;margin:0 0 10px}p{color:#bbb;line-height:1.8;margin:0}</style></head><body><div><h1>🔒 الدخول مقفل</h1><p>كلمة السر انكتبت غلط ${LOGIN_TRIES} مرات. جرّب مرة ثانية بعد ${min} دقيقة.</p></div></body></html>`;
+  return new Response(html, { status: 429, headers: { ...adminHeaders, "Retry-After": String(min * 60) } });
+}
+
 async function admin(request, env, url) {
   if (url.pathname === "/admin/login" && request.method === "POST") {
+    const ip = await sha("ip:" + (request.headers.get("cf-connecting-ip") || "?"));
+    const g = goalsStub(env);
+    let until = await g.loginLocked(ip);
+    if (until) return lockedPage(until);
     const form = await request.formData().catch(() => null);
     const pw = String(form?.get("password") || "");
     if (env.ADMIN_PASSWORD && await sha("admin:" + pw) === await adminToken(env)) {
+      await g.loginOk(ip);
       return new Response(null, { status: 303, headers: { Location: "/admin", "Set-Cookie": `${COOKIE}=${await adminToken(env)}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict` } });
     }
     await new Promise((r) => setTimeout(r, 800)); // slows down guessing
+    until = await g.loginFail(ip);
+    if (until) return lockedPage(until);
     return new Response(null, { status: 303, headers: { Location: "/admin?wrong=1" } });
   }
   if (url.pathname === "/admin/logout") {
