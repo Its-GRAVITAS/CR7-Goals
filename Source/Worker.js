@@ -505,8 +505,11 @@ export class Goals extends DurableObject {
     // matches being played now (read from ESPN every minute by the cron)
     const live = this.sql.exec("SELECT v FROM kv WHERE k LIKE 'live:%'").toArray().map((r) => JSON.parse(r.v))
       .filter((l) => now - l.at < 4 * 60e3).sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+    // a match that has ended leaves the live card at once (it goes to the results, never back to the upcoming list)
     const liveIds = new Set(live.map((l) => l.id));
-    return { at: sc.at, live, next: next.filter((m) => !liveIds.has(m.id)), past: past.filter((m) => !liveIds.has(m.id)) };
+    const playing = live.filter((l) => l.state !== "post");
+    const playingIds = new Set(playing.map((l) => l.id));
+    return { at: sc.at, live: playing, next: next.filter((m) => !liveIds.has(m.id)), past: past.filter((m) => !playingIds.has(m.id)) };
   }
 
   pageData() { const b = this.kv("banner"); return { s: this.status(), m: this.matchesData(), b: b?.on ? b : null }; }
@@ -573,7 +576,7 @@ export class Goals extends DurableObject {
       // stop watching 20 minutes after full time, once nothing is pending
       if (info.over && m.pending_since == null && n <= m.counted) {
         const endSeen = this.kv("end:" + m.event);
-        if (!endSeen) this.setKv("end:" + m.event, now);
+        if (!endSeen) { this.setKv("end:" + m.event, now); this.setKv("schedAt", 0); } // put the result in the site's recent matches right away
         else if (now - endSeen > 20 * 60e3) {
           this.sql.exec("UPDATE matches SET done = 1 WHERE event = ?", m.event);
           this.sql.exec("DELETE FROM kv WHERE k = ?", "live:" + m.event);
