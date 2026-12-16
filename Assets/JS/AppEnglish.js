@@ -34,7 +34,7 @@ const comp=m=>(LG[m.league]||m.leagueName)+(m.team=='nas'&&DERBY.test(m.opp.repl
 const tag=n=>!n||!n.length?'':n.length==1?'Goal '+n[0]:'Goals '+n[0]+'–'+n[n.length-1];
 const LIC={goal:'⚽',pen:'⚽',og:'⚽',yellow:'🟨',red:'🟥'};
 const liveCard=m=>{const me=m.team=='por'?'Portugal':'Al Nassr',ht=/HT|Half/i.test(m.clock),ft=m.state=='post',clk=ft?'Full time':ht?'Half time':m.state=='pre'?'Starting soon':(m.clock||'').replace(/'.*$/,"'");
- const ev=(m.events||[]).slice(-3).reverse().map(e=>`<span class="lev${e.cr7?' cr7':''}"><i>${LIC[e.kind]||''}</i>${e.cr7?'Ronaldo':e.who}${e.kind=='pen'?' (pen)':e.kind=='og'?' (OG)':''}<b>${e.min}</b></span>`).join('');
+ const ev=(m.events||[]).slice(-3).reverse().map(e=>`<span class="lev${e.cr7?' cr7':''}"><i>${LIC[e.kind]||''}</i>${e.cr7?'Ronaldo':e.who||(e.kind=='yellow'?'Yellow card':e.kind=='red'?'Red card':'Goal')}${e.kind=='pen'?' (pen)':e.kind=='og'?' (OG)':''}<b>${e.min}</b></span>`).join('');
  return `<li class="live"><div class="lhd"><span class="ldot">${ft?'Final score':'Live'}</span><span class="lclk">${clk}</span></div><div class="lsc">${m.home==0?`<span>${m.opp}</span><b class="d">${m.them}–${m.us}</b><span>${me}</span>`:`<span>${me}</span><b class="d">${m.us}–${m.them}</b><span>${m.opp}</span>`}</div><div class="levs">${ev||'<span class="lev none">No goals yet</span>'}</div><small class="lcp">${comp(m)}</small></li>`};
 const useM=M=>{if(!M)return;
  if(M.next&&M.next.length){drawFx(M.next.map(m=>[...rd(m.date).slice(0,2),m.opp,comp(m),m.home]));
