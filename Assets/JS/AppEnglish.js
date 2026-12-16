@@ -32,17 +32,26 @@ const DERBY=/hilal|shabab$/i;
 const rd=t=>{const d=new Date(Date.parse(t)+108e5);return[String(d.getUTCDate()),MON[d.getUTCMonth()]+' · '+WD[d.getUTCDay()],MONL[d.getUTCMonth()]]};
 const comp=m=>(LG[m.league]||m.leagueName)+(m.team=='nas'&&DERBY.test(m.opp.replace(/^al[- ]?/i,''))?' · Riyadh derby':'');
 const tag=n=>!n||!n.length?'':n.length==1?'Goal '+n[0]:'Goals '+n[0]+'–'+n[n.length-1];
+const LIC={goal:'⚽',pen:'⚽',og:'⚽',yellow:'🟨',red:'🟥'};
+const liveCard=m=>{const me=m.team=='por'?'Portugal':'Al Nassr',ht=/HT|Half/i.test(m.clock),ft=m.state=='post',clk=ft?'Full time':ht?'Half time':m.state=='pre'?'Starting soon':(m.clock||'').replace(/'.*$/,"'");
+ const ev=(m.events||[]).slice(-3).reverse().map(e=>`<span class="lev${e.cr7?' cr7':''}"><i>${LIC[e.kind]||''}</i>${e.cr7?'Ronaldo':e.who}${e.kind=='pen'?' (pen)':e.kind=='og'?' (OG)':''}<b>${e.min}</b></span>`).join('');
+ return `<li class="live"><div class="lhd"><span class="ldot">${ft?'Final score':'Live'}</span><span class="lclk">${clk}</span></div><div class="lsc">${m.home==0?`<span>${m.opp}</span><b class="d">${m.them}–${m.us}</b><span>${me}</span>`:`<span>${me}</span><b class="d">${m.us}–${m.them}</b><span>${m.opp}</span>`}</div><div class="levs">${ev||'<span class="lev none">No goals yet</span>'}</div><small class="lcp">${comp(m)}</small></li>`};
 const useM=M=>{if(!M)return;
  if(M.next&&M.next.length){drawFx(M.next.map(m=>[...rd(m.date).slice(0,2),m.opp,comp(m),m.home]));
   if(M.next.some(m=>m.team=='por'))document.getElementById('fxs').textContent="Al Nassr and Portugal's upcoming matches";
   document.getElementById('fxn1').textContent='Schedule updates automatically from ESPN. Dates can change.'}
+ if(M.live&&M.live.length){if(!(M.next&&M.next.length))document.getElementById('fx').innerHTML='';document.getElementById('fx').insertAdjacentHTML('afterbegin',M.live.map(liveCard).join(''))}
  if(M.past&&M.past.length){drawPast(M.past.map(m=>[...rd(m.date).slice(0,2),m.opp,comp(m),m.us+'–'+m.them,m.home,tag(m.nums),m.us>m.them?'Win':m.us<m.them?'Loss':'Draw']));
   document.getElementById('fxn2').textContent='Results update automatically from ESPN.';
   const L=M.past.find(m=>m.nums&&m.nums.length),h=document.getElementById('lgh');
   if(L&&h&&L.nums[L.nums.length-1]!=+h.dataset.n){const k=L.nums.length,me=L.team=='por'?'Portugal':'Al Nassr',r=rd(L.date);
    h.textContent=tag(L.nums)+' came'+(comp(L).includes('derby')?' in the Riyadh derby':' against '+L.opp);
    document.getElementById('lgl').textContent=(L.us>L.them?`${me} beat ${L.opp}`:L.us<L.them?`${me} lost to ${L.opp}`:`${me} drew with ${L.opp}`)+` ${L.us}–${L.them} in the ${LG[L.league]||L.leagueName} on ${r[0]} ${r[2]}`+(k>1?`, with Ronaldo scoring ${k==2?'twice':k+' times'}.`:'.')}}};
-if(window.CR7M)useM(window.CR7M);else fetch('https://cr7-goals.com/api/matches').then(r=>r.json()).then(useM).catch(()=>{});
+const MURL=location.hostname=='cr7-goals.com'?'/api/matches':'https://cr7-goals.com/api/matches';
+const soon=M=>M&&((M.live&&M.live.some(l=>l.state!='post'))||(M.next||[]).some(m=>{const t=Date.parse(m.date)-Date.now();return t<15*6e4&&t>-3*36e5}));
+let lastM=window.CR7M;const poll=()=>fetch(MURL,{cache:'no-store'}).then(r=>r.json()).then(M=>{lastM=M;useM(M)}).catch(()=>{});
+if(window.CR7M)useM(window.CR7M);else poll();
+setInterval(()=>{if(!document.hidden&&soon(lastM))poll()},30000);
 const rows=document.getElementById('rows');
 rows.innerHTML=data.map(([n,s,v,bg,fg,tr])=>`<div class="card" style="--bg1:${bg};--fg:${fg};--tr:${tr}"><div class="n">${n}<small>${s}</small></div><div class="v d">${v}<span>goals · ${(v/G.total*100).toFixed(1)}%</span></div><div class="track"><div class="fill" data-w="${v/G.total*100}"></div></div></div>`).join('');
 
