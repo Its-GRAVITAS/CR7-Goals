@@ -1,5 +1,5 @@
 // The /admin page: one HTML file served by the Worker. __STATE__ is replaced with nopass, out or in.
-// Sections: overview, visitors, sources, devices, times, goals and matches, Telegram bot, help.
+// Sections: overview, control (numbers, manual goal, alerts, broadcast, site banner, ESPN), goal message, visitors, sources, devices, times, goals and matches, Telegram bot, help.
 export const ADMIN_PAGE = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -151,6 +151,43 @@ section{padding:44px 0 8px}
 .status i{width:9px;height:9px;border-radius:50%;background:var(--grn);box-shadow:0 0 0 4px rgba(31,157,92,.18)}
 .status.off i{background:var(--gold);box-shadow:0 0 0 4px rgba(240,180,0,.16)}
 
+/* goal message editor */
+.dseg{flex-wrap:wrap;border-radius:16px}
+.dseg button{padding:7px 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{background:#141210;border:1px solid var(--line);color:var(--mute);font:inherit;font-size:12px;border-radius:999px;padding:4px 10px 4px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip:hover{border-color:var(--red);color:var(--ink)}
+.chip code{font:600 12px Inter,monospace;color:var(--red2);direction:ltr}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mbox{display:flex;flex-direction:column;gap:10px}
+.mh{display:flex;justify-content:space-between;align-items:center}
+.mh h4{margin:0;font-size:14px}
+.lnk{background:none;border:0;color:var(--mute);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline}
+.lnk:hover{color:var(--ink)}
+textarea{width:100%;min-height:170px;resize:vertical;background:#080707;border:1px solid #2a2522;border-radius:14px;color:var(--ink);font:14px/1.7 "Noto Sans Arabic",Inter,sans-serif;padding:12px 14px}
+textarea:focus{outline:none;border-color:var(--red)}
+.pv{background:#0e1621;border-radius:14px;padding:12px}
+.pvl{display:block;font-size:11px;color:#6b7c8f;margin-bottom:8px}
+.bub{background:#182533;color:#f5f5f5;border-radius:12px 12px 12px 4px;padding:9px 12px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word;max-width:420px}
+.bub[dir=rtl]{border-radius:12px 12px 4px 12px;margin-inline-start:auto;margin-inline-end:0}
+.mact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;padding:9px 22px}
+.mst{font-size:13px}.mst.ok{color:#57d68d}.mst.bad{color:var(--gold)}
+.ctl .ch h3{display:flex;align-items:center;gap:8px}.ctl .ch h3 svg{width:17px;height:17px;flex:none;fill:none;stroke:var(--red2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.now{font-size:13px;color:var(--mute);background:#100e0d;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:12px;line-height:1.8}.now b{color:var(--ink);font-size:15px}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.fgrid.two{grid-template-columns:2fr 1fr}.fgrid.one{grid-template-columns:1fr}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}.fld span{font-size:12px;color:var(--mute)}
+.fld input{width:100%;min-width:0;background:#080707;border:1px solid #2a2522;border-radius:12px;color:var(--ink);font:15px Inter,"Noto Sans Arabic",sans-serif;padding:9px 11px;color-scheme:dark}
+.fld input:focus,textarea:focus{outline:none;border-color:var(--red)}
+.tseg{align-self:flex-start;margin-bottom:12px}
+.ctl .mact{margin-top:auto;padding-top:14px;flex-wrap:wrap}
+.btn.ghost{background:none}.btn:disabled{opacity:.5;cursor:wait}
+.cnt{font-size:12px;color:var(--dim)}
+.ctl .tag.on{color:#fff;background:var(--red);border-color:var(--red)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+@media (max-width:720px){.fgrid{grid-template-columns:repeat(2,1fr)}.fgrid.two{grid-template-columns:1fr}}
+@media (max-width:720px){.mgrid{grid-template-columns:1fr}}
+
 /* help */
 .help{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .help div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
@@ -231,10 +268,15 @@ const I={
  rep:'<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg>',
  pages:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
  ext:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
- out:'<svg viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></svg>'};
+ out:'<svg viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10"/></svg>',
+ num:'<svg viewBox="0 0 24 24"><path d="M9 4 7 20M17 4l-2 16M4 9h16M3 15h16"/></svg>',
+ bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>',
+ send:'<svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/></svg>',
+ flag:'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+ globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>'};
 
 /* ---------- layout ---------- */
-const SECTIONS=[['ov','نظرة عامة'],['vis','الزوار'],['src','من وين يجون'],['dev','أجهزتهم'],['time','متى يزورون'],['goals','الأهداف والمباريات'],['bot','بوت التلقرام'],['help','شرح الأرقام']];
+const SECTIONS=[['ov','نظرة عامة'],['ctl','التحكم'],['msg','رسالة الهدف'],['vis','الزوار'],['src','من وين يجون'],['dev','أجهزتهم'],['time','متى يزورون'],['goals','الأهداف والمباريات'],['bot','بوت التلقرام'],['help','شرح الأرقام']];
 let days=30,data=null;
 app.innerHTML='<div class="top"><div class="wrap"><div class="bar1">'+LOGO+'<span class="ttl">لوحة الأدمن</span><span class="sp"></span><span class="upd" id="upd"></span><a class="btn" href="/" target="_blank" rel="noopener">'+I.ext+'الموقع</a><a class="btn" href="/admin/logout">'+I.out+'خروج</a></div>'+
  '<div class="bar2"><div class="seg" id="seg"><button data-d="1">اليوم</button><button data-d="7">7 أيام</button><button data-d="30" class="on">30 يوم</button><button data-d="0">من البداية</button></div><nav class="nav" id="nav">'+SECTIONS.map(([id,t])=>'<a href="#'+id+'">'+t+'</a>').join('')+'</nav></div></div></div>'+
@@ -325,6 +367,9 @@ function render(){
   kpi(I.rep,'مشاهدات لكل زائر',sumV?(sumP/sumV).toFixed(1):'0','متوسط كم مرة يفتح الزائر الموقع. فوق 1.5 يعني الناس ترجع للموقع.')+
   kpi(I.cal,'أفضل يوم',best?f(best.visitors):'0',best?'كان يوم '+esc(isoDay(best.day))+'. غالباً يكون يوم مباراة أو هدف.':'ما فيه بيانات للحين.')+
   '</div></section>';
+ /* control panel + goal message editor (kept across refreshes) */
+ h+=head('ctl','التحكم','لوحة <em>التحكم</em>','كل شي تقدر تغيّره بنفسك: الأرقام اللي في الموقع، الأهداف، البوت، والإعلان اللي فوق الموقع. أي زر يرسل رسائل للمشتركين يسألك قبل.')+'<div id="ctlslot"></div></section>';
+ h+=head('msg','التحكم','رسالة <em>الهدف</em>','عدّل نص الرسالة اللي تنرسل للمشتركين أول ما يسجّل الدون، وكم ينتظر السيرفر قبل ما يرسلها. التغيير يمشي على الهدف الجاي مباشرة.')+'<div id="msgslot"></div></section>';
  /* visitors */
  h+=head('vis','الزوار','الزوار والمشاهدات <em>كل يوم</em>','الأعمدة الحمراء = الزوار، والخط الأبيض = المشاهدات. مرّر الماوس (أو اضغط) على أي يوم عشان تشوف أرقامه.')+
   '<div class="grid two"><div class="card wide">'+dailyChart(ds)+'</div>'+
@@ -372,7 +417,7 @@ function render(){
    '<div class="legend"><span><i style="background:var(--red)"></i>عربي '+f(ar)+'</span><span><i style="background:#5c5650"></i>إنجليزي '+f(en)+'</span></div>')+
   card('أوامر الأدمن في البوت','تكتبها في محادثتك مع البوت. تشتغل لحسابك بس.',
    '<div class="cmds">'+
-   [['/stats','يعرض عدد المشتركين والعدد الحالي.'],['/test','يرسل لك أنت بس رسالة تجربة بشكل التنبيه.'],['/set 990','يغيّر العدد الكلي يدوي (بدون ما يرسل لأحد).'],['/asof 2026-12-16','يغيّر تاريخ "آخر تحديث" اللي تحت بالموقع.'],['/undo','يرجّع آخر هدف انضاف (لو انحسب غلط).'],['/goal','يضيف هدف ويرسل تنبيه <b>لكل المشتركين</b>. لا تستخدمه للتجربة.',1]]
+   [['/stats','يعرض عدد المشتركين والعدد الحالي.'],['/test','يرسل لك أنت بس رسالة تجربة بشكل التنبيه.'],['/set 990','يغيّر العدد الكلي يدوي (بدون ما يرسل لأحد).'],['/asof 2026-12-16','يغيّر تاريخ "آخر تحديث" اللي تحت بالموقع.'],['/undo','يرجّع آخر هدف انضاف (لو انحسب غلط).'],['/delay 3','يغيّر مدة الانتظار قبل إرسال الهدف بالدقايق (نفس اللي في قسم رسالة الهدف).'],['/goal','يضيف هدف ويرسل تنبيه <b>لكل المشتركين</b>. لا تستخدمه للتجربة.',1]]
     .map(([c,p,w])=>'<div class="cmd'+(w?' warn':'')+'"><code>'+c+'</code><p>'+p+'</p></div>').join('')+'</div>')+
   card('سجل السيرفر','آخر الأحداث: تحديث الجداول، الأهداف، أخطاء ESPN أو التلقرام. الوقت بتوقيت السعودية.',
    b.log&&b.log.length?'<ul class="log">'+b.log.map(x=>'<li><time>'+esc(rd(x.t).toISOString().slice(5,16).replace('T',' '))+'</time><span>'+esc(x.msg)+'</span></li>').join('')+'</ul>':'<div class="empty">السجل فاضي، يعني ما صار شي غريب</div>','','wide')+
@@ -390,8 +435,138 @@ function render(){
   '<footer>لوحة خاصة، محركات البحث ما تشوفها · CR7 Goals</footer>';
  document.getElementById('body').innerHTML=h;
  hookDaily(ds);
+ mountCtl(b,g);
+ mountMsg(b.settings,g);
  document.getElementById('upd').textContent='آخر تحديث '+hm(Date.now());
  spy();
+}
+/* ---------- control panel ---------- */
+let ctlEl=null;
+const today=()=>rd(Date.now()).toISOString().slice(0,10);
+function mountCtl(b,g){
+ const slot=document.getElementById('ctlslot');if(!slot)return;
+ if(!ctlEl){
+  ctlEl=document.createElement('div');ctlEl.className='grid two ctl';
+  const fld=(id,lbl,type,extra='')=>'<label class="fld"><span>'+lbl+'</span><input id="'+id+'" type="'+type+'" '+extra+'></label>';
+  ctlEl.innerHTML=
+   /* numbers */
+   '<div class="card"><div class="ch"><h3>'+I.num+'الأرقام في الموقع</h3><span class="tag">ما يرسل أي رسالة</span></div><p class="hint">العدد اللي يطلع للناس في الموقع. غيّره لو ESPN غلط أو فات هدف. أهداف الأندية تنحسب تلقائياً (الكل ناقص البرتغال).</p>'+
+   '<div class="now" id="cnow"></div>'+
+   '<div class="fgrid">'+fld('ctot','المجموع','number','min="0" max="2000" inputmode="numeric"')+fld('cpor','مع البرتغال','number','min="0" inputmode="numeric"')+fld('cnas','مع النصر','number','min="0" inputmode="numeric"')+fld('casof','تاريخ آخر تحديث','date')+'</div>'+
+   '<div class="mact"><button class="btn pri" data-a="set">احفظ الأرقام</button><button class="lnk" data-a="fillnow">رجّع الأرقام الحالية</button><span class="mst" data-st></span></div></div>'+
+   /* manual goal */
+   '<div class="card"><div class="ch"><h3>'+I.ball+'هدف يدوي</h3><span class="tag">لو ESPN ما حسبه</span></div><p class="hint">يزيد العداد واحد. تقدر تضيفه بصمت، أو ترسله للمشتركين بنفس نص رسالة الهدف. «تراجع» يرجّع آخر هدف انضاف (يدوي أو تلقائي) بدون رسائل.</p>'+
+   '<div class="seg tseg" id="cteam"><button data-t="nas" class="on">النصر</button><button data-t="por">البرتغال</button></div>'+
+   '<div class="fgrid two">'+fld('cscore','النتيجة (اختياري)','text','placeholder="Al Nassr 2–1 Al Fayha" dir="ltr" maxlength="80"')+fld('cmin','الدقيقة (اختياري)','text','placeholder="67\\'" dir="ltr" maxlength="10"')+'</div>'+
+   '<div class="mact"><button class="btn" data-a="goal0">أضف بدون رسالة</button><button class="btn pri" data-a="goal1">أضف وأرسل للمشتركين</button><button class="btn ghost" data-a="undo">تراجع عن آخر هدف</button><span class="mst" data-st></span></div></div>'+
+   /* bot */
+   '<div class="card"><div class="ch"><h3>'+I.bell+'التنبيهات التلقائية</h3><span class="tag" id="cpst"></span></div><p class="hint">لو أوقفتها، السيرفر يكمل يحسب الأهداف ويحدث الموقع، بس ما يرسل رسائل للمشتركين لين ترجّعها.</p>'+
+   '<div class="status" id="cpaused"><i></i><span></span></div>'+
+   '<div class="facts"><div><b class="num" id="csubs">0</b><span>مشترك</span></div><div><b class="num" id="cq">0</b><span>رسالة بالانتظار</span></div><div><b class="num" id="cdel">-</b><span>التأخير</span></div></div>'+
+   '<div class="mact"><button class="btn" data-a="pause" id="cpbtn"></button><button class="btn ghost" data-a="clearQueue">امسح الرسائل المعلّقة</button><span class="mst" data-st></span></div></div>'+
+   /* broadcast */
+   '<div class="card"><div class="ch"><h3>'+I.send+'رسالة لكل المشتركين</h3><span class="tag">تنرسل خاص من البوت</span></div><p class="hint">لأي إعلان: مباراة مهمة، تحديث بالموقع، أي شي. اختر مين يستلمها. الرسالة توصل مثل ما تكتبها بالضبط.</p>'+
+   '<div class="seg tseg" id="clang"><button data-l="all" class="on">الكل</button><button data-l="ar">العربي</button><button data-l="en">الإنجليزي</button></div>'+
+   '<textarea id="cbtext" maxlength="3500" placeholder="اكتب الرسالة هنا…" style="min-height:110px"></textarea>'+
+   '<div class="mact"><button class="btn pri" data-a="broadcast">أرسل</button><span class="cnt" id="cbcnt"></span><span class="mst" data-st></span></div></div>'+
+   /* site banner */
+   '<div class="card"><div class="ch"><h3>'+I.flag+'إعلان أعلى الموقع</h3><span class="tag" id="cbst"></span></div><p class="hint">شريط أحمر صغير يطلع فوق كل صفحات الموقع، مثل «مباراة النصر الليلة 8:00». العربي يطلع بالصفحة العربية والإنجليزي بالإنجليزية.</p>'+
+   '<div class="fgrid one">'+fld('cbar','النص العربي','text','maxlength="200" dir="rtl"')+fld('cben','النص الإنجليزي','text','maxlength="200" dir="ltr"')+'</div>'+
+   '<div class="mact"><button class="btn pri" data-a="banner1">اعرضه بالموقع</button><button class="btn ghost" data-a="banner0">أخفِه</button><span class="mst" data-st></span></div></div>'+
+   /* site / espn */
+   '<div class="card"><div class="ch"><h3>'+I.globe+'الموقع والمباريات</h3><span class="tag">ESPN</span></div><p class="hint">جدول المباريات والنتائج يتحدث لحاله كل 3 ساعات وبعد كل مباراة. لو تبغاه يتحدث الحين اضغط الزر.</p>'+
+   '<div class="facts"><div><b id="csched" style="font-size:15px">-</b><span>آخر تحديث للجدول</span></div><div><b id="clive" style="font-size:15px">-</b><span>مباراة مباشرة</span></div><div><b id="cnext" style="font-size:15px">-</b><span>المباراة الجاية</span></div></div>'+
+   '<div class="mact"><button class="btn" data-a="refresh">حدّث المباريات الحين</button><span class="mst" data-st></span></div>'+
+   '<div class="links"><a class="btn" href="/" target="_blank" rel="noopener">الموقع الإنجليزي ↗</a><a class="btn" href="/ar" target="_blank" rel="noopener">الموقع العربي ↗</a><a class="btn" href="https://v2.cr7-goals.com/ar" target="_blank" rel="noopener">نسخة v2 ↗</a><a class="btn" href="https://t.me/CR7roadto1000Bot" target="_blank" rel="noopener">البوت ↗</a></div></div>';
+  slot.appendChild(ctlEl);
+  const $=id=>ctlEl.querySelector('#'+id);
+  let team='nas',lang='all';
+  ctlEl._fill=()=>{const G=ctlEl._g;$('ctot').value=G.total;$('cpor').value=G.por;$('cnas').value=G.nas;$('casof').value=G.asof||today()};
+  ctlEl._fillBanner=()=>{const B=ctlEl._b.banner||{};$('cbar').value=B.ar||'';$('cben').value=B.en||''};
+  const cnt=()=>{const B=ctlEl._b,n=lang==='all'?B.subscribers||0:(B.subsByLang[lang]||0);$('cbcnt').textContent='بتوصل لـ '+f(n)+' مشترك';return n};
+  ctlEl._cnt=cnt;
+  $('cteam').onclick=e=>{const x=e.target.closest('button');if(!x)return;team=x.dataset.t;$('cteam').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x))};
+  $('clang').onclick=e=>{const x=e.target.closest('button');if(!x)return;lang=x.dataset.l;$('clang').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));cnt()};
+  const act=(btn,body,ask,after)=>{
+   const st=btn.closest('.card').querySelector('[data-st]');
+   if(ask&&!confirm(ask))return;
+   st.textContent='لحظة…';st.className='mst ok';btn.disabled=true;
+   fetch('/admin/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+    .then(r=>{if(r.status===401){location.reload();throw 0}if(!r.ok)throw 0;return r.json()})
+    .then(r=>{st.textContent=(r.ok?'✓ ':'')+r.msg;st.className='mst '+(r.ok?'ok':'bad');if(r.ok){after&&after();load()}})
+    .catch(()=>{st.textContent='ما مشى، جرّب مرة ثانية';st.className='mst bad'})
+    .finally(()=>{btn.disabled=false});
+  };
+  ctlEl.addEventListener('click',e=>{
+   const btn=e.target.closest('[data-a]');if(!btn)return;const a=btn.dataset.a,B=ctlEl._b,G=ctlEl._g;
+   if(a==='fillnow')return ctlEl._fill();
+   if(a==='set'){const t=+$('ctot').value,p=+$('cpor').value,n=+$('cnas').value;
+    return act(btn,{type:'set',total:t,por:p,nas:n,asof:$('casof').value},'تغيّر العدد في الموقع إلى '+t+' (البرتغال '+p+'، النصر '+n+')؟\\nما بتنرسل أي رسالة.')}
+   if(a==='goal0'||a==='goal1'){const send=a==='goal1';
+    return act(btn,{type:'goal',team,score:$('cscore').value.trim(),minute:$('cmin').value.trim(),send},
+     send?'تضيف الهدف '+(G.total+1)+' وترسل رسالة الهدف لـ '+f(B.subscribers)+' مشترك؟\\nما تقدر ترجّع الرسائل بعد ما تنرسل.':'تضيف الهدف '+(G.total+1)+' ('+(team==='por'?'البرتغال':'النصر')+') بدون ما ترسل لأحد؟',
+     ()=>{$('cscore').value='';$('cmin').value=''})}
+   if(a==='undo')return act(btn,{type:'undo'},'ترجّع آخر هدف انضاف؟ العدد بيصير '+(G.total-1)+'.\\n(الرسائل اللي انرسلت ما ترجع)');
+   if(a==='pause'){const on=!B.settings.paused;return act(btn,{type:'pause',on},on?'توقف التنبيهات التلقائية؟ الأهداف تنحسب بس ما ينرسل شي للمشتركين.':null)}
+   if(a==='clearQueue')return act(btn,{type:'clearQueue'},'تمسح '+f(B.queued)+' رسالة لسا ما انرسلت؟');
+   if(a==='broadcast'){const text=$('cbtext').value.trim();if(!text){btn.closest('.card').querySelector('[data-st]').textContent='اكتب الرسالة أول';return}
+    return act(btn,{type:'broadcast',text,lang},'ترسل هالرسالة لـ '+f(cnt())+' مشترك؟\\nما تقدر ترجّعها بعد ما تنرسل.',()=>{$('cbtext').value=''})}
+   if(a==='banner1')return act(btn,{type:'banner',on:true,ar:$('cbar').value,en:$('cben').value});
+   if(a==='banner0')return act(btn,{type:'banner',on:false,ar:$('cbar').value,en:$('cben').value});
+   if(a==='refresh')return act(btn,{type:'refresh'});
+  });
+  ctlEl._g=g;ctlEl._b=b;ctlEl._fill();ctlEl._fillBanner();
+ }else slot.appendChild(ctlEl);
+ ctlEl._g=g;ctlEl._b=b;
+ const $=id=>ctlEl.querySelector('#'+id),S=b.settings||{},B=b.banner||{};
+ $('cnow').innerHTML='<span>الحين بالموقع:</span> <b class="num">'+f(g.total)+'</b> هدف · البرتغال <b class="num">'+f(g.por)+'</b> · النصر <b class="num">'+f(g.nas)+'</b> · الأندية <b class="num">'+f(g.total-g.por)+'</b>';
+ const ps=$('cpaused');ps.classList.toggle('off',!!S.paused);ps.querySelector('span').textContent=S.paused?'موقفة: الأهداف تنحسب بدون رسائل':'شغالة: أي هدف يثبت ينرسل للمشتركين';
+ $('cpst').textContent=S.paused?'موقفة':'شغالة';
+ $('cpbtn').textContent=S.paused?'شغّل التنبيهات':'أوقف التنبيهات مؤقتاً';
+ $('csubs').textContent=f(b.subscribers);$('cq').textContent=f(b.queued);
+ const ds=S.delaySec??180,dl=DELAYS.find(d=>d[0]===ds);$('cdel').textContent=dl?dl[1]:ds+' ثانية';
+ $('cbst').textContent=B.on?'ظاهر الحين':'مخفي';$('cbst').classList.toggle('on',!!B.on);
+ const M=b.matches||{},lv=(M.live||[])[0],nx=(M.next||[])[0];
+ $('csched').textContent=b.scheduleAt?dayName(b.scheduleAt)+' '+hm(b.scheduleAt):'-';
+ $('clive').textContent=lv?(lv.us+'–'+lv.them+' '+(lv.clock||'')):'لا';
+ $('cnext').textContent=nx&&nx.date?dayName(nx.date)+' '+hm(nx.date):'-';
+ ctlEl._cnt();
+}
+/* ---------- goal message editor ---------- */
+let msgEl=null;
+const AR_N=n=>{const r=n%100;return n===2?'هدفان':r>=3&&r<=10?'أهداف':r<=2?'هدف':'هدفاً'};
+const DELAYS=[[0,'فوري'],[30,'30 ثانية'],[60,'دقيقة'],[120,'دقيقتين'],[180,'3 دقايق'],[300,'5 دقايق'],[600,'10 دقايق']];
+const VARS=[['{total}','رقم الهدف'],['{left}','كم باقي على الألف'],['{goals_word}','كلمة "هدف/أهداف" حسب العدد'],['{match}','سطر المباراة والدقيقة'],['{score}','النتيجة بس'],['{minute}','الدقيقة بس'],['{link}','رابط الموقع']];
+function sampleText(t,lang,g){const total=(g.total||989)+1,left=1000-total,f2=n=>Number(n).toLocaleString('en');
+ const v={total:f2(total),left:String(left),goals_word:lang==='ar'?AR_N(left):(left===1?'goal':'goals'),match:"\\n🆚 Al Nassr 2–1 Al Fayha · 67'",score:'Al Nassr 2–1 Al Fayha',minute:"67'",link:lang==='ar'?'https://cr7-goals.com/ar':'https://cr7-goals.com'};
+ return t.replace(/\\{(\\w+)\\}/g,(m,k)=>k in v?v[k]:m)}
+function mountMsg(S,g){
+ const slot=document.getElementById('msgslot');if(!slot||!S)return;
+ if(!msgEl){
+  msgEl=document.createElement('div');
+  const cur={delay:S.delaySec,ar:S.tpl.ar||S.defaults.ar,en:S.tpl.en||S.defaults.en};
+  const box=(l,t)=>'<div class="mbox"><div class="mh"><h4>'+t+'</h4><button class="lnk" data-reset="'+l+'">رجّع النص الافتراضي</button></div><textarea id="t'+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'" spellcheck="false">'+esc(cur[l])+'</textarea><div class="pv"><span class="pvl">معاينة بشكل رسالة التلقرام</span><div class="bub" id="p'+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'"></div></div></div>';
+  msgEl.innerHTML='<div class="card"><div class="ch"><h3>مدة الانتظار قبل الإرسال</h3><span class="tag" id="dcur"></span></div><p class="hint">بعد ما يسجّل الدون، السيرفر ينتظر هالمدة ويتأكد إن الهدف لسا محسوب في ESPN قبل ما يزيد العداد ويرسل. كل ما قصّرتها توصل الرسالة أسرع، بس يزيد احتمال إن الـ VAR يلغي هدف بعد ما انرسل. الافتراضي 3 دقايق.</p><div class="seg dseg" id="dseg">'+DELAYS.map(([s,t])=>'<button data-s="'+s+'">'+t+'</button>').join('')+'</div></div>'+
+   '<div class="card" style="margin-top:14px"><div class="ch"><h3>نص الرسالة</h3><span class="tag">عربي للمشتركين بالعربي، وإنجليزي للباقين</span></div><p class="hint">اضغط على أي متغيّر تحت عشان تضيفه مكان المؤشر. المتغيرات تتعبّى تلقائياً لكل هدف. رسالة الهدف رقم 1000 لها نص خاص ما يتغيّر.</p>'+
+   '<div class="chips">'+VARS.map(([k,t])=>'<button class="chip" data-v="'+k+'"><code>'+k+'</code>'+t+'</button>').join('')+'</div>'+
+   '<div class="mgrid">'+box('ar','العربي')+box('en','الإنجليزي')+'</div>'+
+   '<div class="mact"><button class="btn pri" id="msave">حفظ</button><button class="btn" id="mtest">أرسل لي تجربة على التلقرام</button><span class="mst" id="mst"></span></div></div>';
+  slot.appendChild(msgEl);
+  let delay=cur.delay,lastTa=null;
+  const ta={ar:msgEl.querySelector('#tar'),en:msgEl.querySelector('#ten')};
+  const setD=s=>{delay=s;msgEl.querySelectorAll('#dseg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));const o=DELAYS.find(d=>d[0]===s);msgEl.querySelector('#dcur').textContent='الحالي: '+(o?o[1]:s+' ثانية')};
+  const pv=()=>{for(const l of ['ar','en'])msgEl.querySelector('#p'+l).textContent=sampleText(ta[l].value,l,g)};
+  const st=(t,ok)=>{const e=msgEl.querySelector('#mst');e.textContent=t;e.className='mst '+(ok?'ok':'bad')};
+  setD(delay);pv();
+  for(const l of ['ar','en']){ta[l].addEventListener('input',()=>{pv();st('فيه تغييرات ما انحفظت',false)});ta[l].addEventListener('focus',()=>lastTa=ta[l])}
+  msgEl.querySelector('#dseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setD(+b.dataset.s);st('فيه تغييرات ما انحفظت',false)};
+  msgEl.addEventListener('click',e=>{
+   const c=e.target.closest('.chip');if(c){const t=lastTa||ta.ar,a=t.selectionStart??t.value.length;t.value=t.value.slice(0,a)+c.dataset.v+t.value.slice(t.selectionEnd??a);t.focus();t.selectionStart=t.selectionEnd=a+c.dataset.v.length;pv();st('فيه تغييرات ما انحفظت',false);return}
+   const r=e.target.closest('[data-reset]');if(r){ta[r.dataset.reset].value=S.defaults[r.dataset.reset];pv();st('رجع النص الافتراضي، اضغط حفظ',false)}});
+  const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(r.status===401){location.reload();throw 0}if(!r.ok)throw 0;return r.json()});
+  msgEl.querySelector('#msave').onclick=()=>{st('يحفظ…',true);post('/admin/settings',{delaySec:delay,tpl:{ar:ta.ar.value,en:ta.en.value}}).then(s=>{setD(s.delaySec);st('انحفظ ✓ ويمشي على الهدف الجاي',true)}).catch(()=>st('ما انحفظ، جرّب مرة ثانية',false))};
+  msgEl.querySelector('#mtest').onclick=()=>{st('يرسل…',true);post('/admin/test',{tpl:{ar:ta.ar.value,en:ta.en.value}}).then(r=>st(r.sent?'انرسلت التجربة لحسابك في التلقرام ✓':'ما فيه حساب أدمن مربوط بالبوت',!!r.sent)).catch(()=>st('ما انرسلت، جرّب مرة ثانية',false))};
+ }else slot.appendChild(msgEl);
 }
 /* highlight the section in view */
 let obs;
