@@ -1,5 +1,5 @@
 // The /admin page: one HTML file served by the Worker. __STATE__ is replaced with nopass, out or in.
-// Sections: overview, control (numbers, manual goal, alerts, broadcast, site banner, ESPN), goal + cancel messages, visitors, sources, devices, times, goals and matches, Telegram bot, help.
+// Three tabs, one shown at a time: visitor stats, Telegram bot (control, goal + cancel messages, log), site and goals (numbers, banner, matches).
 export const ADMIN_PAGE = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -16,7 +16,7 @@ export const ADMIN_PAGE = `<!DOCTYPE html>
 <style>
 :root{color-scheme:dark;--bg:#050505;--ink:#f4f1ec;--mute:#9a958e;--dim:#6d6862;--red:#e01e2b;--red2:#ff4d58;--deep:#7a0c14;--grn:#1f9d5c;--gold:#f0b400;--line:#1f1d1b;--card:#0d0c0b;--card2:#141210}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:128px}
+html{scroll-behavior:smooth;scroll-padding-top:170px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Noto Sans Arabic",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 .d,.num{font-family:"Big Shoulders Display","Noto Kufi Arabic",Impact,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
@@ -37,6 +37,17 @@ a{color:inherit}
 .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
 .bar2{display:flex;align-items:center;gap:12px;height:52px;overflow-x:auto;scrollbar-width:none}
 .bar2::-webkit-scrollbar{display:none}
+.bar2{height:58px}.bar2 .sp{flex:1}
+.tabs{display:flex;gap:6px;flex:none}
+.tabs button{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid var(--line);color:var(--mute);font:inherit;font-size:14px;font-weight:600;padding:8px 16px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:color .2s,background .2s,border-color .2s}
+.tabs button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button:hover{color:var(--ink);border-color:#3a3430}
+.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.bar3 .sp{flex:1;min-width:12px}.bar3 .seg button{padding:3px 11px;font-size:12px}.tabs .ts{display:none}
+.bar3{display:flex;align-items:center;gap:8px;height:46px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--line)}.bar3::-webkit-scrollbar{display:none}
+.tab{display:none}.tab.on{display:block}
+.hero.one{grid-template-columns:1fr}
+@media (max-width:720px){.tabs{flex:1}.tabs button{flex:1;justify-content:center;padding:8px 6px;font-size:13.5px;gap:6px}.tabs button svg{width:15px;height:15px}.tabs .tl{display:none}.tabs .ts{display:inline}.bar3 .seg{order:-1}.bar3 .sp{display:none}}
 .seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
 .seg button{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;padding:5px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .seg button.on{background:var(--red);color:#fff}
@@ -276,12 +287,28 @@ const I={
  globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>'};
 
 /* ---------- layout ---------- */
-const SECTIONS=[['ov','نظرة عامة'],['ctl','التحكم'],['msg','رسالة الهدف'],['vis','الزوار'],['src','من وين يجون'],['dev','أجهزتهم'],['time','متى يزورون'],['goals','الأهداف والمباريات'],['bot','بوت التلقرام'],['help','شرح الأرقام']];
+const TABS=[
+ ['visits','إحصائيات الزوار','user','الزوار',[['vtop','الملخص'],['vis','كل يوم'],['src','من وين يجون'],['dev','أجهزتهم'],['time','متى يزورون'],['help','شرح الأرقام']]],
+ ['bot','بوت التلقرام','tg','البوت',[['btop','المشتركين'],['bctl','التحكم بالبوت'],['msg','رسالة الهدف والإلغاء'],['bcmd','الأوامر والسجل']]],
+ ['site','الموقع والأهداف','ball','الموقع',[['stop','العداد'],['snum','التحكم بالأرقام'],['sweb','الموقع'],['goals','المباريات']]]];
+let tab=(TABS.find(t=>'#'+t[0]===location.hash)||TABS.find(t=>t[0]===localStorage.getItem('cr7tab'))||TABS[0])[0];
 let days=30,data=null;
 app.innerHTML='<div class="top"><div class="wrap"><div class="bar1">'+LOGO+'<span class="ttl">لوحة الأدمن</span><span class="sp"></span><span class="upd" id="upd"></span><a class="btn" href="/" target="_blank" rel="noopener">'+I.ext+'الموقع</a><a class="btn" href="/admin/logout">'+I.out+'خروج</a></div>'+
- '<div class="bar2"><div class="seg" id="seg"><button data-d="1">اليوم</button><button data-d="7">7 أيام</button><button data-d="30" class="on">30 يوم</button><button data-d="0">من البداية</button></div><nav class="nav" id="nav">'+SECTIONS.map(([id,t])=>'<a href="#'+id+'">'+t+'</a>').join('')+'</nav></div></div></div>'+
+ '<div class="bar2"><nav class="tabs" id="tabs">'+TABS.map(([id,t,ic,sh])=>'<button data-tab="'+id+'">'+I[ic]+'<span class="tl">'+t+'</span><span class="ts">'+sh+'</span></button>').join('')+'</nav></div>'+
+ '<div class="bar3"><nav class="nav" id="nav"></nav><span class="sp"></span><div class="seg" id="seg"><button data-d="1">اليوم</button><button data-d="7">7 أيام</button><button data-d="30" class="on">30 يوم</button><button data-d="0">من البداية</button></div></div></div></div>'+
  '<main class="wrap" id="body"><div class="hero"><div class="skel"></div><div class="skel"></div></div></main>';
 document.getElementById('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;[...document.querySelectorAll('#seg button')].forEach(x=>x.classList.toggle('on',x===b));load()};
+function setTab(t,scroll){
+ tab=t;localStorage.setItem('cr7tab',t);history.replaceState(null,'','#'+t);
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
+ document.getElementById('seg').style.display=t==='visits'?'':'none';
+ document.getElementById('nav').innerHTML=TABS.find(x=>x[0]===t)[4].map(([id,n])=>'<a href="#" data-go="'+id+'">'+n+'</a>').join('');
+ if(scroll)scrollTo({top:0,behavior:'instant'});
+ spy();
+}
+document.getElementById('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab,true)};
+document.getElementById('nav').onclick=e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const el=document.getElementById(a.dataset.go);if(el)el.scrollIntoView({behavior:'smooth'})};
 const periodTxt=()=>days===1?'اليوم':days===0?'من بداية العدّ':'آخر '+days+' يوم';
 
 /* ranked list card */
@@ -349,35 +376,43 @@ function render(){
  const ar=b.subsByLang.ar||0,en=b.subsByLang.en||0,subs=b.subscribers||0;
  const live=(b.next||[]).find(m=>m.kickoff<=Date.now()+5*60e3&&m.kickoff>=Date.now()-3*3600e3);
  const M=b.matches||{next:[],past:[]};
- let h='';
- /* hero */
- h+='<div class="hero" id="ov">'+
+ let h='',hv='',hb='',hs='';
+ /* heroes: one big panel at the top of each tab */
+ hv+='<div class="hero one" id="vtop">'+
   '<div class="panel red"><span class="eyebrow">زوار اليوم</span><span class="big num">'+f(today.visitors)+'<small>زائر</small></span>'+
   '<div class="lbl"><b>'+f(today.views)+'</b> مشاهدة اليوم · كل زائر ينحسب مرة وحدة في اليوم</div>'+
   (diff!==null?'<span class="trend '+(diff>=0?'up':'down')+'">'+(diff>=0?'▲ ':'▼ ')+f(Math.abs(diff))+' عن أمس ('+f(yest.visitors)+')</span>':'')+
-  '<div class="mini"><div><b class="num">'+f(sumV)+'</b><span>زوار '+periodTxt()+'</span></div><div><b class="num">'+f(avg)+'</b><span>متوسط باليوم</span></div><div><b class="num">'+f(v.total)+'</b><span>كل الزوار من البداية</span></div></div></div>'+
+  '<div class="mini"><div><b class="num">'+f(sumV)+'</b><span>زوار '+periodTxt()+'</span></div><div><b class="num">'+f(avg)+'</b><span>متوسط باليوم</span></div><div><b class="num">'+f(v.total)+'</b><span>كل الزوار من البداية</span></div></div></div></div>';
+ hs+='<div class="hero one" id="stop">'+
   '<div class="panel road"><span class="eyebrow">الطريق إلى 1000</span><span class="big num">'+f(g.total)+'<small>هدف</small></span>'+
   '<div class="meter"><i style="width:'+pct+'%"></i></div><div class="mrow"><span>0</span><span>'+pct.toFixed(1)+'%</span><span>1000</span></div>'+
   '<div class="lbl">باقي <b>'+f(left)+'</b> '+(left===1?'هدف':left===2?'هدفين':left<=10?'أهداف':'هدف')+' · آخر تحديث للعدد '+esc(g.asof?isoDay(g.asof):'-')+'</div>'+
-  '<div class="mini"><div><b class="num">'+f(g.por)+'</b><span>مع البرتغال</span></div><div><b class="num">'+f(g.nas)+'</b><span>مع النصر</span></div><div><b class="num">'+f(subs)+'</b><span>مشترك بالبوت</span></div></div></div></div>';
+  '<div class="mini"><div><b class="num">'+f(g.por)+'</b><span>مع البرتغال</span></div><div><b class="num">'+f(g.nas)+'</b><span>مع النصر</span></div><div><b class="num">'+f(g.total-g.por)+'</b><span>مع الأندية</span></div></div></div></div>';
+ hb+='<div class="hero one" id="btop">'+
+  '<div class="panel red"><span class="eyebrow">مشتركين البوت</span><span class="big num">'+f(subs)+'<small>مشترك</small></span>'+
+  '<div class="split" style="margin:14px 0 10px">'+(subs?'<i style="width:'+(ar/subs*100)+'%;background:#fff"></i><i style="width:'+(en/subs*100)+'%;background:rgba(255,255,255,.35)"></i>':'')+'</div>'+
+  '<div class="lbl">@CR7roadto1000Bot يرسل رسالة خاصة لكل مشترك أول ما يثبت هدف للدون. اللي يحظر البوت ينشال تلقائياً.</div>'+
+  '<div class="mini"><div><b class="num">'+f(ar)+'</b><span>بالعربي</span></div><div><b class="num">'+f(en)+'</b><span>بالإنجليزي</span></div><div><b class="num">'+f(b.queued)+'</b><span>رسالة بالانتظار</span></div></div></div></div>';
  /* kpis */
- h+='<section style="padding-top:16px"><div class="kpis">'+
+ hv+='<section style="padding-top:16px"><div class="kpis">'+
   kpi(I.user,'زوار '+periodTxt(),f(sumV),'عدد الأشخاص اللي فتحوا الموقع. الشخص ينحسب مرة وحدة في اليوم حتى لو فتحه كذا مرة.')+
   kpi(I.eye,'مشاهدات '+periodTxt(),f(sumP),'كل مرة تنفتح فيها صفحة (عربي أو إنجليزي)، حتى لو نفس الشخص رجع.')+
   kpi(I.rep,'مشاهدات لكل زائر',sumV?(sumP/sumV).toFixed(1):'0','متوسط كم مرة يفتح الزائر الموقع. فوق 1.5 يعني الناس ترجع للموقع.')+
   kpi(I.cal,'أفضل يوم',best?f(best.visitors):'0',best?'كان يوم '+esc(isoDay(best.day))+'. غالباً يكون يوم مباراة أو هدف.':'ما فيه بيانات للحين.')+
   '</div></section>';
  /* control panel + goal message editor (kept across refreshes) */
- h+=head('ctl','التحكم','لوحة <em>التحكم</em>','كل شي تقدر تغيّره بنفسك: الأرقام اللي في الموقع، الأهداف، البوت، والإعلان اللي فوق الموقع. أي زر يرسل رسائل للمشتركين يسألك قبل.')+'<div id="ctlslot"></div></section>';
- h+=head('msg','التحكم','رسالة <em>الهدف</em>','عدّل نص رسالة الهدف ورسالة إلغاء الهدف اللي تنرسل للمشتركين، وكم ينتظر السيرفر قبل ما يرسل. التغيير يمشي على الهدف الجاي مباشرة.')+'<div id="msgslot"></div></section>';
+ hs+=head('snum','التحكم','الأرقام <em>والأهداف</em>','العدد اللي يطلع للناس في الموقع، وإضافة أو إلغاء هدف بنفسك. أي زر يرسل رسائل للمشتركين يسألك قبل.')+'<div id="slotA"></div></section>';
+ hs+=head('sweb','الموقع','الموقع <em>والإعلانات</em>','الشريط الأحمر اللي فوق الموقع، وتحديث المباريات من ESPN، وروابط سريعة.')+'<div id="slotB"></div></section>';
+ hb+=head('bctl','التحكم','التحكم <em>بالبوت</em>','إيقاف التنبيهات مؤقتاً، والرسائل المعلّقة، ورسالة جماعية لكل المشتركين.')+'<div id="slotC"></div></section>';
+ hb+=head('msg','التحكم','رسالة <em>الهدف</em>','عدّل نص رسالة الهدف ورسالة إلغاء الهدف اللي تنرسل للمشتركين، وكم ينتظر السيرفر قبل ما يرسل. التغيير يمشي على الهدف الجاي مباشرة.')+'<div id="msgslot"></div></section>';
  /* visitors */
- h+=head('vis','الزوار','الزوار والمشاهدات <em>كل يوم</em>','الأعمدة الحمراء = الزوار، والخط الأبيض = المشاهدات. مرّر الماوس (أو اضغط) على أي يوم عشان تشوف أرقامه.')+
+ hv+=head('vis','الزوار','الزوار والمشاهدات <em>كل يوم</em>','الأعمدة الحمراء = الزوار، والخط الأبيض = المشاهدات. مرّر الماوس (أو اضغط) على أي يوم عشان تشوف أرقامه.')+
   '<div class="grid two"><div class="card wide">'+dailyChart(ds)+'</div>'+
   card('الصفحات','أي نسخة من الموقع يفتحون أكثر، العربية ولا الإنجليزية (بالزوار).',ranked('page',v.dims.page),periodTxt())+
   card('المشاهدات لكل صفحة','نفس اللي فوق بس بعدد المشاهدات، يعني لو الزائر فتح الصفحة كذا مرة تنحسب كلها.',ranked('viewpage',v.dims.viewpage),periodTxt())+
   '</div></section>';
  /* sources */
- h+=head('src','المصادر','من وين <em>يجون</em> الزوار','الدولة والمدينة من Cloudflare، و"جاي من وين" هو الموقع أو التطبيق اللي ضغطوا فيه رابطك.')+
+ hv+=head('src','المصادر','من وين <em>يجون</em> الزوار','الدولة والمدينة من Cloudflare، و"جاي من وين" هو الموقع أو التطبيق اللي ضغطوا فيه رابطك.')+
   '<div class="grid two">'+
   card('جاي من وين','"مباشر" يعني كتب الرابط بنفسه، أو فتحه من واتساب أو تلقرام (هذي التطبيقات ما تقول إنها المصدر).',ranked('ref',v.dims.ref),periodTxt())+
   card('الدولة','من أي دولة يفتحون الموقع، حسب مكان الاتصال بالإنترنت.',ranked('country',v.dims.country),periodTxt())+
@@ -385,14 +420,14 @@ function render(){
   card('لغة الجهاز','لغة جوال أو كمبيوتر الزائر. تساعدك تعرف إذا تركز على العربي ولا الإنجليزي.',ranked('lang',v.dims.lang),periodTxt())+
   '</div></section>';
  /* devices */
- h+=head('dev','الأجهزة','وش <em>يستخدمون</em>','عشان تعرف وين تجرّب الموقع أكثر شي.')+
+ hv+=head('dev','الأجهزة','وش <em>يستخدمون</em>','عشان تعرف وين تجرّب الموقع أكثر شي.')+
   '<div class="grid">'+
   card('نوع الجهاز','جوال أو تابلت أو كمبيوتر.',ranked('device',v.dims.device),periodTxt())+
   card('نظام التشغيل','آيفون، أندرويد، ويندوز…',ranked('os',v.dims.os),periodTxt())+
   card('المتصفح','"داخل تطبيق" يعني فتح الرابط من داخل إنستقرام أو سناب أو غيرها بدون ما يطلع للمتصفح.',ranked('browser',v.dims.browser),periodTxt())+
   '</div></section>';
  /* time */
- h+=head('time','الأوقات','متى <em>يزورون</em>','كل الأوقات بتوقيت السعودية. أفضل وقت تنشر فيه رابط الموقع هو قبل أكثر ساعة زحمة بشوي.')+
+ hv+=head('time','الأوقات','متى <em>يزورون</em>','كل الأوقات بتوقيت السعودية. أفضل وقت تنشر فيه رابط الموقع هو قبل أكثر ساعة زحمة بشوي.')+
   '<div class="grid two"><div class="card wide">'+hourChart(v.dims.hour)+'</div>'+
   card('زيارات ما انحسبت','طلبات وصلت للعداد بس ما انحسبت لأنها مو من شخص حقيقي (بوتات قوقل وواتساب لما تسوي معاينة للرابط وغيرها). وجودها طبيعي.',ranked('skipped',v.dims.skipped),periodTxt(),'wide')+
   '</div></section>';
@@ -400,7 +435,7 @@ function render(){
  const mrow=(m,past)=>{const d=rd(m.date);return '<div class="m"><div class="dt"><b class="num">'+d.getUTCDate()+'</b><span>'+MON[d.getUTCMonth()]+'</span></div><div class="vs">'+(m.team==='por'?'البرتغال':'النصر')+' ضد '+esc(tn(m.opp))+'<small>'+esc(LG[m.league]||m.leagueName||'')+' · '+WD[d.getUTCDay()]+' '+hm(m.date)+' · '+(m.home==1?'على أرضه':m.home==2?'أرض محايدة':'خارج أرضه')+'</small></div>'+
   (past?'<div style="text-align:center"><div class="sc num">'+m.us+'–'+m.them+'</div>'+(m.nums&&m.nums.length?'<span class="pill g">الهدف '+m.nums.join('، ')+'</span>':'<span class="pill">ما سجل</span>')+'</div>':'<span class="pill'+(m.home==1?' h':'')+'">'+(m.home==1?'على أرضه':m.home==2?'محايد':'خارج أرضه')+'</span>')+'</div>'};
  const lastG=g.last;
- h+=head('goals','الأهداف','الأهداف <em>والمباريات</em>','كل شي هنا يتحدث تلقائياً من ESPN. السيرفر يشيك كل دقيقة وقت المباريات، والهدف ينحسب بعد ما يثبت 3 دقايق (عشان الـ VAR).')+
+ hs+=head('goals','الأهداف','الأهداف <em>والمباريات</em>','كل شي هنا يتحدث تلقائياً من ESPN. السيرفر يشيك كل دقيقة وقت المباريات، والهدف ينحسب بعد ما يثبت 3 دقايق (عشان الـ VAR).')+
   '<div class="grid two">'+
   card('المباراة الحين',live?'فيه مباراة شغالة أو قريبة، والسيرفر يتابعها كل دقيقة.':'ما فيه مباراة الحين. السيرفر يبدأ يتابع قبل كل مباراة بـ 5 دقايق.',
    '<div class="status'+(live?'':' off')+'"><i></i>'+(live?'يتابع مباراة الحين':'بانتظار المباراة الجاية')+'</div>'+
@@ -409,12 +444,8 @@ function render(){
   card('آخر النتائج','آخر 5 مباريات انلعبت، ورقم كل هدف سجله الدون فيها.',M.past&&M.past.length?'<div class="mt">'+M.past.map(m=>mrow(m,true)).join('')+'</div>':'<div class="empty">ما وصلت نتائج من ESPN للحين</div>','','wide')+
   '</div></section>';
  /* bot */
- h+=head('bot','التلقرام','بوت <em>التنبيهات</em>','@CR7roadto1000Bot يرسل رسالة خاصة لكل مشترك أول ما يثبت هدف للدون.')+
+ hb+=head('bcmd','التلقرام','الأوامر <em>والسجل</em>','أوامر تكتبها للبوت من حسابك، وآخر الأحداث اللي صارت في السيرفر.')+
   '<div class="grid two">'+
-  card('المشتركين','كل اللي ضغطوا Start في البوت ولسا ما وقفوه. اللي يحظر البوت ينشال تلقائياً.',
-   '<div class="top1"><b class="num">'+f(subs)+'</b><span>مشترك</span><small>'+(b.queued?f(b.queued)+' رسالة بالانتظار':'ما فيه رسائل معلّقة')+'</small></div>'+
-   '<div class="split">'+(subs?'<i style="width:'+(ar/subs*100)+'%;background:var(--red)"></i><i style="width:'+(en/subs*100)+'%;background:#5c5650"></i>':'')+'</div>'+
-   '<div class="legend"><span><i style="background:var(--red)"></i>عربي '+f(ar)+'</span><span><i style="background:#5c5650"></i>إنجليزي '+f(en)+'</span></div>')+
   card('أوامر الأدمن في البوت','تكتبها في محادثتك مع البوت. تشتغل لحسابك بس.',
    '<div class="cmds">'+
    [['/stats','يعرض عدد المشتركين والعدد الحالي.'],['/test','يرسل لك أنت بس رسالة تجربة بشكل التنبيه.'],['/set 990','يغيّر العدد الكلي يدوي (بدون ما يرسل لأحد).'],['/asof 2026-12-16','يغيّر تاريخ "آخر تحديث" اللي تحت بالموقع.'],['/undo','يرجّع آخر هدف انضاف (لو انحسب غلط).'],['/delay 3','يغيّر مدة الانتظار قبل إرسال الهدف بالدقايق (نفس اللي في قسم رسالة الهدف).'],['/goal','يضيف هدف ويرسل تنبيه <b>لكل المشتركين</b>. لا تستخدمه للتجربة.',1]]
@@ -423,7 +454,7 @@ function render(){
    b.log&&b.log.length?'<ul class="log">'+b.log.map(x=>'<li><time>'+esc(rd(x.t).toISOString().slice(5,16).replace('T',' '))+'</time><span>'+esc(x.msg)+'</span></li>').join('')+'</ul>':'<div class="empty">السجل فاضي، يعني ما صار شي غريب</div>','','wide')+
   '</div></section>';
  /* help */
- h+=head('help','مساعدة','وش تعني <em>الأرقام</em>','')+
+ hv+=head('help','مساعدة','وش تعني <em>الأرقام</em>','')+
   '<div class="help">'+
   [['زائر','شخص فتح الموقع في يوم. لو رجع نفس اليوم ما ينحسب مرة ثانية، وبكرة ينحسب من جديد. ما نحفظ أي IP، بس بصمة مشفّرة تنمسح آخر اليوم.'],
    ['مشاهدة','كل فتحة لصفحة من الموقع. دايماً أكثر أو تساوي الزوار.'],
@@ -431,22 +462,24 @@ function render(){
    ['الفترة','الأزرار فوق (اليوم، 7 أيام، 30 يوم، من البداية) تغيّر كل الأرقام والقوائم في الصفحة.'],
    ['زياراتك أنت','وأنت مسجل دخول في اللوحة، زياراتك للموقع ما تنحسب عشان ما تخرب الأرقام.'],
    ['التحديث','الصفحة تحدّث نفسها كل دقيقة. التفاصيل (الدولة، الجهاز…) تنجمع من '+esc(v.statsSince?isoDay(v.statsSince):'اليوم')+'.']]
-   .map(([t,p])=>'<div><h4>'+t+'</h4><p>'+p+'</p></div>').join('')+'</div></section>'+
+   .map(([t,p])=>'<div><h4>'+t+'</h4><p>'+p+'</p></div>').join('')+'</div></section>';
+ h='<div class="tab" data-tab="visits">'+hv+'</div><div class="tab" data-tab="bot">'+hb+'</div><div class="tab" data-tab="site">'+hs+'</div>'+
   '<footer>لوحة خاصة، محركات البحث ما تشوفها · CR7 Goals</footer>';
  document.getElementById('body').innerHTML=h;
  hookDaily(ds);
  mountCtl(b,g);
  mountMsg(b.settings,g);
  document.getElementById('upd').textContent='آخر تحديث '+hm(Date.now());
- spy();
+ setTab(tab,false);
 }
 /* ---------- control panel ---------- */
 let ctlEl=null;
 const today=()=>rd(Date.now()).toISOString().slice(0,10);
 function mountCtl(b,g){
- const slot=document.getElementById('ctlslot');if(!slot)return;
+ if(!document.getElementById('slotA'))return;
+ const put=()=>{for(const k in ctlEl._grids)document.getElementById(k).appendChild(ctlEl._grids[k])};
  if(!ctlEl){
-  ctlEl=document.createElement('div');ctlEl.className='grid two ctl';
+  ctlEl=document.createElement('div');
   const fld=(id,lbl,type,extra='')=>'<label class="fld"><span>'+lbl+'</span><input id="'+id+'" type="'+type+'" '+extra+'></label>';
   ctlEl.innerHTML=
    /* numbers */
@@ -478,8 +511,9 @@ function mountCtl(b,g){
    '<div class="facts"><div><b id="csched" style="font-size:15px">-</b><span>آخر تحديث للجدول</span></div><div><b id="clive" style="font-size:15px">-</b><span>مباراة مباشرة</span></div><div><b id="cnext" style="font-size:15px">-</b><span>المباراة الجاية</span></div></div>'+
    '<div class="mact"><button class="btn" data-a="refresh">حدّث المباريات الحين</button><span class="mst" data-st></span></div>'+
    '<div class="links"><a class="btn" href="/" target="_blank" rel="noopener">الموقع الإنجليزي ↗</a><a class="btn" href="/ar" target="_blank" rel="noopener">الموقع العربي ↗</a><a class="btn" href="https://v2.cr7-goals.com/ar" target="_blank" rel="noopener">نسخة v2 ↗</a><a class="btn" href="https://t.me/CR7roadto1000Bot" target="_blank" rel="noopener">البوت ↗</a></div></div>';
-  slot.appendChild(ctlEl);
-  const $=id=>ctlEl.querySelector('#'+id);
+  const cards=[...ctlEl.children],mk=ix=>{const d=document.createElement('div');d.className='grid two ctl';ix.forEach(i=>d.appendChild(cards[i]));return d};
+  ctlEl._grids={slotA:mk([0,1]),slotB:mk([4,5]),slotC:mk([2,3])};put();
+  const $=id=>document.getElementById(id);
   let team='nas',lang='all';
   ctlEl._fill=()=>{const G=ctlEl._g;$('ctot').value=G.total;$('cpor').value=G.por;$('cnas').value=G.nas;$('casof').value=G.asof||today()};
   ctlEl._fillBanner=()=>{const B=ctlEl._b.banner||{};$('cbar').value=B.ar||'';$('cben').value=B.en||''};
@@ -497,7 +531,7 @@ function mountCtl(b,g){
     .catch(()=>{st.textContent='ما مشى، جرّب مرة ثانية';st.className='mst bad'})
     .finally(()=>{btn.disabled=false});
   };
-  ctlEl.addEventListener('click',e=>{
+  const onC=e=>{
    const btn=e.target.closest('[data-a]');if(!btn)return;const a=btn.dataset.a,B=ctlEl._b,G=ctlEl._g;
    if(a==='fillnow')return ctlEl._fill();
    if(a==='set'){const t=+$('ctot').value,p=+$('cpor').value,n=+$('cnas').value;
@@ -515,11 +549,12 @@ function mountCtl(b,g){
    if(a==='banner1')return act(btn,{type:'banner',on:true,ar:$('cbar').value,en:$('cben').value});
    if(a==='banner0')return act(btn,{type:'banner',on:false,ar:$('cbar').value,en:$('cben').value});
    if(a==='refresh')return act(btn,{type:'refresh'});
-  });
+  };
+  Object.values(ctlEl._grids).forEach(x=>x.addEventListener('click',onC));
   ctlEl._g=g;ctlEl._b=b;ctlEl._fill();ctlEl._fillBanner();
- }else slot.appendChild(ctlEl);
+ }else put();
  ctlEl._g=g;ctlEl._b=b;
- const $=id=>ctlEl.querySelector('#'+id),S=b.settings||{},B=b.banner||{};
+ const $=id=>document.getElementById(id),S=b.settings||{},B=b.banner||{};
  $('cnow').innerHTML='<span>الحين بالموقع:</span> <b class="num">'+f(g.total)+'</b> هدف · البرتغال <b class="num">'+f(g.por)+'</b> · النصر <b class="num">'+f(g.nas)+'</b> · الأندية <b class="num">'+f(g.total-g.por)+'</b>';
  const ps=$('cpaused');ps.classList.toggle('off',!!S.paused);ps.querySelector('span').textContent=S.paused?'موقفة: الأهداف تنحسب بدون رسائل':'شغالة: أي هدف يثبت ينرسل للمشتركين';
  $('cpst').textContent=S.paused?'موقفة':'شغالة';
@@ -578,8 +613,8 @@ function mountMsg(S,g){
 let obs;
 function spy(){
  if(obs)obs.disconnect();const links=[...document.querySelectorAll('#nav a')];
- obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
- SECTIONS.forEach(([id])=>{const el=document.getElementById(id);if(el)obs.observe(el)});
+ obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.dataset.go===e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+ TABS.find(t=>t[0]===tab)[4].forEach(([id])=>{const el=document.getElementById(id);if(el)obs.observe(el)});
 }
 async function load(){
  try{
