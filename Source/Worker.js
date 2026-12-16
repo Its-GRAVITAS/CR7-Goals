@@ -82,7 +82,20 @@ const riyadhDay = (t = Date.now()) => new Date(t + 3 * 3600e3).toISOString().sli
 const DEFAULT_TPL = {
   ar: "⚽️ الدون سجّـل!\n\nالهدف رقم {total} في مسيرته{match}\n\n🔥 باقي {left} {goals_word} على الألفية\n\n{link}",
   en: "⚽️ Ronaldo scores!\n\nCareer goal #{total}{match}\n\n🔥 {left} to go to 1,000\n\n{link}",
+  car: "❌ الهدف انلغى\n\nالـ VAR ألغى هدف الدون{match}\n\nالعدد رجع {total}، وباقي {left} {goals_word} على الألفية\n\n{link}",
+  cen: "❌ Goal ruled out\n\nRonaldo's goal was disallowed{match}\n\nBack to {total}, {left} to go to 1,000\n\n{link}",
 };
+const TPL_KEYS = ["ar", "en", "car", "cen"];
+// The message sent when a goal that was already counted is taken back (VAR, or ESPN removes it).
+function cancelText(g, ar, tpl) {
+  const left = Math.max(0, 1000 - g.total);
+  const k = ar ? "car" : "cen";
+  return fillTpl((tpl && tpl[k]) || DEFAULT_TPL[k], {
+    total: fmt(g.total), left: String(left), goals_word: ar ? arNoun(left) : enNoun(left),
+    match: g.score ? `\n🆚 ${g.score}${g.minute ? " · " + g.minute : ""}` : "",
+    score: g.score || "", minute: g.minute || "", link: ar ? "https://cr7-goals.com/ar" : "https://cr7-goals.com",
+  });
+}
 const fillTpl = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 
 function alertText(g, ar, tpl) {
@@ -171,7 +184,7 @@ export class Goals extends DurableObject {
     const st = this.kv("settings", {});
     return {
       delaySec: Number.isFinite(st.delaySec) ? st.delaySec : VAR_WAIT / 1000,
-      tpl: { ar: st.tpl?.ar || null, en: st.tpl?.en || null },
+      tpl: Object.fromEntries(TPL_KEYS.map((k) => [k, st.tpl?.[k] || null])),
       paused: !!st.paused,
     };
   }
@@ -181,25 +194,28 @@ export class Goals extends DurableObject {
     if (next.delaySec != null) out.delaySec = Math.max(0, Math.min(900, Math.round(+next.delaySec)));
     if (next.tpl) {
       out.tpl = { ...(cur.tpl || {}) };
-      for (const l of ["ar", "en"]) if (l in next.tpl) {
+      for (const l of TPL_KEYS) if (l in next.tpl) {
         const t = String(next.tpl[l] || "").replace(/\r/g, "").slice(0, 1500);
         out.tpl[l] = t.trim() && t !== DEFAULT_TPL[l] ? t : null;
       }
     }
     this.setKv("settings", out);
-    this.log(`settings: wait ${out.delaySec ?? VAR_WAIT / 1000}s, custom ar ${!!out.tpl?.ar}, en ${!!out.tpl?.en}`);
+    this.log(`settings: wait ${out.delaySec ?? VAR_WAIT / 1000}s, custom goal ar ${!!out.tpl?.ar} en ${!!out.tpl?.en}, cancel ar ${!!out.tpl?.car} en ${!!out.tpl?.cen}`);
     return this.settings();
   }
   varWait() { return +this.env.VAR_WAIT_MS || this.settings().delaySec * 1000; }
   // A sample goal message to each admin, with the given (unsaved) templates.
-  async sendTestAlert(tpl) {
+  async sendTestAlert(tpl, kind) {
     const s = this.state();
-    const sample = { total: s.total + 1, score: "Al Nassr 2–1 Test FC", minute: "67'" };
-    const t = { ar: tpl?.ar || this.settings().tpl.ar, en: tpl?.en || this.settings().tpl.en };
+    const cancel = kind === "cancel";
+    const sample = cancel ? { total: s.total, score: "Al Nassr 1–1 Test FC", minute: "67'" } : { total: s.total + 1, score: "Al Nassr 2–1 Test FC", minute: "67'" };
+    const saved = this.settings().tpl;
+    const t = Object.fromEntries(TPL_KEYS.map((k) => [k, tpl?.[k] || saved[k]]));
+    const make = cancel ? cancelText : alertText;
     const ids = String(this.env.ADMIN_IDS || "").split(",").map((x) => x.trim()).filter(Boolean);
     for (const id of ids) {
-      await this.reply(id, "🧪 تجربة (توصل لك أنت بس)\n\n" + alertText(sample, true, t)).catch(() => null);
-      await this.reply(id, "🧪 Test (only you get this)\n\n" + alertText(sample, false, t)).catch(() => null);
+      await this.reply(id, "🧪 تجربة (توصل لك أنت بس)\n\n" + make(sample, true, t)).catch(() => null);
+      await this.reply(id, "🧪 Test (only you get this)\n\n" + make(sample, false, t)).catch(() => null);
     }
     return { sent: ids.length };
   }
@@ -327,7 +343,10 @@ export class Goals extends DurableObject {
       this.addGoal({ team, score: String(a.score || "").slice(0, 80), minute: String(a.minute || "").slice(0, 10) }, !a.send);
       return { ok: true, msg: a.send ? `انضاف الهدف ${this.state().total} وتنرسل الرسالة للمشتركين` : `انضاف الهدف ${this.state().total} بدون رسالة` };
     }
-    if (t === "undo") return { ok: true, msg: `رجع العدد ${this.undoGoal(a.team).total} (بدون رسالة)` };
+    if (t === "undo") {
+      if (a.send) return { ok: true, msg: `رجع العدد ${this.cancelGoal({ team: a.team }, false).total} وتنرسل رسالة الإلغاء للمشتركين` };
+      return { ok: true, msg: `رجع العدد ${this.undoGoal(a.team).total} (بدون رسالة)` };
+    }
     if (t === "pause") {
       const st = this.kv("settings", {}); st.paused = !!a.on; this.setKv("settings", st);
       this.log(`alerts ${a.on ? "paused" : "on"}`);
@@ -380,6 +399,20 @@ export class Goals extends DurableObject {
     this.sql.exec("INSERT INTO outbox (chat, text) SELECT chat, CASE lang WHEN 'ar' THEN ? ELSE ? END FROM subs",
       alertText(last, true, this.settings().tpl), alertText(last, false, this.settings().tpl));
     this.ctx.storage.setAlarm(Date.now() + 50);
+  }
+
+  // Takes back the latest goal and tells subscribers it was ruled out (unless silent or alerts are paused).
+  cancelGoal(g, silent) {
+    const before = this.state().total, last = this.kv("last");
+    const st = this.undoGoal(g.team);
+    const info = { total: st.total, score: g.score ?? last?.score ?? "", minute: last && last.total === before ? last.minute : "" };
+    this.log(`goal cancelled -> ${st.total} ${info.score} ${info.minute}`);
+    if (silent || (silent == null && this.kv("settings", {}).paused)) return st;
+    const tpl = this.settings().tpl;
+    this.sql.exec("INSERT INTO outbox (chat, text) SELECT chat, CASE lang WHEN 'ar' THEN ? ELSE ? END FROM subs",
+      cancelText(info, true, tpl), cancelText(info, false, tpl));
+    this.ctx.storage.setAlarm(Date.now() + 50);
+    return st;
   }
 
   async alarm() {
@@ -504,16 +537,33 @@ export class Goals extends DurableObject {
       if (!info) continue;
       if (info.live) this.setKv("live:" + m.event, { ...info.live, at: now });
       const n = info.goals.length;
+      if (n < m.counted) {
+        // a goal we already counted is gone from ESPN (VAR): wait so a glitch doesn't undo it, then take it back
+        const since = this.kv("drop:" + m.event);
+        if (!since) { this.setKv("drop:" + m.event, now); this.log(`counted goal missing in ${m.event}, waiting`); }
+        else if (now - since >= Math.max(this.varWait(), 120e3)) {
+          const teams = this.kv("cg:" + m.event, []);
+          for (let i = n; i < m.counted; i++) this.cancelGoal({ team: teams.pop() || null, score: info.score });
+          this.setKv("cg:" + m.event, teams);
+          this.sql.exec("UPDATE matches SET counted = ?, pending_n = NULL, pending_since = NULL WHERE event = ?", n, m.event);
+          this.sql.exec("DELETE FROM kv WHERE k = ?", "drop:" + m.event);
+        }
+        continue;
+      }
+      if (this.kv("drop:" + m.event)) { this.sql.exec("DELETE FROM kv WHERE k = ?", "drop:" + m.event); this.log(`goal back in ${m.event}, nothing undone`); }
       if (n > m.counted) {
         if (m.pending_since == null || n !== m.pending_n) {
           // new goal seen: start (or restart) the VAR wait, but never restart the clock on an earlier goal
           const since = m.pending_since != null && n > m.pending_n ? m.pending_since : now;
           this.sql.exec("UPDATE matches SET pending_n = ?, pending_since = ? WHERE event = ?", n, since, m.event);
         } else if (now - m.pending_since >= this.varWait()) {
+          const teams = this.kv("cg:" + m.event, []);
           for (let i = m.counted; i < n; i++) {
             const g = info.goals[i];
             this.addGoal({ team: TEAMS[g.team] || null, score: info.score, minute: g.minute });
+            teams.push(TEAMS[g.team] || null);
           }
+          this.setKv("cg:" + m.event, teams);
           this.sql.exec("UPDATE matches SET counted = ?, pending_n = NULL, pending_since = NULL WHERE event = ?", n, m.event);
         }
       } else if (m.pending_since != null) {
@@ -529,6 +579,7 @@ export class Goals extends DurableObject {
           this.sql.exec("DELETE FROM kv WHERE k = ?", "live:" + m.event);
           this.setKv("schedAt", 0); // refresh the site's match lists on the next tick
           this.sql.exec("DELETE FROM kv WHERE k = ?", "end:" + m.event);
+          this.sql.exec("DELETE FROM kv WHERE k = ?", "cg:" + m.event);
         }
       }
     }
@@ -771,11 +822,11 @@ async function admin(request, env, url) {
     if (!await isAdminReq(request, env)) return Response.json({ error: "login" }, { status: 401 });
     if (request.headers.get("origin") !== url.origin) return Response.json({ error: "origin" }, { status: 403 });
     const body = await request.json().catch(() => ({}));
-    const tpl = body.tpl && typeof body.tpl === "object" ? { ar: body.tpl.ar == null ? undefined : String(body.tpl.ar), en: body.tpl.en == null ? undefined : String(body.tpl.en) } : undefined;
-    if (tpl) for (const k of ["ar", "en"]) if (tpl[k] === undefined) delete tpl[k];
+    const tpl = body.tpl && typeof body.tpl === "object"
+      ? Object.fromEntries(TPL_KEYS.filter((k) => body.tpl[k] != null).map((k) => [k, String(body.tpl[k])])) : undefined;
     const out = url.pathname === "/admin/settings"
       ? await goalsStub(env).saveSettings({ delaySec: body.delaySec, tpl })
-      : await goalsStub(env).sendTestAlert(tpl);
+      : await goalsStub(env).sendTestAlert(tpl, body.kind);
     return Response.json(out, { headers: { "Cache-Control": "no-store" } });
   }
   if (url.pathname === "/admin" || url.pathname === "/admin/") {

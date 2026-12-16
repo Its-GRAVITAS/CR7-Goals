@@ -1,5 +1,5 @@
 // The /admin page: one HTML file served by the Worker. __STATE__ is replaced with nopass, out or in.
-// Sections: overview, control (numbers, manual goal, alerts, broadcast, site banner, ESPN), goal message, visitors, sources, devices, times, goals and matches, Telegram bot, help.
+// Sections: overview, control (numbers, manual goal, alerts, broadcast, site banner, ESPN), goal + cancel messages, visitors, sources, devices, times, goals and matches, Telegram bot, help.
 export const ADMIN_PAGE = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -369,7 +369,7 @@ function render(){
   '</div></section>';
  /* control panel + goal message editor (kept across refreshes) */
  h+=head('ctl','التحكم','لوحة <em>التحكم</em>','كل شي تقدر تغيّره بنفسك: الأرقام اللي في الموقع، الأهداف، البوت، والإعلان اللي فوق الموقع. أي زر يرسل رسائل للمشتركين يسألك قبل.')+'<div id="ctlslot"></div></section>';
- h+=head('msg','التحكم','رسالة <em>الهدف</em>','عدّل نص الرسالة اللي تنرسل للمشتركين أول ما يسجّل الدون، وكم ينتظر السيرفر قبل ما يرسلها. التغيير يمشي على الهدف الجاي مباشرة.')+'<div id="msgslot"></div></section>';
+ h+=head('msg','التحكم','رسالة <em>الهدف</em>','عدّل نص رسالة الهدف ورسالة إلغاء الهدف اللي تنرسل للمشتركين، وكم ينتظر السيرفر قبل ما يرسل. التغيير يمشي على الهدف الجاي مباشرة.')+'<div id="msgslot"></div></section>';
  /* visitors */
  h+=head('vis','الزوار','الزوار والمشاهدات <em>كل يوم</em>','الأعمدة الحمراء = الزوار، والخط الأبيض = المشاهدات. مرّر الماوس (أو اضغط) على أي يوم عشان تشوف أرقامه.')+
   '<div class="grid two"><div class="card wide">'+dailyChart(ds)+'</div>'+
@@ -455,10 +455,10 @@ function mountCtl(b,g){
    '<div class="fgrid">'+fld('ctot','المجموع','number','min="0" max="2000" inputmode="numeric"')+fld('cpor','مع البرتغال','number','min="0" inputmode="numeric"')+fld('cnas','مع النصر','number','min="0" inputmode="numeric"')+fld('casof','تاريخ آخر تحديث','date')+'</div>'+
    '<div class="mact"><button class="btn pri" data-a="set">احفظ الأرقام</button><button class="lnk" data-a="fillnow">رجّع الأرقام الحالية</button><span class="mst" data-st></span></div></div>'+
    /* manual goal */
-   '<div class="card"><div class="ch"><h3>'+I.ball+'هدف يدوي</h3><span class="tag">لو ESPN ما حسبه</span></div><p class="hint">يزيد العداد واحد. تقدر تضيفه بصمت، أو ترسله للمشتركين بنفس نص رسالة الهدف. «تراجع» يرجّع آخر هدف انضاف (يدوي أو تلقائي) بدون رسائل.</p>'+
+   '<div class="card"><div class="ch"><h3>'+I.ball+'هدف يدوي</h3><span class="tag">لو ESPN ما حسبه</span></div><p class="hint">يزيد العداد واحد. تقدر تضيفه بصمت، أو ترسله للمشتركين بنفس نص رسالة الهدف. «تراجع» يرجّع آخر هدف انضاف (يدوي أو تلقائي)، بصمت أو مع رسالة إلغاء للمشتركين.</p>'+
    '<div class="seg tseg" id="cteam"><button data-t="nas" class="on">النصر</button><button data-t="por">البرتغال</button></div>'+
    '<div class="fgrid two">'+fld('cscore','النتيجة (اختياري)','text','placeholder="Al Nassr 2–1 Al Fayha" dir="ltr" maxlength="80"')+fld('cmin','الدقيقة (اختياري)','text','placeholder="67\\'" dir="ltr" maxlength="10"')+'</div>'+
-   '<div class="mact"><button class="btn" data-a="goal0">أضف بدون رسالة</button><button class="btn pri" data-a="goal1">أضف وأرسل للمشتركين</button><button class="btn ghost" data-a="undo">تراجع عن آخر هدف</button><span class="mst" data-st></span></div></div>'+
+   '<div class="mact"><button class="btn" data-a="goal0">أضف بدون رسالة</button><button class="btn pri" data-a="goal1">أضف وأرسل للمشتركين</button><button class="btn ghost" data-a="undo">تراجع عن آخر هدف</button><button class="btn ghost" data-a="undo1">تراجع وأرسل رسالة إلغاء</button><span class="mst" data-st></span></div></div>'+
    /* bot */
    '<div class="card"><div class="ch"><h3>'+I.bell+'التنبيهات التلقائية</h3><span class="tag" id="cpst"></span></div><p class="hint">لو أوقفتها، السيرفر يكمل يحسب الأهداف ويحدث الموقع، بس ما يرسل رسائل للمشتركين لين ترجّعها.</p>'+
    '<div class="status" id="cpaused"><i></i><span></span></div>'+
@@ -506,6 +506,7 @@ function mountCtl(b,g){
     return act(btn,{type:'goal',team,score:$('cscore').value.trim(),minute:$('cmin').value.trim(),send},
      send?'تضيف الهدف '+(G.total+1)+' وترسل رسالة الهدف لـ '+f(B.subscribers)+' مشترك؟\\nما تقدر ترجّع الرسائل بعد ما تنرسل.':'تضيف الهدف '+(G.total+1)+' ('+(team==='por'?'البرتغال':'النصر')+') بدون ما ترسل لأحد؟',
      ()=>{$('cscore').value='';$('cmin').value=''})}
+   if(a==='undo1')return act(btn,{type:'undo',send:true},'ترجّع آخر هدف (العدد يصير '+(G.total-1)+') وترسل رسالة «الهدف انلغى» لـ '+f(B.subscribers)+' مشترك؟\\nما تقدر ترجّع الرسائل بعد ما تنرسل.');
    if(a==='undo')return act(btn,{type:'undo'},'ترجّع آخر هدف انضاف؟ العدد بيصير '+(G.total-1)+'.\\n(الرسائل اللي انرسلت ما ترجع)');
    if(a==='pause'){const on=!B.settings.paused;return act(btn,{type:'pause',on},on?'توقف التنبيهات التلقائية؟ الأهداف تنحسب بس ما ينرسل شي للمشتركين.':null)}
    if(a==='clearQueue')return act(btn,{type:'clearQueue'},'تمسح '+f(B.queued)+' رسالة لسا ما انرسلت؟');
@@ -537,36 +538,41 @@ let msgEl=null;
 const AR_N=n=>{const r=n%100;return n===2?'هدفان':r>=3&&r<=10?'أهداف':r<=2?'هدف':'هدفاً'};
 const DELAYS=[[0,'فوري'],[30,'30 ثانية'],[60,'دقيقة'],[120,'دقيقتين'],[180,'3 دقايق'],[300,'5 دقايق'],[600,'10 دقايق']];
 const VARS=[['{total}','رقم الهدف'],['{left}','كم باقي على الألف'],['{goals_word}','كلمة "هدف/أهداف" حسب العدد'],['{match}','سطر المباراة والدقيقة'],['{score}','النتيجة بس'],['{minute}','الدقيقة بس'],['{link}','رابط الموقع']];
-function sampleText(t,lang,g){const total=(g.total||989)+1,left=1000-total,f2=n=>Number(n).toLocaleString('en');
- const v={total:f2(total),left:String(left),goals_word:lang==='ar'?AR_N(left):(left===1?'goal':'goals'),match:"\\n🆚 Al Nassr 2–1 Al Fayha · 67'",score:'Al Nassr 2–1 Al Fayha',minute:"67'",link:lang==='ar'?'https://cr7-goals.com/ar':'https://cr7-goals.com'};
+function sampleText(t,key,g){const lang=key.slice(-2),cx=key.length>2,total=(g.total||989)+(cx?0:1),left=1000-total,f2=n=>Number(n).toLocaleString('en'),sc=cx?'Al Nassr 1–1 Al Fayha':'Al Nassr 2–1 Al Fayha';
+ const v={total:f2(total),left:String(left),goals_word:lang==='ar'?AR_N(left):(left===1?'goal':'goals'),match:"\\n🆚 "+sc+" · 67'",score:sc,minute:"67'",link:lang==='ar'?'https://cr7-goals.com/ar':'https://cr7-goals.com'};
  return t.replace(/\\{(\\w+)\\}/g,(m,k)=>k in v?v[k]:m)}
 function mountMsg(S,g){
  const slot=document.getElementById('msgslot');if(!slot||!S)return;
  if(!msgEl){
   msgEl=document.createElement('div');
-  const cur={delay:S.delaySec,ar:S.tpl.ar||S.defaults.ar,en:S.tpl.en||S.defaults.en};
-  const box=(l,t)=>'<div class="mbox"><div class="mh"><h4>'+t+'</h4><button class="lnk" data-reset="'+l+'">رجّع النص الافتراضي</button></div><textarea id="t'+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'" spellcheck="false">'+esc(cur[l])+'</textarea><div class="pv"><span class="pvl">معاينة بشكل رسالة التلقرام</span><div class="bub" id="p'+l+'" dir="'+(l==='ar'?'rtl':'ltr')+'"></div></div></div>';
+  const KEYS=['ar','en','car','cen'],cur={delay:S.delaySec};KEYS.forEach(k=>cur[k]=S.tpl[k]||S.defaults[k]);
+  const rtl=l=>l.slice(-2)==='ar'?'rtl':'ltr';
+  const box=(l,t)=>'<div class="mbox"><div class="mh"><h4>'+t+'</h4><button class="lnk" data-reset="'+l+'">رجّع النص الافتراضي</button></div><textarea id="t'+l+'" data-k="'+l+'" dir="'+rtl(l)+'" spellcheck="false">'+esc(cur[l])+'</textarea><div class="pv"><span class="pvl">معاينة بشكل رسالة التلقرام</span><div class="bub" id="p'+l+'" dir="'+rtl(l)+'"></div></div></div>';
+  const chips='<div class="chips">'+VARS.map(([k,t])=>'<button class="chip" data-v="'+k+'"><code>'+k+'</code>'+t+'</button>').join('')+'</div>';
   msgEl.innerHTML='<div class="card"><div class="ch"><h3>مدة الانتظار قبل الإرسال</h3><span class="tag" id="dcur"></span></div><p class="hint">بعد ما يسجّل الدون، السيرفر ينتظر هالمدة ويتأكد إن الهدف لسا محسوب في ESPN قبل ما يزيد العداد ويرسل. كل ما قصّرتها توصل الرسالة أسرع، بس يزيد احتمال إن الـ VAR يلغي هدف بعد ما انرسل. الافتراضي 3 دقايق.</p><div class="seg dseg" id="dseg">'+DELAYS.map(([s,t])=>'<button data-s="'+s+'">'+t+'</button>').join('')+'</div></div>'+
    '<div class="card" style="margin-top:14px"><div class="ch"><h3>نص الرسالة</h3><span class="tag">عربي للمشتركين بالعربي، وإنجليزي للباقين</span></div><p class="hint">اضغط على أي متغيّر تحت عشان تضيفه مكان المؤشر. المتغيرات تتعبّى تلقائياً لكل هدف. رسالة الهدف رقم 1000 لها نص خاص ما يتغيّر.</p>'+
-   '<div class="chips">'+VARS.map(([k,t])=>'<button class="chip" data-v="'+k+'"><code>'+k+'</code>'+t+'</button>').join('')+'</div>'+
-   '<div class="mgrid">'+box('ar','العربي')+box('en','الإنجليزي')+'</div>'+
-   '<div class="mact"><button class="btn pri" id="msave">حفظ</button><button class="btn" id="mtest">أرسل لي تجربة على التلقرام</button><span class="mst" id="mst"></span></div></div>';
+   chips+'<div class="mgrid">'+box('ar','العربي')+box('en','الإنجليزي')+'</div>'+
+   '<div class="mact"><button class="btn pri" data-save>حفظ</button><button class="btn" data-test="goal">أرسل لي تجربة على التلقرام</button><span class="mst"></span></div></div>'+
+   '<div class="card" style="margin-top:14px"><div class="ch"><h3>رسالة إلغاء الهدف</h3><span class="tag">تنرسل لو انلغى هدف بعد ما انرسل</span></div><p class="hint">لو ESPN شال هدف بعد ما انحسب وانرسل (غالباً VAR متأخر)، السيرفر ينتظر نفس مدة الانتظار فوق (دقيقتين على الأقل) عشان يتأكد، بعدين يرجّع العداد ويرسل هالرسالة. {total} هنا = العدد بعد الإلغاء، و{match} = النتيجة بعد الإلغاء ودقيقة الهدف الملغي. وتقدر ترسلها يدوي من «تراجع وأرسل رسالة إلغاء» في قسم التحكم.</p>'+
+   chips+'<div class="mgrid">'+box('car','العربي')+box('cen','الإنجليزي')+'</div>'+
+   '<div class="mact"><button class="btn pri" data-save>حفظ</button><button class="btn" data-test="cancel">أرسل لي تجربة على التلقرام</button><span class="mst"></span></div></div>';
   slot.appendChild(msgEl);
   let delay=cur.delay,lastTa=null;
-  const ta={ar:msgEl.querySelector('#tar'),en:msgEl.querySelector('#ten')};
+  const ta={};KEYS.forEach(k=>ta[k]=msgEl.querySelector('#t'+k));
   const setD=s=>{delay=s;msgEl.querySelectorAll('#dseg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));const o=DELAYS.find(d=>d[0]===s);msgEl.querySelector('#dcur').textContent='الحالي: '+(o?o[1]:s+' ثانية')};
-  const pv=()=>{for(const l of ['ar','en'])msgEl.querySelector('#p'+l).textContent=sampleText(ta[l].value,l,g)};
-  const st=(t,ok)=>{const e=msgEl.querySelector('#mst');e.textContent=t;e.className='mst '+(ok?'ok':'bad')};
+  const pv=()=>{for(const l of KEYS)msgEl.querySelector('#p'+l).textContent=sampleText(ta[l].value,l,msgEl._g||g)};
+  let stEl=null;const st=(t,ok,el)=>{const e=(el&&el.closest('.card').querySelector('.mst'))||stEl||msgEl.querySelector('.mst');stEl=e;e.textContent=t;e.className='mst '+(ok?'ok':'bad')};
   setD(delay);pv();
-  for(const l of ['ar','en']){ta[l].addEventListener('input',()=>{pv();st('فيه تغييرات ما انحفظت',false)});ta[l].addEventListener('focus',()=>lastTa=ta[l])}
-  msgEl.querySelector('#dseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setD(+b.dataset.s);st('فيه تغييرات ما انحفظت',false)};
+  for(const l of KEYS){ta[l].addEventListener('input',()=>{pv();st('فيه تغييرات ما انحفظت',false,ta[l])});ta[l].addEventListener('focus',()=>lastTa=ta[l])}
+  msgEl.querySelector('#dseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setD(+b.dataset.s);st('فيه تغييرات ما انحفظت',false,msgEl.querySelector('[data-save]'))};
   msgEl.addEventListener('click',e=>{
-   const c=e.target.closest('.chip');if(c){const t=lastTa||ta.ar,a=t.selectionStart??t.value.length;t.value=t.value.slice(0,a)+c.dataset.v+t.value.slice(t.selectionEnd??a);t.focus();t.selectionStart=t.selectionEnd=a+c.dataset.v.length;pv();st('فيه تغييرات ما انحفظت',false);return}
-   const r=e.target.closest('[data-reset]');if(r){ta[r.dataset.reset].value=S.defaults[r.dataset.reset];pv();st('رجع النص الافتراضي، اضغط حفظ',false)}});
+   const c=e.target.closest('.chip');if(c){const card=c.closest('.card'),t=lastTa&&card.contains(lastTa)?lastTa:card.querySelector('textarea'),a=t.selectionStart??t.value.length;t.value=t.value.slice(0,a)+c.dataset.v+t.value.slice(t.selectionEnd??a);t.focus();t.selectionStart=t.selectionEnd=a+c.dataset.v.length;pv();st('فيه تغييرات ما انحفظت',false,c);return}
+   const r=e.target.closest('[data-reset]');if(r){ta[r.dataset.reset].value=S.defaults[r.dataset.reset];pv();st('رجع النص الافتراضي، اضغط حفظ',false,r);return}
+   const sv=e.target.closest('[data-save]');if(sv){st('يحفظ…',true,sv);const tpl={};KEYS.forEach(k=>tpl[k]=ta[k].value);post('/admin/settings',{delaySec:delay,tpl}).then(s=>{setD(s.delaySec);st('انحفظ ✓ ويمشي على الهدف الجاي',true,sv)}).catch(()=>st('ما انحفظ، جرّب مرة ثانية',false,sv));return}
+   const tb=e.target.closest('[data-test]');if(tb){st('يرسل…',true,tb);const tpl={};KEYS.forEach(k=>tpl[k]=ta[k].value);post('/admin/test',{tpl,kind:tb.dataset.test}).then(r=>st(r.sent?'انرسلت التجربة لحسابك في التلقرام ✓':'ما فيه حساب أدمن مربوط بالبوت',!!r.sent,tb)).catch(()=>st('ما انرسلت، جرّب مرة ثانية',false,tb))}});
   const post=(u,b)=>fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(r.status===401){location.reload();throw 0}if(!r.ok)throw 0;return r.json()});
-  msgEl.querySelector('#msave').onclick=()=>{st('يحفظ…',true);post('/admin/settings',{delaySec:delay,tpl:{ar:ta.ar.value,en:ta.en.value}}).then(s=>{setD(s.delaySec);st('انحفظ ✓ ويمشي على الهدف الجاي',true)}).catch(()=>st('ما انحفظ، جرّب مرة ثانية',false))};
-  msgEl.querySelector('#mtest').onclick=()=>{st('يرسل…',true);post('/admin/test',{tpl:{ar:ta.ar.value,en:ta.en.value}}).then(r=>st(r.sent?'انرسلت التجربة لحسابك في التلقرام ✓':'ما فيه حساب أدمن مربوط بالبوت',!!r.sent)).catch(()=>st('ما انرسلت، جرّب مرة ثانية',false))};
- }else slot.appendChild(msgEl);
+  msgEl._g=g;
+ }else{msgEl._g=g;slot.appendChild(msgEl)}
 }
 /* highlight the section in view */
 let obs;
