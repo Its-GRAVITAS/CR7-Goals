@@ -312,5 +312,5 @@ html[dir=rtl] .hero>.tgw{direction:rtl}
 @keyframes tgrun{to{stroke-dashoffset:-100}}
 @media(prefers-reduced-motion:reduce){.tgb{display:none}}
 @media(prefers-reduced-motion:reduce){.tgi.bell svg{animation:none}}
-/* desktop hero: the title block never grows taller than the space above the alerts button, so tall/wide windows don't cut the top of "CR7 Scored" */
-@media(min-width:861px){.hero>.wrap:first-child .copy{padding:0;transform:none;--w1:min(clamp(258px,29vw,525px),calc((100svh - 240px - var(--nb))*.68))}}
+/* desktop hero: the title block never grows taller than the space above the alerts button, so tall/wide windows don't cut the top of "CR7 Scored"; equal space above the title and below the progress bar */
+@media(min-width:861px){.hero>.wrap:first-child .copy{padding:0;transform:none;margin-bottom:18px;--w1:min(clamp(258px,29vw,525px),calc((100svh - 254px - var(--nb))*.71))}}
