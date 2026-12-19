@@ -101,6 +101,7 @@ const PRE_MATCH = 2 * 3600e3;
 // Arabic team and competition names (same lists as Assets/JS/AppArabic.js).
 const AR_TN = {hilal:'الهلال',nassr:'النصر',ittihad:'الاتحاد',ahli:'الأهلي',shabab:'الشباب',ettifaq:'الاتفاق',taawoun:'التعاون',taawon:'التعاون',fateh:'الفتح',fayha:'الفيحاء',khaleej:'الخليج',riyadh:'الرياض',okhdood:'الأخدود',akhdoud:'الأخدود',qadsiah:'القادسية',qadisiyah:'القادسية',kholood:'الخلود',hazem:'الحزم',hazm:'الحزم',damac:'ضمك',najma:'النجمة',neom:'نيوم',orobah:'العروبة',wehda:'الوحدة',raed:'الرائد',abha:'أبها',tai:'الطائي',wasl:'الوصل',gharafa:'الغرافة',sadd:'السد',duhail:'الدحيل',rayyan:'الريان',ain:'العين',sharjah:'الشارقة',shababalahli:'شباب الأهلي',wahda:'الوحدة',esteghlal:'استقلال طهران',persepolis:'بيرسبوليس',tractor:'تراكتور',sepahan:'سباهان',pakhtakor:'باختاكور',goa:'غوا',istiklol:'استقلول',portugal:'البرتغال',spain:'إسبانيا',france:'فرنسا',germany:'ألمانيا',italy:'إيطاليا',england:'إنجلترا',netherlands:'هولندا',belgium:'بلجيكا',croatia:'كرواتيا',denmark:'الدنمارك',poland:'بولندا',scotland:'اسكتلندا',ireland:'أيرلندا',republicofireland:'أيرلندا',hungary:'المجر',armenia:'أرمينيا',slovakia:'سلوفاكيا',slovenia:'سلوفينيا',sweden:'السويد',norway:'النرويج',switzerland:'سويسرا',austria:'النمسا',czechia:'التشيك',czechrepublic:'التشيك',turkey:'تركيا',turkiye:'تركيا',greece:'اليونان',serbia:'صربيا',georgia:'جورجيا',luxembourg:'لوكسمبورغ',iceland:'آيسلندا',finland:'فنلندا',wales:'ويلز',ukraine:'أوكرانيا',romania:'رومانيا',bosniaandherzegovina:'البوسنة والهرسك',liechtenstein:'ليختنشتاين',brazil:'البرازيل',argentina:'الأرجنتين',mexico:'المكسيك',usa:'أمريكا',unitedstates:'أمريكا',uruguay:'الأوروغواي',colombia:'كولومبيا',morocco:'المغرب',saudiarabia:'السعودية',japan:'اليابان',southkorea:'كوريا الجنوبية',ghana:'غانا',nigeria:'نيجيريا'};
 const AR_LG = {'ksa.1':'دوري روشن السعودي','afc.champions':'دوري أبطال آسيا للنخبة','afc.cl':'دوري أبطال آسيا للنخبة','ksa.kings.cup':'كأس خادم الحرمين الشريفين','ksa.super_cup':'كأس السوبر السعودي','uefa.nations':'دوري الأمم الأوروبية','fifa.worldq.uefa':'تصفيات كأس العالم','fifa.world':'كأس العالم','uefa.euroq':'تصفيات كأس أمم أوروبا','uefa.euro':'كأس أمم أوروبا','fifa.friendly':'مباراة دولية ودية','club.friendly':'مباراة ودية'};
+const LG_EN = { "ksa.1": "Saudi Pro League", "afc.champions": "AFC Champions League Elite", "ksa.kings.cup": "Saudi King's Cup", "ksa.super_cup": "Saudi Super Cup", "uefa.nations": "UEFA Nations League", "fifa.worldq.uefa": "World Cup qualifiers", "fifa.world": "FIFA World Cup", "uefa.euro": "UEFA Euro", "fifa.friendly": "International friendly", "club.friendly": "Club friendly" };
 const arTeam = (o) => { const k = String(o || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, ""); return AR_TN[k] || AR_TN[k.replace(/^al/, "")] || o; };
 function preMatchText(m, ar) {
   const me = m.team === "por" ? (ar ? "البرتغال" : "Portugal") : (ar ? "النصر" : "Al Nassr");
@@ -250,6 +251,7 @@ export class Goals extends DurableObject {
       banner: this.kv("banner", { on: false, ar: "", en: "" }),
       showVisits: this.kv("showVisits", true) !== false,
       clips: this.kv("clips", {}),
+      manual: this.kv("manual", []),
       log: this.sql.exec("SELECT t, msg FROM log ORDER BY t DESC LIMIT 30").toArray(),
       matches: this.matchesData(),
     };
@@ -413,6 +415,27 @@ export class Goals extends DurableObject {
       this.log(`banner ${b.on ? "on" : "off"}`);
       return { ok: true, msg: b.on ? "الإعلان ظاهر الحين في أعلى الموقع" : "الإعلان مخفي من الموقع" };
     }
+    if (t === "match") {
+      // A match ESPN doesn't list (e.g. the Saudi Super Cup), added by hand from the admin page.
+      let list = this.kv("manual", []);
+      if (a.op === "del") {
+        list = list.filter((m) => m.id !== a.id);
+        this.setKv("manual", list);
+        this.log(`manual match ${a.id} removed`);
+        return { ok: true, msg: "انشالت المباراة" };
+      }
+      const opp = String(a.opp || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      const ko = Date.parse(String(a.date || ""));
+      if (!opp) return { ok: false, msg: "اكتب اسم الخصم" };
+      if (!ko) return { ok: false, msg: "اختر التاريخ والوقت" };
+      const league = String(a.league || "").slice(0, 40), team = a.team === "por" ? "por" : "nas";
+      const m = { id: "m" + Date.now().toString(36), date: new Date(ko).toISOString().slice(0, 16) + "Z", team, league,
+        leagueName: String(a.leagueName || LG_EN[league] || league).slice(0, 60), opp, home: [0, 1, 2].includes(+a.home) ? +a.home : 1, manual: true };
+      list.push(m);
+      this.setKv("manual", list.filter((x) => Date.parse(x.date) > Date.now() - 30 * 86400e3).sort((x, y) => Date.parse(x.date) - Date.parse(y.date)));
+      this.log(`manual match ${team} vs ${opp} ${m.date}`);
+      return { ok: true, msg: "انضافت المباراة للموقع" };
+    }
     if (t === "clip") {
       // A goal's video: YouTube link + the second the goal happens. Empty link clears it.
       const n = Math.floor(+a.n);
@@ -495,12 +518,19 @@ export class Goals extends DurableObject {
     if (this.sql.exec("SELECT COUNT(*) AS n FROM outbox").one().n > 0) this.ctx.storage.setAlarm(Date.now() + wait);
   }
 
+  // ESPN's upcoming list plus the matches added by hand in admin (those stay until 3 hours after kick-off).
+  withManual(next) {
+    const now = Date.now(), man = this.kv("manual", []).filter((m) => Date.parse(m.date) > now - 3 * 3600e3);
+    return [...(next || []), ...man].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 6);
+  }
+
   // Sends one reminder to all subscribers when a match is 2 hours (or less) away. Skipped while alerts are paused.
   preMatch(now) {
     const sc = this.kv("schedule");
-    if (!sc?.next?.length) return;
+    const list = this.withManual(sc?.next);
+    if (!list.length) return;
     const sent = this.kv("preSent", []);
-    for (const m of sc.next) {
+    for (const m of list) {
       const ko = Date.parse(m.date);
       if (!ko || ko <= now || ko - now > PRE_MATCH || sent.includes(m.id)) continue;
       sent.push(m.id);
@@ -573,7 +603,7 @@ export class Goals extends DurableObject {
     const sc = this.kv("schedule");
     if (!sc) return null;
     const now = Date.now();
-    const next = sc.next.filter((m) => Date.parse(m.date) > now - 2 * 3600e3);
+    const next = this.withManual(sc.next).filter((m) => Date.parse(m.date) > now - 2 * 3600e3);
     const past = sc.past.map((m) => ({ ...m }));
     // goals already counted in matches newer than the latest result (a match being played now)
     const newest = past[0] ? Date.parse(past[0].date) : 0;

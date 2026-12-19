@@ -196,6 +196,7 @@ textarea:focus{outline:none;border-color:var(--red)}
 .cnt{font-size:12px;color:var(--dim)}
 .ctl .tag.on{color:#fff;background:var(--red);border-color:var(--red)}
 .clist{margin-top:6px}
+.msel{width:100%;min-width:0;background:#080707;border:1px solid #2a2522;border-radius:12px;color:var(--ink);font:15px Inter,"Noto Sans Arabic",sans-serif;padding:9px 11px;color-scheme:dark}
 .crow{display:grid;grid-template-columns:62px minmax(110px,1fr) minmax(190px,2.4fr) 150px auto auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .crow .cn{font-size:20px;font-weight:800;color:var(--ink)}.crow.has .cn{color:var(--red)}
 .crow .cm{font-size:12.5px;color:var(--mute);line-height:1.5;min-width:0}.crow .cm b{display:block;color:var(--ink);font-weight:600}
@@ -454,7 +455,7 @@ function render(){
    (lastG&&lastG.total?'<div class="facts"><div><b class="num">'+f(lastG.total)+'</b><span>آخر هدف انحسب</span></div><div><b class="num">'+esc(lastG.minute||'-')+'</b><span>الدقيقة</span></div><div><b style="font-size:15px">'+(lastG.at?esc(dayName(lastG.at)):'-')+'</b><span>متى انحسب</span></div></div>'+(lastG.score?'<p class="hint" style="margin:10px 0 0">'+esc(lastG.score)+'</p>':''):'<p class="hint" style="margin:12px 0 0">ما انحسب أي هدف تلقائي للحين.</p>'))+
   card('المباريات الجاية','آخر 5 مباريات بالجدول (النصر والبرتغال)، والوقت بتوقيت السعودية.',M.next&&M.next.length?'<div class="mt">'+M.next.map(m=>mrow(m,false)).join('')+'</div>':'<div class="empty">ما وصل جدول من ESPN للحين</div>')+
   card('آخر النتائج','آخر 5 مباريات انلعبت، ورقم كل هدف سجله الدون فيها.',M.past&&M.past.length?'<div class="mt">'+M.past.map(m=>mrow(m,true)).join('')+'</div>':'<div class="empty">ما وصلت نتائج من ESPN للحين</div>','','wide')+
-  '</div></section>';
+  '</div><div id="slotE" style="margin-top:16px"></div></section>';
  /* bot */
  hb+=head('bcmd','التلقرام','الأوامر <em>والسجل</em>','أوامر تكتبها للبوت من حسابك، وآخر الأحداث اللي صارت في السيرفر.')+
   '<div class="grid two">'+
@@ -481,6 +482,7 @@ function render(){
  hookDaily(ds);
  mountCtl(b,g);
  mountClips(b,g);
+ mountManual(b);
  mountMsg(b.settings,g);
  document.getElementById('upd').textContent='آخر تحديث '+hm(Date.now());
  setTab(tab,false);
@@ -586,6 +588,39 @@ function mountCtl(b,g){
  $('clive').textContent=lv?(lv.us+'–'+lv.them+' '+(lv.clock||'')):'لا';
  $('cnext').textContent=nx&&nx.date?dayName(nx.date)+' '+hm(nx.date):'-';
  ctlEl._cnt();
+}
+/* ---------- matches added by hand ---------- */
+let manEl=null;
+function mountManual(b){
+ const slot=document.getElementById('slotE');if(!slot)return;
+ if(!manEl){
+  manEl=document.createElement('div');manEl.className='grid ctl';
+  const opt=(v,t,on)=>'<option value="'+v+'"'+(on?' selected':'')+'>'+t+'</option>';
+  const sel=(id,lbl,o)=>'<label class="fld"><span>'+lbl+'</span><select id="'+id+'" class="msel">'+o+'</select></label>';
+  const fld=(id,lbl,type,extra)=>'<label class="fld"><span>'+lbl+'</span><input id="'+id+'" type="'+type+'" '+(extra||'')+'></label>';
+  manEl.innerHTML='<div class="card wide"><div class="ch"><h3>'+I.ball+'أضف مباراة يدوي</h3><span class="tag">لو ESPN ما ضافها</span></div>'+
+   '<p class="hint">بعض المباريات (مثل كأس السوبر) ما تجي من ESPN. أضفها هنا وتطلع في «المباريات الجاية» بالموقع، والبوت يرسل تذكير قبلها بساعتين. أهدافها ما تنحسب لحالها، أضفها من «هدف يدوي» فوق. المباراة تختفي لحالها بعد ما تبدأ بساعتين.</p>'+
+   '<div class="fgrid">'+sel('mteam','الفريق',opt('nas','النصر',1)+opt('por','البرتغال'))+fld('mopp','الخصم (بالإنجليزي)','text','placeholder="Al Kholood" dir="ltr" maxlength="60"')+
+   fld('mday','التاريخ','date')+fld('mtime','الوقت (السعودية)','time','value="19:00"')+
+   sel('mlg','البطولة',Object.keys(LG).map(k=>opt(k,LG[k],k==='ksa.super_cup')).join(''))+
+   sel('mhome','الملعب',opt('1','على أرضه')+opt('0','خارج أرضه')+opt('2','أرض محايدة',1))+'</div>'+
+   '<div class="mact"><button class="btn pri" data-m="add">أضف المباراة</button><span class="mst" data-st></span></div>'+
+   '<div class="mt" id="mlist" style="margin-top:14px"></div></div>';
+  const $=id=>manEl.querySelector('#'+id);
+  const post=(btn,body)=>{const st=manEl.querySelector('[data-st]');st.textContent='لحظة…';st.className='mst ok';btn.disabled=true;
+   return fetch('/admin/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+    .then(r=>{if(r.status===401){location.reload();throw 0}if(!r.ok)throw 0;return r.json()})
+    .then(r=>{st.textContent=(r.ok?'✓ ':'')+r.msg;st.className='mst '+(r.ok?'ok':'bad');if(r.ok){if(body.op!=='del')$('mopp').value='';load()}})
+    .catch(()=>{st.textContent='ما مشى، جرّب مرة ثانية';st.className='mst bad'})
+    .finally(()=>{btn.disabled=false})};
+  manEl.addEventListener('click',e=>{const btn=e.target.closest('[data-m]');if(!btn)return;
+   if(btn.dataset.m==='add'){const d=$('mday').value,t=$('mtime').value;
+    return post(btn,{type:'match',op:'add',team:$('mteam').value,opp:$('mopp').value,date:d&&t?d+'T'+t+':00+03:00':'',league:$('mlg').value,home:$('mhome').value})}
+   if(btn.dataset.m==='del'){if(!confirm('تشيل هالمباراة من الموقع؟'))return;return post(btn,{type:'match',op:'del',id:btn.dataset.id})}});
+ }
+ const L=b.manual||[];
+ manEl.querySelector('#mlist').innerHTML=L.length?L.map(m=>{const d=rd(m.date);return '<div class="m"><div class="dt"><b class="num">'+d.getUTCDate()+'</b><span>'+MON[d.getUTCMonth()]+'</span></div><div class="vs">'+(m.team==='por'?'البرتغال':'النصر')+' ضد '+esc(tn(m.opp))+'<small>'+esc(LG[m.league]||m.leagueName||'')+' · '+WD[d.getUTCDay()]+' '+hm(m.date)+'</small></div><button class="btn ghost" data-m="del" data-id="'+esc(m.id)+'">شيل</button></div>'}).join(''):'<div class="empty">ما أضفت أي مباراة</div>';
+ slot.appendChild(manEl);
 }
 /* ---------- goal videos ---------- */
 let clipEl=null,clipLo=982;
