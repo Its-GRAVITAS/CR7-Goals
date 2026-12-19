@@ -300,3 +300,5 @@ html[dir=rtl] .hero>.tgw{direction:rtl}
 .qa p b{color:var(--ink)}
 .qa a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
 @media(max-width:560px){.qa summary{font-size:16px;padding:16px 18px}.qa p{padding:0 18px 18px;font-size:15px}}
+/* site banner from admin: on desktop it sits over the empty top of the hero, so the hero (title, photo, alerts button) looks exactly as without it */
+@media(min-width:861px){.sitenote{position:absolute!important;top:0;left:0;right:0}}
