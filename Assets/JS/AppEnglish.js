@@ -192,6 +192,3 @@ const io=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)c
  io.unobserve(e.target)}},{threshold:.25});
 io.observe(document.getElementById('clubs'));io.observe(document.getElementById('road'));
 }
-
-// Small goals counter pinned top right once the big hero number scrolls out of view
-{const gp=document.getElementById('gpin'),cn=document.getElementById('count');if(gp&&cn)new IntersectionObserver(([e])=>gp.classList.toggle('on',!e.isIntersecting&&e.boundingClientRect.top<0)).observe(cn)}

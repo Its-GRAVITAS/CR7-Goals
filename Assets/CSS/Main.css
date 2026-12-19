@@ -319,9 +319,3 @@ html[dir=rtl] .hero>.tgw{direction:rtl}
 .tg:hover,.tg:focus-visible,.hero .tgw .tg:hover{border-color:#e01e2b}
 .tgb{inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px)}
 .tgb rect{x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 2px);stroke-width:2px}
-/* small goals counter pinned to the top right corner after the hero */
-.gpin{position:fixed;top:68px;right:16px;z-index:6;display:flex;align-items:baseline;gap:6px;padding:6px 14px 7px;border-radius:999px;background:rgba(13,12,11,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px solid #a51d27;box-shadow:0 8px 24px rgba(0,0,0,.45);color:#fff;text-decoration:none;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .3s,transform .3s}
-.gpin.on{opacity:1;transform:none;pointer-events:auto}
-.gpin b{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:24px;line-height:1}
-.gpin span{font-family:Inter,"Noto Sans Arabic",sans-serif;font-size:12px;font-weight:600;color:var(--red)}
-@media(max-width:560px){.gpin{top:64px;right:10px;padding:5px 11px 6px}.gpin b{font-size:20px}}
