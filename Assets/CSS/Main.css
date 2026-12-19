@@ -249,7 +249,9 @@ html[dir=rtl] .lb .x{right:auto;left:18px}
 .tgi svg{width:22px;height:22px}
 .tgi.bell{background:var(--red);box-shadow:0 0 18px rgba(224,30,43,.45)}
 .tgi.bell svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 15%}
-.tgi.bell svg{animation:ring .9s ease infinite}
+.tgi.bell svg{animation:bstart .35s ease-out,bswing .7s ease-in-out .35s infinite alternate}
+@keyframes bstart{from{transform:rotate(0)}to{transform:rotate(16deg)}}
+@keyframes bswing{from{transform:rotate(16deg)}to{transform:rotate(-16deg)}}
 @keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
 .tgi.tgl{background:#141211;border:1px solid var(--line)}
 .tgi.tgl svg{fill:#fff}
@@ -302,9 +304,11 @@ html[dir=rtl] .hero>.tgw{direction:rtl}
 @media(max-width:560px){.qa summary{font-size:16px;padding:16px 18px}.qa p{padding:0 18px 18px;font-size:15px}}
 /* site banner from admin: on desktop it sits over the empty top of the hero, so the hero (title, photo, alerts button) looks exactly as without it */
 @media(min-width:861px){.sitenote{position:absolute!important;top:0;left:0;right:0}}
-/* Telegram alerts button: the same rotating red border as the live match card */
-.tg{position:relative;border-color:transparent}
-.tg::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--la),rgba(224,30,43,.4) 0deg,rgba(224,30,43,.4) 200deg,#ff4b52 290deg,#fff 330deg,#e01e2b 345deg,rgba(224,30,43,.4) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lspin 2.6s linear infinite;pointer-events:none}
-.tg:hover,.tg:focus-visible{border-color:transparent}
-@media(prefers-reduced-motion:reduce){.tg::before{animation:none;background:#e01e2b}}
+/* Telegram alerts button: a short line of light runs around the border at a steady speed */
+.tg{position:relative;border-color:rgba(224,30,43,.45)}
+.tg:hover,.tg:focus-visible{border-color:rgba(255,75,82,.7)}
+.tgb{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);overflow:visible;pointer-events:none}
+.tgb rect{x:0;y:0;width:100%;height:100%;fill:none;stroke:#ff4b52;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:14 86;animation:tgrun 3.2s linear infinite;filter:drop-shadow(0 0 4px rgba(255,75,82,.9))}
+@keyframes tgrun{to{stroke-dashoffset:-100}}
+@media(prefers-reduced-motion:reduce){.tgb{display:none}}
 @media(prefers-reduced-motion:reduce){.tgi.bell svg{animation:none}}
