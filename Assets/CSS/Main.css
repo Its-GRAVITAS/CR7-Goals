@@ -319,3 +319,5 @@ html[dir=rtl] .hero>.tgw{direction:rtl}
 .tg:hover,.tg:focus-visible,.hero .tgw .tg:hover{border-color:#e01e2b}
 .tgb{inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px)}
 .tgb rect{x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 2px);stroke-width:2px}
+/* desktop hero: title block 14% smaller, shrunk toward its top right corner (top and right edge stay where they were) */
+@media(min-width:861px){.hero>.wrap:first-child .copy{--wo:min(clamp(258px,29vw,525px),calc((100svh - 254px - var(--nb))*.71));--w1:calc(var(--wo)*.86);margin-left:calc(var(--wo)*.14);align-self:flex-start;margin-bottom:0;margin-top:max(0px,calc((max(400px,100svh - 176px - var(--nb)) - 18px - var(--wo)*1.4)/2))}html[dir=rtl] .hero>.wrap:first-child .copy{margin-top:max(0px,calc((max(400px,100svh - 176px - var(--nb)) - 18px - var(--wo)*1.29)/2))}}
