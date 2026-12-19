@@ -1,5 +1,5 @@
 // The /admin page: one HTML file served by the Worker. __STATE__ is replaced with nopass, out or in.
-// Three tabs, one shown at a time: visitor stats, Telegram bot (control, goal + cancel messages, log), site and goals (numbers, banner, matches).
+// Four tabs, one shown at a time: visitor stats, Telegram bot (control, goal + cancel messages, log), goals (numbers, a video + second for each goal, matches), site (banner, visitor counter, ESPN refresh).
 export const ADMIN_PAGE = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -195,6 +195,16 @@ textarea:focus{outline:none;border-color:var(--red)}
 .btn.ghost{background:none}.btn:disabled{opacity:.5;cursor:wait}
 .cnt{font-size:12px;color:var(--dim)}
 .ctl .tag.on{color:#fff;background:var(--red);border-color:var(--red)}
+.clist{margin-top:6px}
+.crow{display:grid;grid-template-columns:62px minmax(110px,1fr) minmax(190px,2.4fr) 150px auto auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.crow .cn{font-size:20px;font-weight:800;color:var(--ink)}.crow.has .cn{color:var(--red)}
+.crow .cm{font-size:12.5px;color:var(--mute);line-height:1.5;min-width:0}.crow .cm b{display:block;color:var(--ink);font-weight:600}
+.crow input{width:100%;min-width:0;background:#080707;border:1px solid #2a2522;border-radius:12px;color:var(--ink);font:14px Inter,"Noto Sans Arabic",sans-serif;padding:8px 10px;color-scheme:dark}
+.crow input:focus{outline:none;border-color:var(--red)}
+.crow .btn{white-space:nowrap;justify-content:center}.crow .ctry[hidden]{display:inline-flex;visibility:hidden}
+.crow .mst{grid-column:3/-1;grid-row:2;font-size:12.5px}.crow .mst:empty{display:none}
+.clips .mact{margin-top:12px}
+@media (max-width:720px){.crow{grid-template-columns:54px 1fr auto auto}.crow .cm{grid-column:2/-1}.crow .cu{grid-column:1/-1}.crow .cs{grid-column:1/3}.crow .mst{grid-column:1/-1;grid-row:auto}}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 @media (max-width:720px){.fgrid{grid-template-columns:repeat(2,1fr)}.fgrid.two{grid-template-columns:1fr}}
 @media (max-width:720px){.mgrid{grid-template-columns:1fr}}
@@ -290,7 +300,8 @@ const I={
 const TABS=[
  ['visits','إحصائيات الزوار','user','الزوار',[['vtop','الملخص'],['vis','كل يوم'],['src','من وين يجون'],['dev','أجهزتهم'],['time','متى يزورون'],['help','شرح الأرقام']]],
  ['bot','بوت التلقرام','tg','البوت',[['btop','المشتركين'],['bctl','التحكم بالبوت'],['msg','رسالة الهدف والإلغاء'],['bcmd','الأوامر والسجل']]],
- ['site','الموقع والأهداف','ball','الموقع',[['stop','العداد'],['snum','التحكم بالأرقام'],['sweb','الموقع'],['goals','المباريات']]]];
+ ['goals','الأهداف','ball','الأهداف',[['stop','العداد'],['snum','التحكم بالأرقام'],['clips','فيديو الأهداف'],['goals','المباريات']]],
+ ['site','الموقع','globe','الموقع',[['sweb','الموقع والإعلانات']]]];
 let tab=(TABS.find(t=>'#'+t[0]===location.hash)||TABS.find(t=>t[0]===localStorage.getItem('cr7tab'))||TABS[0])[0];
 let days=30,data=null;
 app.innerHTML='<div class="top"><div class="wrap"><div class="bar1">'+LOGO+'<span class="ttl">لوحة الأدمن</span><span class="sp"></span><span class="upd" id="upd"></span><a class="btn" href="/" target="_blank" rel="noopener">'+I.ext+'الموقع</a><a class="btn" href="/admin/logout">'+I.out+'خروج</a></div>'+
@@ -376,14 +387,14 @@ function render(){
  const ar=b.subsByLang.ar||0,en=b.subsByLang.en||0,subs=b.subscribers||0;
  const live=(b.next||[]).find(m=>m.kickoff<=Date.now()+5*60e3&&m.kickoff>=Date.now()-3*3600e3);
  const M=b.matches||{next:[],past:[]};
- let h='',hv='',hb='',hs='';
+ let h='',hv='',hb='',hs='',hg='';
  /* heroes: one big panel at the top of each tab */
  hv+='<div class="hero one" id="vtop">'+
   '<div class="panel red"><span class="eyebrow">زوار اليوم</span><span class="big num">'+f(today.visitors)+'<small>زائر</small></span>'+
   '<div class="lbl"><b>'+f(today.views)+'</b> مشاهدة اليوم · كل زائر ينحسب مرة وحدة في اليوم</div>'+
   (diff!==null?'<span class="trend '+(diff>=0?'up':'down')+'">'+(diff>=0?'▲ ':'▼ ')+f(Math.abs(diff))+' عن أمس ('+f(yest.visitors)+')</span>':'')+
   '<div class="mini"><div><b class="num">'+f(sumV)+'</b><span>زوار '+periodTxt()+'</span></div><div><b class="num">'+f(avg)+'</b><span>متوسط باليوم</span></div><div><b class="num">'+f(v.total)+'</b><span>كل الزوار من البداية</span></div></div></div></div>';
- hs+='<div class="hero one" id="stop">'+
+ hg+='<div class="hero one" id="stop">'+
   '<div class="panel road"><span class="eyebrow">الطريق إلى 1000</span><span class="big num">'+f(g.total)+'<small>هدف</small></span>'+
   '<div class="meter"><i style="width:'+pct+'%"></i></div><div class="mrow"><span>0</span><span>'+pct.toFixed(1)+'%</span><span>1000</span></div>'+
   '<div class="lbl">باقي <b>'+f(left)+'</b> '+(left===1?'هدف':left===2?'هدفين':left<=10?'أهداف':'هدف')+' · آخر تحديث للعدد '+esc(g.asof?isoDay(g.asof):'-')+'</div>'+
@@ -401,7 +412,8 @@ function render(){
   kpi(I.cal,'أفضل يوم',best?f(best.visitors):'0',best?'كان يوم '+esc(isoDay(best.day))+'. غالباً يكون يوم مباراة أو هدف.':'ما فيه بيانات للحين.')+
   '</div></section>';
  /* control panel + goal message editor (kept across refreshes) */
- hs+=head('snum','التحكم','الأرقام <em>والأهداف</em>','العدد اللي يطلع للناس في الموقع، وإضافة أو إلغاء هدف بنفسك. أي زر يرسل رسائل للمشتركين يسألك قبل.')+'<div id="slotA"></div></section>';
+ hg+=head('snum','التحكم','الأرقام <em>والأهداف</em>','العدد اللي يطلع للناس في الموقع، وإضافة أو إلغاء هدف بنفسك. أي زر يرسل رسائل للمشتركين يسألك قبل.')+'<div id="slotA"></div></section>';
+ hg+=head('clips','الفيديو','فيديو <em>كل هدف</em>','لكل هدف خانة: رابط اليوتيوب والثانية اللي فيها الهدف. أول ما يسجل الدون هدف جديد تنضاف خانته هنا لحالها، والروابط اللي حفظتها قبل تبقى زي ما هي.')+'<div id="slotD"></div></section>';
  hs+=head('sweb','الموقع','الموقع <em>والإعلانات</em>','الشريط الأحمر اللي فوق الموقع، وإظهار أو إخفاء عداد الزوار، وتحديث المباريات من ESPN، وروابط سريعة.')+'<div id="slotB"></div></section>';
  hb+=head('bctl','التحكم','التحكم <em>بالبوت</em>','إيقاف التنبيهات مؤقتاً، والرسائل المعلّقة، ورسالة جماعية لكل المشتركين.')+'<div id="slotC"></div></section>';
  hb+=head('msg','التحكم','رسالة <em>الهدف</em>','عدّل نص رسالة الهدف ورسالة إلغاء الهدف اللي تنرسل للمشتركين، وكم ينتظر السيرفر قبل ما يرسل. التغيير يمشي على الهدف الجاي مباشرة.')+'<div id="msgslot"></div></section>';
@@ -435,7 +447,7 @@ function render(){
  const mrow=(m,past)=>{const d=rd(m.date);return '<div class="m"><div class="dt"><b class="num">'+d.getUTCDate()+'</b><span>'+MON[d.getUTCMonth()]+'</span></div><div class="vs">'+(m.team==='por'?'البرتغال':'النصر')+' ضد '+esc(tn(m.opp))+'<small>'+esc(LG[m.league]||m.leagueName||'')+' · '+WD[d.getUTCDay()]+' '+hm(m.date)+' · '+(m.home==1?'على أرضه':m.home==2?'أرض محايدة':'خارج أرضه')+'</small></div>'+
   (past?'<div style="text-align:center"><div class="sc num">'+m.us+'–'+m.them+'</div>'+(m.nums&&m.nums.length?'<span class="pill g">الهدف '+m.nums.join('، ')+'</span>':'<span class="pill">ما سجل</span>')+'</div>':'<span class="pill'+(m.home==1?' h':'')+'">'+(m.home==1?'على أرضه':m.home==2?'محايد':'خارج أرضه')+'</span>')+'</div>'};
  const lastG=g.last;
- hs+=head('goals','الأهداف','الأهداف <em>والمباريات</em>','كل شي هنا يتحدث تلقائياً من ESPN. السيرفر يشيك كل دقيقة وقت المباريات، والهدف ينحسب بعد ما يثبت 3 دقايق (عشان الـ VAR).')+
+ hg+=head('goals','الأهداف','الأهداف <em>والمباريات</em>','كل شي هنا يتحدث تلقائياً من ESPN. السيرفر يشيك كل دقيقة وقت المباريات، والهدف ينحسب بعد ما يثبت 3 دقايق (عشان الـ VAR).')+
   '<div class="grid two">'+
   card('المباراة الحين',live?'فيه مباراة شغالة أو قريبة، والسيرفر يتابعها كل دقيقة.':'ما فيه مباراة الحين. السيرفر يبدأ يتابع قبل كل مباراة بـ 5 دقايق.',
    '<div class="status'+(live?'':' off')+'"><i></i>'+(live?'يتابع مباراة الحين':'بانتظار المباراة الجاية')+'</div>'+
@@ -463,11 +475,12 @@ function render(){
    ['زياراتك أنت','وأنت مسجل دخول في اللوحة، زياراتك للموقع ما تنحسب عشان ما تخرب الأرقام.'],
    ['التحديث','الصفحة تحدّث نفسها كل دقيقة. التفاصيل (الدولة، الجهاز…) تنجمع من '+esc(v.statsSince?isoDay(v.statsSince):'اليوم')+'.']]
    .map(([t,p])=>'<div><h4>'+t+'</h4><p>'+p+'</p></div>').join('')+'</div></section>';
- h='<div class="tab" data-tab="visits">'+hv+'</div><div class="tab" data-tab="bot">'+hb+'</div><div class="tab" data-tab="site">'+hs+'</div>'+
+ h='<div class="tab" data-tab="visits">'+hv+'</div><div class="tab" data-tab="bot">'+hb+'</div><div class="tab" data-tab="goals">'+hg+'</div><div class="tab" data-tab="site">'+hs+'</div>'+
   '<footer>لوحة خاصة، محركات البحث ما تشوفها · CR7 Goals</footer>';
  document.getElementById('body').innerHTML=h;
  hookDaily(ds);
  mountCtl(b,g);
+ mountClips(b,g);
  mountMsg(b.settings,g);
  document.getElementById('upd').textContent='آخر تحديث '+hm(Date.now());
  setTab(tab,false);
@@ -573,6 +586,63 @@ function mountCtl(b,g){
  $('clive').textContent=lv?(lv.us+'–'+lv.them+' '+(lv.clock||'')):'لا';
  $('cnext').textContent=nx&&nx.date?dayName(nx.date)+' '+hm(nx.date):'-';
  ctlEl._cnt();
+}
+/* ---------- goal videos ---------- */
+let clipEl=null,clipLo=982;
+function mountClips(b,g){
+ const slot=document.getElementById('slotD');if(!slot)return;
+ const C=b.clips||{},M=b.matches||{},info={};
+ (M.past||[]).concat(M.live||[]).forEach(m=>(m.nums||[]).forEach(n=>{info[n]=m}));
+ if(!clipEl){
+  clipEl=document.createElement('div');clipEl.className='card wide clips';
+  clipEl.innerHTML='<div class="ch"><h3>'+I.ball+'رابط اليوتيوب والثانية</h3><span class="tag" id="clcnt"></span></div>'+
+   '<p class="hint">الصق رابط الفيديو، واكتب الثانية اللي يبدأ فيها الهدف (مثل 83 أو 1:23). لو الرابط فيه ‎?t=‎ وخليت الثانية فاضية، آخذها من الرابط. امسح الرابط واحفظ عشان تشيل فيديو هدف. بالموقع، كرت الهدف في «آخر عشرة أهداف» يفتح الفيديو على الثانية هذي.</p>'+
+   '<div class="clist"></div><div class="mact"><button class="btn ghost" data-c="more">أضف خانة لهدف أقدم</button></div>';
+  clipEl.addEventListener('input',e=>{const r=e.target.closest('.crow');if(r){r.dataset.dirty='1';r.querySelector('.mst').textContent=''}});
+  clipEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.crow input')){e.preventDefault();e.target.closest('.crow').querySelector('[data-c=save]').click()}});
+  clipEl.addEventListener('click',e=>{
+   const btn=e.target.closest('[data-c]');if(!btn)return;
+   if(btn.dataset.c==='more'){clipLo--;drawClips();const l=clipEl.querySelector('.clist').lastElementChild;l&&l.querySelector('.cu').focus();return}
+   if(btn.dataset.c!=='save')return;
+   const r=btn.closest('.crow'),n=+r.dataset.n,st=r.querySelector('.mst');
+   st.textContent='لحظة…';st.className='mst ok';btn.disabled=true;
+   fetch('/admin/action',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'clip',n,url:r.querySelector('.cu').value,sec:r.querySelector('.cs').value})})
+    .then(x=>{if(x.status===401){location.reload();throw 0}if(!x.ok)throw 0;return x.json()})
+    .then(x=>{st.textContent=(x.ok?'✓ ':'')+x.msg;st.className='mst '+(x.ok?'ok':'bad');
+     if(x.ok){if(x.clip)clipEl._C[n]=x.clip;else delete clipEl._C[n];delete r.dataset.dirty;fillRow(r,true)}})
+    .catch(()=>{st.textContent='ما مشى، جرّب مرة ثانية';st.className='mst bad'})
+    .finally(()=>{btn.disabled=false});
+  });
+ }
+ clipEl._C=Object.assign({},C);clipEl._info=info;clipEl._g=g;
+ drawClips();
+ if(!clipEl._w){clipEl._w=document.createElement('div');clipEl._w.className='grid ctl';clipEl._w.appendChild(clipEl)}
+ slot.appendChild(clipEl._w);
+}
+function fillRow(r,force){
+ const n=+r.dataset.n,c=clipEl._C[n],m=clipEl._info[n],g=clipEl._g;
+ if(force||!r.dataset.dirty){r.querySelector('.cu').value=c?'https://youtu.be/'+c[0]:'';r.querySelector('.cs').value=c?String(c[1]):''}
+ r.classList.toggle('has',!!c);
+ const a=r.querySelector('.ctry');a.hidden=!c;if(c)a.href='https://www.youtube.com/watch?v='+c[0]+'&t='+c[1]+'s';
+ r.querySelector('.cm').innerHTML=m?'<b>'+(m.team==='por'?'البرتغال':'النصر')+' ضد '+esc(m.opp)+'</b>'+esc(dayName(m.date)):(n===g.total?'<b>آخر هدف</b>':n>g.total?'<b>بعد العدد الحالي</b>':'');
+}
+function drawClips(){
+ const C=clipEl._C,g=clipEl._g,list=clipEl.querySelector('.clist'),keys=Object.keys(C).map(Number);
+ const hi=Math.max(g.total,...keys),lo=Math.min(clipLo,hi,...keys),want=[];
+ for(let n=hi;n>=lo;n--)want.push(n);
+ const have=new Map([...list.children].map(r=>[+r.dataset.n,r]));
+ have.forEach((r,n)=>{if(n>hi||n<lo)r.remove()});
+ let prev=null;
+ want.forEach(n=>{let r=have.get(n);
+  if(!r){r=document.createElement('div');r.className='crow';r.dataset.n=n;
+   r.innerHTML='<div class="cn num">'+n+'</div><div class="cm"></div>'+
+    '<input class="cu" type="url" dir="ltr" maxlength="300" placeholder="https://youtu.be/…" aria-label="رابط فيديو الهدف '+n+'">'+
+    '<input class="cs" type="text" dir="ltr" inputmode="numeric" maxlength="10" placeholder="الثانية: 83 أو 1:23" aria-label="ثانية الهدف '+n+'">'+
+    '<button class="btn pri" data-c="save">احفظ</button><a class="btn ghost ctry" target="_blank" rel="noopener" hidden>جرّب ▶</a><span class="mst"></span>';
+   if(prev)prev.after(r);else list.prepend(r)}
+  fillRow(r,false);prev=r});
+ const done=want.filter(n=>C[n]).length;
+ clipEl.querySelector('#clcnt').textContent=done+' من '+want.length+' فيها فيديو';
 }
 /* ---------- goal message editor ---------- */
 let msgEl=null;

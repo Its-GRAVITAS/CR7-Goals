@@ -165,10 +165,17 @@ const GL=[
 const GH={rf:'Right-foot finish',lf:'Left-foot finish',hd:'Header',pen:'Penalty'},ltUl=document.getElementById('lt');
 ltDraw=M=>{const k=new Set(GL.map(g=>g[0])),add=[];((M&&M.past)||[]).forEach(m=>(m.nums||[]).forEach(n=>{if(!k.has(n)&&n>GL[0][0]){k.add(n);add.push([n,m.date.slice(0,10),m.opp,m.home,m.us,m.them,0,'',m.league,null,m.team])}}));
  const all=[...add,...GL].sort((a,b)=>b[0]-a[0]).slice(0,10);
+ const CV=(M&&M.clips)||{};
  ltUl.innerHTML=all.map((g,i)=>{const[n,dt,o,h,us,th,mn,hw,lg,as,tm]=g,me=tm=='por'?'Portugal':'Al Nassr',d=new Date(dt+'T12:00Z'),ds=d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear();
   const q=encodeURIComponent(`Cristiano Ronaldo goal ${me} vs ${o} ${d.getUTCDate()} ${MONL[d.getUTCMonth()]} ${d.getUTCFullYear()}`);
   const ft=as==null?`<i>Result</i>${us>th?'Win':us<th?'Loss':'Draw'} ${us}–${th}`:hw=='pen'?'<i>Assist</i>From the spot':as?`<i>Assist</i>${as}`:'<i>Assist</i>Unassisted';
-  return `<li><a class="vid lg" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener" aria-label="Find goal ${n} on YouTube"><span class="rec">${i?ds.replace(/ \d{4}$/,''):'Latest'}</span><span class="rk">${String(i+1).padStart(2,'0')}</span><span class="pl"></span><span class="yr">${n}</span></a><div class="icb"><h4>${GH[hw]||'Goal '+n}</h4><div class="m"><b>${h==0?`${o} ${th}–${us} ${me}`:`${me} ${us}–${th} ${o}`}</b></div><div class="c">${LG[lg]||lg} · ${ds}${mn?` · ${mn}'`:''}</div><div class="fx2">${ft}</div></div></li>`}).join('');
+  const cv=CV[n];
+  return `<li><a class="vid lg" href="${cv?`https://www.youtube.com/watch?v=${cv[0]}&t=${cv[1]}s`:`https://www.youtube.com/results?search_query=${q}`}" target="_blank" rel="noopener"${cv?` data-v="${cv[0]}" data-s="${cv[1]}" aria-label="Watch goal ${n}"`:` aria-label="Find goal ${n} on YouTube"`}>${cv?`<img class="on" src="https://i.ytimg.com/vi/${cv[0]}/mqdefault.jpg" alt="" loading="lazy" decoding="async">`:''}<span class="rec">${i?ds.replace(/ \d{4}$/,''):'Latest'}</span><span class="rk">${String(i+1).padStart(2,'0')}</span><span class="pl"></span><span class="yr">${n}</span></a><div class="icb"><h4>${GH[hw]||'Goal '+n}</h4><div class="m"><b>${h==0?`${o} ${th}–${us} ${me}`:`${me} ${us}–${th} ${o}`}</b></div><div class="c">${LG[lg]||lg} · ${ds}${mn?` · ${mn}'`:''}</div><div class="fx2">${ft}</div></div></li>`}).join('');
+ // A goal with a saved video (set in admin) opens it in the player at the goal's second.
+ ltUl.querySelectorAll('a[data-v]').forEach(v=>v.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();lastV=v;const id=v.dataset.v,st=+v.dataset.s||0,li=v.closest('li'),t=li.querySelector('h4').textContent;
+  lbf.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&start=${st}" title="${t}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  document.getElementById('lbt').textContent=t;document.getElementById('lbm').textContent=li.querySelector('.m').textContent+' · '+li.querySelector('.c').textContent;document.getElementById('lba').href=v.href;
+  lb.classList.add('open');document.body.style.overflow='hidden';lb.querySelector('.x').focus()});
  ltUl.dispatchEvent(new Event('scroll'))};
 ltDraw(lastM);car(ltUl,document.getElementById('ltp'),document.getElementById('ltn'));
 const lb=document.getElementById('lb'),lbf=document.getElementById('lbf');let lastV=null;

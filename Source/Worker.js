@@ -232,6 +232,7 @@ export class Goals extends DurableObject {
       scheduleAt: this.kv("schedule")?.at || null,
       banner: this.kv("banner", { on: false, ar: "", en: "" }),
       showVisits: this.kv("showVisits", true) !== false,
+      clips: this.kv("clips", {}),
       log: this.sql.exec("SELECT t, msg FROM log ORDER BY t DESC LIMIT 30").toArray(),
       matches: this.matchesData(),
     };
@@ -395,6 +396,28 @@ export class Goals extends DurableObject {
       this.log(`banner ${b.on ? "on" : "off"}`);
       return { ok: true, msg: b.on ? "الإعلان ظاهر الحين في أعلى الموقع" : "الإعلان مخفي من الموقع" };
     }
+    if (t === "clip") {
+      // A goal's video: YouTube link + the second the goal happens. Empty link clears it.
+      const n = Math.floor(+a.n);
+      if (!(n >= 1 && n <= 2000)) return { ok: false, msg: "رقم الهدف غلط" };
+      const clips = this.kv("clips", {});
+      const raw = String(a.url || "").trim();
+      if (!raw) {
+        delete clips[n];
+        this.setKv("clips", clips);
+        this.log(`clip ${n} cleared`);
+        return { ok: true, msg: `انمسح فيديو الهدف ${n}` };
+      }
+      const id = ytId(raw);
+      if (!id) return { ok: false, msg: "ما عرفت الرابط. حط رابط يوتيوب (youtube.com أو youtu.be)" };
+      let sec = parseSec(a.sec);
+      if (sec == null) sec = parseSec(ytT(raw));
+      if (sec == null) sec = 0;
+      clips[n] = [id, sec];
+      this.setKv("clips", clips);
+      this.log(`clip ${n} = ${id} @${sec}s`);
+      return { ok: true, msg: `انحفظ: الهدف ${n} من الثانية ${sec}`, clip: clips[n] };
+    }
     if (t === "visits") {
       const on = !!a.on;
       this.setKv("showVisits", on);
@@ -535,7 +558,7 @@ export class Goals extends DurableObject {
     const liveIds = new Set(live.map((l) => l.id));
     const playing = live.filter((l) => l.state !== "post");
     const playingIds = new Set(playing.map((l) => l.id));
-    return { at: sc.at, live: playing, next: next.filter((m) => !liveIds.has(m.id)), past: past.filter((m) => !playingIds.has(m.id)) };
+    return { at: sc.at, live: playing, next: next.filter((m) => !liveIds.has(m.id)), past: past.filter((m) => !playingIds.has(m.id)), clips: this.kv("clips", {}) };
   }
 
   pageData() { const b = this.kv("banner"); return { s: this.status(), m: this.matchesData(), b: b?.on ? b : null, v: this.kv("showVisits", true) !== false }; }
@@ -689,6 +712,25 @@ export function parseMatch(board, eventId) {
 }
 
 // Puts the live figures into the HTML so the page never shows a stale number.
+// YouTube video id from a watch, youtu.be, shorts, embed or live link (or a bare id).
+function ytId(u) {
+  if (/^[\w-]{11}$/.test(u)) return u;
+  const m = u.match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+// The t= / start= value of a YouTube link (e.g. 83, 83s, 1m23s).
+function ytT(u) { const m = u.match(/[?&#](?:t|start)=([\dhms]+)/); return m ? m[1] : null; }
+// Seconds from 83, "1:23", "1:02:03" or "1m23s".
+function parseSec(x) {
+  const v = String(x ?? "").trim();
+  if (!v) return null;
+  if (/^\d+$/.test(v)) return +v;
+  if (/^\d+(:\d{1,2}){1,2}$/.test(v)) return v.split(":").reduce((a, b) => a * 60 + +b, 0);
+  const m = v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
+  if (m && (m[1] || m[2] || m[3])) return (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+  return null;
+}
+
 function livePage(res, s, ar, m, b, v = true) {
   const left = Math.max(0, 1000 - s.total), pct = (Math.min(1000, s.total) / 10).toFixed(1);
   const text = {
