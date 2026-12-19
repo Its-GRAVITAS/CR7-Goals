@@ -36,7 +36,8 @@ const LIC={goal:'⚽',pen:'⚽',og:'⚽',yellow:'🟨',red:'🟥'};
 const liveCard=m=>{const me=m.team=='por'?'Portugal':'Al Nassr',ht=/HT|Half/i.test(m.clock),ft=m.state=='post',clk=ft?'Full time':ht?'Half time':m.state=='pre'?'Starting soon':(m.clock||'').replace(/'.*$/,"'");
  const ev=(m.events||[]).slice(-3).reverse().map(e=>`<span class="lev${e.cr7?' cr7':''}"><i>${LIC[e.kind]||''}</i>${e.cr7?'Ronaldo':e.who||(e.kind=='yellow'?'Yellow card':e.kind=='red'?'Red card':'Goal')}${e.kind=='pen'?' (pen)':e.kind=='og'?' (OG)':''}<b>${e.min}</b></span>`).join('');
  return `<li class="live"><div class="lhd"><span class="ldot">${ft?'Final score':'Live'}</span><span class="lclk">${clk}</span></div><div class="lsc">${m.home==0?`<span>${m.opp}</span><b class="d">${m.them}–${m.us}</b><span>${me}</span>`:`<span>${me}</span><b class="d">${m.us}–${m.them}</b><span>${m.opp}</span>`}</div><div class="levs">${ev||'<span class="lev none">No goals yet</span>'}</div><small class="lcp">${comp(m)}</small></li>`};
-const useM=M=>{if(!M)return;
+var ltDraw=null;
+const useM=M=>{if(!M)return;ltDraw&&ltDraw(M);
  if(M.next&&M.next.length){drawFx(M.next.map(m=>[...rd(m.date).slice(0,2),m.opp,comp(m),m.home]));
   if(M.next.some(m=>m.team=='por'))document.getElementById('fxs').textContent="Al Nassr and Portugal's upcoming matches";
   document.getElementById('fxn1').textContent='Schedule updates automatically from ESPN. Dates can change.'}
@@ -149,6 +150,27 @@ const car=(ul,pv,nx)=>{const st=()=>sg*(ul.querySelector('li').getBoundingClient
  const up=()=>{const m=ul.scrollWidth-ul.clientWidth,x=Math.abs(ul.scrollLeft);pv.disabled=x<4;nx.disabled=x>m-4;ul.classList.toggle('end',x>m-4)};
  ul.addEventListener('scroll',up,{passive:true});addEventListener('resize',up);up()};
 car(tUl,document.getElementById('trp'),document.getElementById('trn'));
+// Last ten goals: [goal no, date, opponent, home, us, them, minute, how, league, assist]. Newer goals from ESPN (window.CR7M past) are added on top automatically.
+const GL=[
+[991,'2026-12-16','Al Fayha',0,4,2,82,'lf','ksa.1','Samú Costa'],
+[990,'2026-12-16','Al Fayha',0,4,2,66,'hd','ksa.1','Nawaf Boushal'],
+[989,'2026-12-12','Al Shabab',1,2,1,58,'rf','ksa.1','João Félix'],
+[988,'2026-12-04','Al Qadsiah',1,1,0,61,'hd','ksa.1','João Félix'],
+[987,'2026-11-24','Al Sadd',1,2,1,13,'pen','afc.champions',''],
+[986,'2026-11-20','Al Ahli',0,1,3,14,'rf','ksa.1','Samú Costa'],
+[985,'2026-10-29','Al Kholood',1,5,3,81,'rf','ksa.1','Sadio Mané'],
+[984,'2026-10-29','Al Kholood',1,5,3,72,'hd','ksa.1','João Félix'],
+[983,'2026-10-29','Al Kholood',1,5,3,66,'lf','ksa.1','João Félix'],
+[982,'2026-10-23','Al Faisaly',0,3,1,49,'hd','ksa.1','João Félix']];
+const GH={rf:'Right-foot finish',lf:'Left-foot finish',hd:'Header',pen:'Penalty'},ltUl=document.getElementById('lt');
+ltDraw=M=>{const k=new Set(GL.map(g=>g[0])),add=[];((M&&M.past)||[]).forEach(m=>(m.nums||[]).forEach(n=>{if(!k.has(n)&&n>GL[0][0]){k.add(n);add.push([n,m.date.slice(0,10),m.opp,m.home,m.us,m.them,0,'',m.league,null,m.team])}}));
+ const all=[...add,...GL].sort((a,b)=>b[0]-a[0]).slice(0,10);
+ ltUl.innerHTML=all.map((g,i)=>{const[n,dt,o,h,us,th,mn,hw,lg,as,tm]=g,me=tm=='por'?'Portugal':'Al Nassr',d=new Date(dt+'T12:00Z'),ds=d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear();
+  const q=encodeURIComponent(`Cristiano Ronaldo goal ${me} vs ${o} ${d.getUTCDate()} ${MONL[d.getUTCMonth()]} ${d.getUTCFullYear()}`);
+  const ft=as==null?`<i>Result</i>${us>th?'Win':us<th?'Loss':'Draw'} ${us}–${th}`:hw=='pen'?'<i>Assist</i>From the spot':as?`<i>Assist</i>${as}`:'<i>Assist</i>Unassisted';
+  return `<li><a class="vid lg" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener" aria-label="Find goal ${n} on YouTube"><span class="rec">${i?ds.replace(/ \d{4}$/,''):'Latest'}</span><span class="rk">${String(i+1).padStart(2,'0')}</span><span class="pl"></span><span class="yr">${n}</span></a><div class="icb"><h4>${GH[hw]||'Goal '+n}</h4><div class="m"><b>${h==0?`${o} ${th}–${us} ${me}`:`${me} ${us}–${th} ${o}`}</b></div><div class="c">${LG[lg]||lg} · ${ds}${mn?` · ${mn}'`:''}</div><div class="fx2">${ft}</div></div></li>`}).join('');
+ ltUl.dispatchEvent(new Event('scroll'))};
+ltDraw(lastM);car(ltUl,document.getElementById('ltp'),document.getElementById('ltn'));
 const lb=document.getElementById('lb'),lbf=document.getElementById('lbf');let lastV=null;
 const lbClose=()=>{lb.classList.remove('open');lbf.innerHTML='';document.body.style.overflow='';lastV&&lastV.focus()};
 vids.forEach((v,i)=>v.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();v.click()}});

@@ -38,7 +38,8 @@ const LIC={goal:'⚽',pen:'⚽',og:'⚽',yellow:'🟨',red:'🟥'};
 const liveCard=m=>{const me=m.team=='por'?'البرتغال':'النصر',o=tn(m.opp),ht=/HT|Half/i.test(m.clock),ft=m.state=='post',clk=ft?'انتهت':ht?'استراحة':m.state=='pre'?'تبدأ قريباً':(m.clock||'').replace(/'.*$/,"'");
  const ev=(m.events||[]).slice(-3).reverse().map(e=>`<span class="lev${e.cr7?' cr7':''}"><i>${LIC[e.kind]||''}</i>${e.cr7?'رونالدو':e.who||(e.kind=='yellow'?'بطاقة صفراء':e.kind=='red'?'بطاقة حمراء':'هدف')}${e.kind=='pen'?' (ركلة جزاء)':e.kind=='og'?' (عكسي)':''}<b>${e.min}</b></span>`).join('');
  return `<li class="live"><div class="lhd"><span class="ldot">${ft?'النتيجة النهائية':'مباشر'}</span><span class="lclk">${clk}</span></div><div class="lsc"><span>${me}</span><b class="d">${m.them}–${m.us}</b><span>${o}</span></div><div class="levs">${ev||'<span class="lev none">ما فيه أهداف للحين</span>'}</div><small class="lcp">${comp(m)}</small></li>`};
-const useM=M=>{if(!M)return;
+var ltDraw=null;
+const useM=M=>{if(!M)return;ltDraw&&ltDraw(M);
  if(M.next&&M.next.length){drawFx(M.next.map(m=>[...rd(m.date),tn(m.opp),comp(m),m.home]));
   if(M.next.some(m=>m.team=='por'))document.getElementById('fxs').textContent='مباريات النصر والبرتغال القادمة';
   document.getElementById('fxn1').textContent='المواعيد تتحدث تلقائياً من ESPN، وقد تتغيّر.'}
@@ -151,6 +152,27 @@ const car=(ul,pv,nx)=>{const st=()=>sg*(ul.querySelector('li').getBoundingClient
  const up=()=>{const m=ul.scrollWidth-ul.clientWidth,x=Math.abs(ul.scrollLeft);pv.disabled=x<4;nx.disabled=x>m-4;ul.classList.toggle('end',x>m-4)};
  ul.addEventListener('scroll',up,{passive:true});addEventListener('resize',up);up()};
 car(tUl,document.getElementById('trp'),document.getElementById('trn'));
+// آخر عشرة أهداف: [رقم الهدف، التاريخ، الخصم، أرض النصر، له، عليه، الدقيقة، الطريقة، البطولة، الصانع]. الأهداف الأحدث من ESPN تضاف فوقها تلقائياً.
+const GL=[
+[991,'2026-12-16','Al Fayha',0,4,2,82,'lf','ksa.1','Samú Costa'],
+[990,'2026-12-16','Al Fayha',0,4,2,66,'hd','ksa.1','Nawaf Boushal'],
+[989,'2026-12-12','Al Shabab',1,2,1,58,'rf','ksa.1','João Félix'],
+[988,'2026-12-04','Al Qadsiah',1,1,0,61,'hd','ksa.1','João Félix'],
+[987,'2026-11-24','Al Sadd',1,2,1,13,'pen','afc.champions',''],
+[986,'2026-11-20','Al Ahli',0,1,3,14,'rf','ksa.1','Samú Costa'],
+[985,'2026-10-29','Al Kholood',1,5,3,81,'rf','ksa.1','Sadio Mané'],
+[984,'2026-10-29','Al Kholood',1,5,3,72,'hd','ksa.1','João Félix'],
+[983,'2026-10-29','Al Kholood',1,5,3,66,'lf','ksa.1','João Félix'],
+[982,'2026-10-23','Al Faisaly',0,3,1,49,'hd','ksa.1','João Félix']];
+const GH={rf:'تسديدة بالقدم اليمنى',lf:'تسديدة بالقدم اليسرى',hd:'ضربة رأس',pen:'ركلة جزاء'},ltUl=document.getElementById('lt');
+ltDraw=M=>{const k=new Set(GL.map(g=>g[0])),add=[];((M&&M.past)||[]).forEach(m=>(m.nums||[]).forEach(n=>{if(!k.has(n)&&n>GL[0][0]){k.add(n);add.push([n,m.date.slice(0,10),m.opp,m.home,m.us,m.them,0,'',m.league,null,m.team])}}));
+ const all=[...add,...GL].sort((a,b)=>b[0]-a[0]).slice(0,10);
+ ltUl.innerHTML=all.map((g,i)=>{const[n,dt,oe,h,us,th,mn,hw,lg,as,tm]=g,o=tn(oe),me=tm=='por'?'البرتغال':'النصر',d=new Date(dt+'T12:00Z'),ds=d.getUTCDate()+' '+MON[d.getUTCMonth()]+' '+d.getUTCFullYear();
+  const q=encodeURIComponent(`هدف رونالدو ${me} ${o} ${ds}`);
+  const ft=as==null?`<i>النتيجة</i>${us>th?'فوز':us<th?'خسارة':'تعادل'} ${us}–${th}`:hw=='pen'?'<i>الصناعة</i>من نقطة الجزاء':as?`<i>صناعة</i>${as}`:'<i>الصناعة</i>مجهود فردي';
+  return `<li><a class="vid lg" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener" aria-label="ابحث عن الهدف ${n} في يوتيوب"><span class="rec">${i?ds.replace(/ \d{4}$/,''):'الأحدث'}</span><span class="rk">${String(i+1).padStart(2,'0')}</span><span class="pl"></span><span class="yr">${n}</span></a><div class="icb"><h4>${GH[hw]||'الهدف '+n}</h4><div class="m"><b>${h==0?`${o} ${th}–${us} ${me}`:`${me} ${us}–${th} ${o}`}</b></div><div class="c">${LG[lg]||lg} · ${ds}${mn?` · الدقيقة ${mn}`:''}</div><div class="fx2">${ft}</div></div></li>`}).join('');
+ ltUl.dispatchEvent(new Event('scroll'))};
+ltDraw(lastM);car(ltUl,document.getElementById('ltp'),document.getElementById('ltn'));
 const lb=document.getElementById('lb'),lbf=document.getElementById('lbf');let lastV=null;
 const lbClose=()=>{lb.classList.remove('open');lbf.innerHTML='';document.body.style.overflow='';lastV&&lastV.focus()};
 vids.forEach((v,i)=>v.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();v.click()}});

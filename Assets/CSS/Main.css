@@ -112,6 +112,8 @@ h2{font-family:"Big Shoulders Display","Noto Sans Arabic",Impact,sans-serif;font
 @media(max-width:1000px){.ic li{flex-basis:calc((100% - 60px)/2.2)}}
 @media(max-width:560px){.ic li{flex-basis:84%}.arr{display:none}.vid{max-height:none}}
 
+#latest10{padding:clamp(40px,7vh,96px) 0;min-height:100svh;display:flex;align-items:center}#latest10>.wrap{width:100%}
+.vid.lg{text-decoration:none;background:radial-gradient(90% 120% at 100% 0,rgba(252,209,22,.22),transparent 55%),radial-gradient(120% 120% at 0 100%,#3a0a0f,#0b0a09 65%)}.vid.lg .yr{font-size:clamp(44px,8vh,72px)}
 #trophies{padding:clamp(40px,7vh,96px) 0;min-height:100svh;display:flex;align-items:center}#trophies>.wrap{width:100%}
 .tr li:first-child{border-color:var(--line);box-shadow:none}.tr li:first-child .icb{background:none}
 .tr li:hover{border-color:rgba(214,170,80,.55)}
