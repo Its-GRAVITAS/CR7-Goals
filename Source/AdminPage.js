@@ -402,7 +402,7 @@ function render(){
   '</div></section>';
  /* control panel + goal message editor (kept across refreshes) */
  hs+=head('snum','التحكم','الأرقام <em>والأهداف</em>','العدد اللي يطلع للناس في الموقع، وإضافة أو إلغاء هدف بنفسك. أي زر يرسل رسائل للمشتركين يسألك قبل.')+'<div id="slotA"></div></section>';
- hs+=head('sweb','الموقع','الموقع <em>والإعلانات</em>','الشريط الأحمر اللي فوق الموقع، وتحديث المباريات من ESPN، وروابط سريعة.')+'<div id="slotB"></div></section>';
+ hs+=head('sweb','الموقع','الموقع <em>والإعلانات</em>','الشريط الأحمر اللي فوق الموقع، وإظهار أو إخفاء عداد الزوار، وتحديث المباريات من ESPN، وروابط سريعة.')+'<div id="slotB"></div></section>';
  hb+=head('bctl','التحكم','التحكم <em>بالبوت</em>','إيقاف التنبيهات مؤقتاً، والرسائل المعلّقة، ورسالة جماعية لكل المشتركين.')+'<div id="slotC"></div></section>';
  hb+=head('msg','التحكم','رسالة <em>الهدف</em>','عدّل نص رسالة الهدف ورسالة إلغاء الهدف اللي تنرسل للمشتركين، وكم ينتظر السيرفر قبل ما يرسل. التغيير يمشي على الهدف الجاي مباشرة.')+'<div id="msgslot"></div></section>';
  /* visitors */
@@ -506,13 +506,16 @@ function mountCtl(b,g){
    '<div class="card"><div class="ch"><h3>'+I.flag+'إعلان أعلى الموقع</h3><span class="tag" id="cbst"></span></div><p class="hint">شريط أحمر صغير يطلع فوق كل صفحات الموقع، مثل «مباراة النصر الليلة 8:00». العربي يطلع بالصفحة العربية والإنجليزي بالإنجليزية.</p>'+
    '<div class="fgrid one">'+fld('cbar','النص العربي','text','maxlength="200" dir="rtl"')+fld('cben','النص الإنجليزي','text','maxlength="200" dir="ltr"')+'</div>'+
    '<div class="mact"><button class="btn pri" data-a="banner1">اعرضه بالموقع</button><button class="btn ghost" data-a="banner0">أخفِه</button><span class="mst" data-st></span></div></div>'+
+   /* visitor counter */
+   '<div class="card"><div class="ch"><h3>'+I.globe+'عداد الزوار بالموقع</h3><span class="tag" id="cvst"></span></div><p class="hint">السطر الصغير تحت بالموقع اللي يقول كم زائر اليوم وكم زائر إجمالاً. لو أخفيته، الزيارات تنحسب عادي وتشوفها هنا في تبويب الزيارات، بس ما تطلع للناس.</p>'+
+   '<div class="mact"><button class="btn pri" data-a="visits1">أظهره بالموقع</button><button class="btn ghost" data-a="visits0">أخفِه</button><span class="mst" data-st></span></div></div>'+
    /* site / espn */
    '<div class="card"><div class="ch"><h3>'+I.globe+'الموقع والمباريات</h3><span class="tag">ESPN</span></div><p class="hint">جدول المباريات والنتائج يتحدث لحاله كل 3 ساعات وبعد كل مباراة. لو تبغاه يتحدث الحين اضغط الزر.</p>'+
    '<div class="facts"><div><b id="csched" style="font-size:15px">-</b><span>آخر تحديث للجدول</span></div><div><b id="clive" style="font-size:15px">-</b><span>مباراة مباشرة</span></div><div><b id="cnext" style="font-size:15px">-</b><span>المباراة الجاية</span></div></div>'+
    '<div class="mact"><button class="btn" data-a="refresh">حدّث المباريات الحين</button><span class="mst" data-st></span></div>'+
    '<div class="links"><a class="btn" href="/" target="_blank" rel="noopener">الموقع الإنجليزي ↗</a><a class="btn" href="/ar" target="_blank" rel="noopener">الموقع العربي ↗</a><a class="btn" href="https://v2.cr7-goals.com/ar" target="_blank" rel="noopener">نسخة v2 ↗</a><a class="btn" href="https://t.me/CR7roadto1000Bot" target="_blank" rel="noopener">البوت ↗</a></div></div>';
   const cards=[...ctlEl.children],mk=ix=>{const d=document.createElement('div');d.className='grid two ctl';ix.forEach(i=>d.appendChild(cards[i]));return d};
-  ctlEl._grids={slotA:mk([0,1]),slotB:mk([4,5]),slotC:mk([2,3])};put();
+  ctlEl._grids={slotA:mk([0,1]),slotB:mk([4,5,6]),slotC:mk([2,3])};put();
   const $=id=>document.getElementById(id);
   let team='nas',lang='all';
   ctlEl._fill=()=>{const G=ctlEl._g;$('ctot').value=G.total;$('cpor').value=G.por;$('cnas').value=G.nas;$('casof').value=G.asof||today()};
@@ -548,6 +551,8 @@ function mountCtl(b,g){
     return act(btn,{type:'broadcast',text,lang},'ترسل هالرسالة لـ '+f(cnt())+' مشترك؟\\nما تقدر ترجّعها بعد ما تنرسل.',()=>{$('cbtext').value=''})}
    if(a==='banner1')return act(btn,{type:'banner',on:true,ar:$('cbar').value,en:$('cben').value});
    if(a==='banner0')return act(btn,{type:'banner',on:false,ar:$('cbar').value,en:$('cben').value});
+   if(a==='visits1')return act(btn,{type:'visits',on:true});
+   if(a==='visits0')return act(btn,{type:'visits',on:false});
    if(a==='refresh')return act(btn,{type:'refresh'});
   };
   Object.values(ctlEl._grids).forEach(x=>x.addEventListener('click',onC));
@@ -562,6 +567,7 @@ function mountCtl(b,g){
  $('csubs').textContent=f(b.subscribers);$('cq').textContent=f(b.queued);
  const ds=S.delaySec??180,dl=DELAYS.find(d=>d[0]===ds);$('cdel').textContent=dl?dl[1]:ds+' ثانية';
  $('cbst').textContent=B.on?'ظاهر الحين':'مخفي';$('cbst').classList.toggle('on',!!B.on);
+ const sv=b.showVisits!==false;$('cvst').textContent=sv?'ظاهر الحين':'مخفي';$('cvst').classList.toggle('on',sv);
  const M=b.matches||{},lv=(M.live||[])[0],nx=(M.next||[])[0];
  $('csched').textContent=b.scheduleAt?dayName(b.scheduleAt)+' '+hm(b.scheduleAt):'-';
  $('clive').textContent=lv?(lv.us+'–'+lv.them+' '+(lv.clock||'')):'لا';

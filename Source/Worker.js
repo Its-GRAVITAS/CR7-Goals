@@ -231,6 +231,7 @@ export class Goals extends DurableObject {
       settings: { ...this.settings(), defaults: DEFAULT_TPL, defaultDelaySec: VAR_WAIT / 1000 },
       scheduleAt: this.kv("schedule")?.at || null,
       banner: this.kv("banner", { on: false, ar: "", en: "" }),
+      showVisits: this.kv("showVisits", true) !== false,
       log: this.sql.exec("SELECT t, msg FROM log ORDER BY t DESC LIMIT 30").toArray(),
       matches: this.matchesData(),
     };
@@ -394,6 +395,12 @@ export class Goals extends DurableObject {
       this.log(`banner ${b.on ? "on" : "off"}`);
       return { ok: true, msg: b.on ? "الإعلان ظاهر الحين في أعلى الموقع" : "الإعلان مخفي من الموقع" };
     }
+    if (t === "visits") {
+      const on = !!a.on;
+      this.setKv("showVisits", on);
+      this.log(`visitor counter ${on ? "shown" : "hidden"}`);
+      return { ok: true, msg: on ? "عداد الزوار ظاهر الحين تحت بالموقع" : "عداد الزوار مخفي من الموقع (الزيارات تنحسب عادي)" };
+    }
     if (t === "refresh") {
       this.setKv("schedAt", Date.now());
       await this.refreshFixtures().catch((e) => this.log("fixtures " + e));
@@ -531,7 +538,7 @@ export class Goals extends DurableObject {
     return { at: sc.at, live: playing, next: next.filter((m) => !liveIds.has(m.id)), past: past.filter((m) => !playingIds.has(m.id)) };
   }
 
-  pageData() { const b = this.kv("banner"); return { s: this.status(), m: this.matchesData(), b: b?.on ? b : null }; }
+  pageData() { const b = this.kv("banner"); return { s: this.status(), m: this.matchesData(), b: b?.on ? b : null, v: this.kv("showVisits", true) !== false }; }
 
   // Reads one match from the league scoreboard: Ronaldo's goals so far and whether it is over.
   async readMatch(m) {
@@ -682,7 +689,7 @@ export function parseMatch(board, eventId) {
 }
 
 // Puts the live figures into the HTML so the page never shows a stale number.
-function livePage(res, s, ar, m, b) {
+function livePage(res, s, ar, m, b, v = true) {
   const left = Math.max(0, 1000 - s.total), pct = (Math.min(1000, s.total) / 10).toFixed(1);
   const text = {
     total: String(s.total), left: String(left), pct, por: String(s.por), clubs: String(s.total - s.por),
@@ -696,6 +703,8 @@ function livePage(res, s, ar, m, b) {
     .on("#pin", { element(el) { el.setAttribute("style", `--p:${pct}%`); } })
     .on(".meter", { element(el) { el.setAttribute("aria-label", ar ? `${s.total} من 1000` : `${s.total} of 1000`); } });
   for (const k of Object.keys(text)) rw = rw.on(`[data-k="${k}"]`, set(k));
+  // Visitor counter switched off in admin: hide the footer line but keep counting visits.
+  if (!v) rw = rw.on("#visits", { element(el) { el.setAttribute("hidden", ""); el.setAttribute("style", "display:none"); } });
   const note = b && (ar ? b.ar || b.en : b.en || b.ar);
   if (note) {
     const safe = note.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -932,7 +941,7 @@ export default {
     const res = noindex(await env.ASSETS.fetch(request), live);
     if (request.method === "GET" && (res.headers.get("content-type") || "").includes("text/html") && res.status === 200) {
       const d = await goalsStub(env).pageData().catch(() => null);
-      if (d) return livePage(res, d.s, /\/ar(\.html)?$/.test(url.pathname), d.m, d.b);
+      if (d) return livePage(res, d.s, /\/ar(\.html)?$/.test(url.pathname), d.m, d.b, d.v);
     }
     return res;
   },
