@@ -314,3 +314,8 @@ html[dir=rtl] .hero>.tgw{direction:rtl}
 @media(prefers-reduced-motion:reduce){.tgi.bell svg{animation:none}}
 /* desktop hero: the title block never grows taller than the space above the alerts button, so tall/wide windows don't cut the top of "CR7 Scored"; equal space above the title and below the progress bar */
 @media(min-width:861px){.hero>.wrap:first-child .copy{padding:0;transform:none;margin-bottom:18px;--w1:min(clamp(258px,29vw,525px),calc((100svh - 254px - var(--nb))*.71))}}
+/* alerts button edge: one solid red all round (no background showing through the border), and the running light sits exactly on the border */
+.tg,.hero .tgw .tg{border-color:#a51d27;background-clip:padding-box}
+.tg:hover,.tg:focus-visible,.hero .tgw .tg:hover{border-color:#e01e2b}
+.tgb{inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px)}
+.tgb rect{x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 2px);stroke-width:2px}
