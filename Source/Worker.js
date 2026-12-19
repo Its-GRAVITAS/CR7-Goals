@@ -735,6 +735,7 @@ function livePage(res, s, ar, m, b, v = true) {
   const left = Math.max(0, 1000 - s.total), pct = (Math.min(1000, s.total) / 10).toFixed(1);
   const text = {
     total: String(s.total), left: String(left), pct, por: String(s.por), clubs: String(s.total - s.por),
+    nas: String(s.nas),
     "ar-n": arNoun(left), "en-n": enNoun(left), asof: dayText(s.asof, ar),
     "ar-left": left === 2 ? "هدفان متبقيان" : (left % 100 >= 3 && left % 100 <= 10) ? "أهداف متبقية" : left % 100 <= 2 ? "هدف متبقٍ" : "هدفاً متبقياً",
   };
@@ -743,6 +744,8 @@ function livePage(res, s, ar, m, b, v = true) {
     .on("head", { element(el) { el.append(`<script>window.CR7G=${JSON.stringify({ total: s.total, por: s.por, nas: s.nas })}${m ? `;window.CR7M=${JSON.stringify(m).replace(/</g, "\\u003c")}` : ""}</script>`, { html: true }); } })
     .on("#count", { element(el) { el.setAttribute("data-to", String(s.total)); el.setAttribute("data-t", String(s.total)); el.setInnerContent(String(s.total)); } })
     .on("#pin", { element(el) { el.setAttribute("style", `--p:${pct}%`); } })
+    // The live total leads the search title, so results show the current number.
+    .on("title", { element(el) { el.setInnerContent(ar ? `أهداف رونالدو: ${s.total} هدف الآن | كم هدف سجل كريستيانو؟ الطريق إلى 1000` : `Ronaldo Goals: ${s.total} | How Many Goals Has Ronaldo Scored? Live Counter to 1000`); } })
     .on(".meter", { element(el) { el.setAttribute("aria-label", ar ? `${s.total} من 1000` : `${s.total} of 1000`); } });
   for (const k of Object.keys(text)) rw = rw.on(`[data-k="${k}"]`, set(k));
   // Visitor counter switched off in admin: hide the footer line but keep counting visits.
@@ -981,6 +984,14 @@ export default {
         ? "User-agent: *\nAllow: /\n\nSitemap: https://cr7-goals.com/sitemap.xml\n"
         : "User-agent: *\nDisallow: /\n";
       return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });
+    }
+    // The sitemap's lastmod follows the date of the latest goal, so crawlers know the page changed.
+    if (url.pathname === "/sitemap.xml" && live) {
+      const [sm, d] = await Promise.all([env.ASSETS.fetch(request), goalsStub(env).pageData().catch(() => null)]);
+      const day = d?.s?.asof;
+      if (sm.status !== 200 || !/^\d{4}-\d{2}-\d{2}$/.test(day || "")) return sm;
+      const xml = (await sm.text()).replace(/<lastmod>[^<]*<\/lastmod>/g, `<lastmod>${day}</lastmod>`);
+      return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
     }
     const res = noindex(await env.ASSETS.fetch(request), live);
     if (request.method === "GET" && (res.headers.get("content-type") || "").includes("text/html") && res.status === 200) {

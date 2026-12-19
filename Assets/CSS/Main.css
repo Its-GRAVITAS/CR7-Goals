@@ -285,3 +285,18 @@ html[dir=rtl] .hero>.tgw{direction:rtl}
 @media(prefers-reduced-motion:reduce){.fx li.live::before{animation:none;background:#e01e2b}}
 /* desktop: photo and text fit above the alerts button, so the whole button shows on the first screen */
 @media(min-width:861px){.hero>.wrap:first-child{height:calc(100svh - 64px - 112px - var(--nb));min-height:520px}.hero>.wrap:first-child .photo{align-self:stretch;align-items:flex-end;min-height:0}.hero>.wrap:first-child .photo img{max-height:100%;width:auto;max-width:100%}.hero .copy{--w0:min(clamp(230px,26vw,470px),calc((100svh - 240px)*.64));--w1:min(clamp(258px,29vw,525px),calc((100svh - 240px)*.72))}}
+
+/* FAQ: folded questions, one card each, same look as the match cards */
+#faq .lead{margin-bottom:clamp(20px,3.5vh,40px)}
+.qa{display:grid;gap:12px;max-width:900px}
+.qa details{background:var(--card);border:1px solid var(--line);border-radius:18px;transition:border-color .2s}
+.qa details[open]{border-color:rgba(224,30,43,.45)}
+.qa summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;font-weight:600;font-size:18px;line-height:1.4}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"+";flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);color:var(--red);font-size:20px;font-weight:600;line-height:1;transition:transform .2s}
+.qa details[open] summary::after{transform:rotate(45deg)}
+.qa summary:focus-visible{outline:2px solid var(--red);outline-offset:2px;border-radius:18px}
+.qa p{margin:0;padding:0 22px 20px;color:var(--mute);font-size:16px;line-height:1.75}
+.qa p b{color:var(--ink)}
+.qa a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+@media(max-width:560px){.qa summary{font-size:16px;padding:16px 18px}.qa p{padding:0 18px 18px;font-size:15px}}
