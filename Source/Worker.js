@@ -750,7 +750,9 @@ function livePage(res, s, ar, m, b, v = true) {
   const note = b && (ar ? b.ar || b.en : b.en || b.ar);
   if (note) {
     const safe = note.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    rw = rw.on("body", { element(el) { el.prepend(`<div class="sitenote" role="status" style="position:relative;z-index:6;background:#e01e2b;color:#fff;text-align:center;font-weight:700;font-size:14px;line-height:1.5;padding:9px 16px">${safe}</div>`, { html: true }); } });
+    rw = rw.on("body", { element(el) { el.prepend(`<div class="sitenote" id="sitenote" role="status" style="position:relative;z-index:6;background:#e01e2b;color:#fff;text-align:center;font-weight:700;font-size:14px;line-height:1.5;padding:9px 16px">${safe}</div><script>(function(){var n=document.getElementById("sitenote"),r=document.documentElement,f=function(){r.style.setProperty("--nb",n.offsetHeight+"px")};f();addEventListener("resize",f)})()</script>`, { html: true }); } });
+    // The hero fills the first screen; leave room for the banner so nothing in it is pushed below the fold.
+    rw = rw.on("html", { element(el) { el.setAttribute("style", "--nb:41px"); } });
   }
 
   const out = rw.transform(res);
