@@ -284,7 +284,7 @@ html[dir=rtl] .hero>.tgw{direction:rtl}
 .lcp{margin-top:auto;font-size:12px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.fx li.live::before{animation:none;background:#e01e2b}}
 /* desktop: photo and text fit above the alerts button, so the whole button shows on the first screen */
-@media(min-width:861px){.hero>.wrap:first-child{height:calc(100svh - 64px - 112px - var(--nb));min-height:520px}.hero>.wrap:first-child .photo{align-self:stretch;align-items:flex-end;min-height:0}.hero>.wrap:first-child .photo img{max-height:100%;width:auto;max-width:100%}.hero .copy{--w0:min(clamp(230px,26vw,470px),calc((100svh - 240px)*.64));--w1:min(clamp(258px,29vw,525px),calc((100svh - 240px)*.72))}}
+@media(min-width:861px){.hero>.wrap:first-child{height:calc(100svh - 64px - 112px - var(--nb));min-height:400px}.hero>.wrap:first-child .photo{align-self:stretch;align-items:flex-end;min-height:0}.hero>.wrap:first-child .photo img{max-height:100%;width:auto;max-width:100%}.hero .copy{--w0:min(clamp(230px,26vw,470px),calc((100svh - 240px - var(--nb))*.64));--w1:min(clamp(258px,29vw,525px),calc((100svh - 240px - var(--nb))*.72))}}
 
 /* FAQ: folded questions, one card each, same look as the match cards */
 #faq .lead{margin-bottom:clamp(20px,3.5vh,40px)}
