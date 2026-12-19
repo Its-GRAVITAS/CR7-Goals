@@ -96,6 +96,23 @@ function cancelText(g, ar, tpl) {
     score: g.score || "", minute: g.minute || "", link: ar ? "https://cr7-goals.com/ar" : "https://cr7-goals.com",
   });
 }
+// ---------- pre-match reminder (2 hours before each Al Nassr / Portugal match) ----------
+const PRE_MATCH = 2 * 3600e3;
+// Arabic team and competition names (same lists as Assets/JS/AppArabic.js).
+const AR_TN = {hilal:'الهلال',nassr:'النصر',ittihad:'الاتحاد',ahli:'الأهلي',shabab:'الشباب',ettifaq:'الاتفاق',taawoun:'التعاون',taawon:'التعاون',fateh:'الفتح',fayha:'الفيحاء',khaleej:'الخليج',riyadh:'الرياض',okhdood:'الأخدود',akhdoud:'الأخدود',qadsiah:'القادسية',qadisiyah:'القادسية',kholood:'الخلود',hazem:'الحزم',hazm:'الحزم',damac:'ضمك',najma:'النجمة',neom:'نيوم',orobah:'العروبة',wehda:'الوحدة',raed:'الرائد',abha:'أبها',tai:'الطائي',wasl:'الوصل',gharafa:'الغرافة',sadd:'السد',duhail:'الدحيل',rayyan:'الريان',ain:'العين',sharjah:'الشارقة',shababalahli:'شباب الأهلي',wahda:'الوحدة',esteghlal:'استقلال طهران',persepolis:'بيرسبوليس',tractor:'تراكتور',sepahan:'سباهان',pakhtakor:'باختاكور',goa:'غوا',istiklol:'استقلول',portugal:'البرتغال',spain:'إسبانيا',france:'فرنسا',germany:'ألمانيا',italy:'إيطاليا',england:'إنجلترا',netherlands:'هولندا',belgium:'بلجيكا',croatia:'كرواتيا',denmark:'الدنمارك',poland:'بولندا',scotland:'اسكتلندا',ireland:'أيرلندا',republicofireland:'أيرلندا',hungary:'المجر',armenia:'أرمينيا',slovakia:'سلوفاكيا',slovenia:'سلوفينيا',sweden:'السويد',norway:'النرويج',switzerland:'سويسرا',austria:'النمسا',czechia:'التشيك',czechrepublic:'التشيك',turkey:'تركيا',turkiye:'تركيا',greece:'اليونان',serbia:'صربيا',georgia:'جورجيا',luxembourg:'لوكسمبورغ',iceland:'آيسلندا',finland:'فنلندا',wales:'ويلز',ukraine:'أوكرانيا',romania:'رومانيا',bosniaandherzegovina:'البوسنة والهرسك',liechtenstein:'ليختنشتاين',brazil:'البرازيل',argentina:'الأرجنتين',mexico:'المكسيك',usa:'أمريكا',unitedstates:'أمريكا',uruguay:'الأوروغواي',colombia:'كولومبيا',morocco:'المغرب',saudiarabia:'السعودية',japan:'اليابان',southkorea:'كوريا الجنوبية',ghana:'غانا',nigeria:'نيجيريا'};
+const AR_LG = {'ksa.1':'دوري روشن السعودي','afc.champions':'دوري أبطال آسيا للنخبة','afc.cl':'دوري أبطال آسيا للنخبة','ksa.kings.cup':'كأس خادم الحرمين الشريفين','ksa.super_cup':'كأس السوبر السعودي','uefa.nations':'دوري الأمم الأوروبية','fifa.worldq.uefa':'تصفيات كأس العالم','fifa.world':'كأس العالم','uefa.euroq':'تصفيات كأس أمم أوروبا','uefa.euro':'كأس أمم أوروبا','fifa.friendly':'مباراة دولية ودية','club.friendly':'مباراة ودية'};
+const arTeam = (o) => { const k = String(o || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, ""); return AR_TN[k] || AR_TN[k.replace(/^al/, "")] || o; };
+function preMatchText(m, ar) {
+  const me = m.team === "por" ? (ar ? "البرتغال" : "Portugal") : (ar ? "النصر" : "Al Nassr");
+  const opp = ar ? arTeam(m.opp) : m.opp;
+  const [h, a] = m.home === 0 ? [opp, me] : [me, opp];
+  const t = new Date(Date.parse(m.date) + 3 * 3600e3);
+  const hh = t.getUTCHours(), mm = String(t.getUTCMinutes()).padStart(2, "0"), h12 = hh % 12 || 12;
+  const comp = ar ? (AR_LG[m.league] || m.leagueName || "") : (m.leagueName || "");
+  return ar
+    ? `⏰ باقي ساعتين على مباراة الدون!\n\n🆚 ${h} ضد ${a}${comp ? `\n🏆 ${comp}` : ""}\n🕗 الساعة ${h12}:${mm} ${hh < 12 ? "ص" : "م"} بتوقيت السعودية\n\nتابع العداد مباشر 👇\nhttps://cr7-goals.com/ar`
+    : `⏰ Ronaldo plays in 2 hours!\n\n🆚 ${h} vs ${a}${comp ? `\n🏆 ${comp}` : ""}\n🕗 Kick-off ${h12}:${mm} ${hh < 12 ? "AM" : "PM"} (Saudi time)\n\nFollow the live count 👇\nhttps://cr7-goals.com`;
+}
 const fillTpl = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
 
 function alertText(g, ar, tpl) {
@@ -478,6 +495,24 @@ export class Goals extends DurableObject {
     if (this.sql.exec("SELECT COUNT(*) AS n FROM outbox").one().n > 0) this.ctx.storage.setAlarm(Date.now() + wait);
   }
 
+  // Sends one reminder to all subscribers when a match is 2 hours (or less) away. Skipped while alerts are paused.
+  preMatch(now) {
+    const sc = this.kv("schedule");
+    if (!sc?.next?.length) return;
+    const sent = this.kv("preSent", []);
+    for (const m of sc.next) {
+      const ko = Date.parse(m.date);
+      if (!ko || ko <= now || ko - now > PRE_MATCH || sent.includes(m.id)) continue;
+      sent.push(m.id);
+      this.setKv("preSent", sent.slice(-30));
+      if (this.kv("settings", {}).paused) { this.log(`pre-match ${m.opp} skipped (paused)`); continue; }
+      const n = this.sql.exec("INSERT INTO outbox (chat, text) SELECT chat, CASE lang WHEN 'ar' THEN ? ELSE ? END FROM subs",
+        preMatchText(m, true), preMatchText(m, false)).rowsWritten;
+      this.log(`pre-match ${m.opp} sent to ${n}`);
+      this.ctx.storage.setAlarm(Date.now() + 50);
+    }
+  }
+
   // ---------- match watching ----------
   async refreshFixtures() {
     const seen = new Set();
@@ -583,6 +618,7 @@ export class Goals extends DurableObject {
       this.setKv("schedAt", now);
       await this.refreshSchedule().catch((e) => this.log("schedule " + e));
     }
+    this.preMatch(now);
     const live = this.sql.exec("SELECT * FROM matches WHERE done = 0 AND kickoff <= ? AND kickoff >= ?", now + 5 * 60e3, now - 5 * 3600e3).toArray();
     for (const m of live) {
       const info = await this.readMatch(m).catch((e) => { this.log("read " + e); return null; });
