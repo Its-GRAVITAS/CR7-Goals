@@ -249,7 +249,7 @@ html[dir=rtl] .lb .x{right:auto;left:18px}
 .tgi svg{width:22px;height:22px}
 .tgi.bell{background:var(--red);box-shadow:0 0 18px rgba(224,30,43,.45)}
 .tgi.bell svg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 15%}
-.tg:hover .tgi.bell svg{animation:ring .9s ease}
+.tgi.bell svg{animation:ring .9s ease infinite}
 @keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
 .tgi.tgl{background:#141211;border:1px solid var(--line)}
 .tgi.tgl svg{fill:#fff}
@@ -307,3 +307,4 @@ html[dir=rtl] .hero>.tgw{direction:rtl}
 .tg::before{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--la),rgba(224,30,43,.4) 0deg,rgba(224,30,43,.4) 200deg,#ff4b52 290deg,#fff 330deg,#e01e2b 345deg,rgba(224,30,43,.4) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:lspin 2.6s linear infinite;pointer-events:none}
 .tg:hover,.tg:focus-visible{border-color:transparent}
 @media(prefers-reduced-motion:reduce){.tg::before{animation:none;background:#e01e2b}}
+@media(prefers-reduced-motion:reduce){.tgi.bell svg{animation:none}}
