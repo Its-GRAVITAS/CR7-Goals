@@ -93,12 +93,12 @@
   --nav-gap: clamp(var(--space-3), 1.8vw, var(--space-5)); /* between header links */
   --hero-copy-max: 520px;         /* hero text on phones */
   --hero-copy-short: calc((100vh - var(--header-h)) * 0.75); /* ... and on short screens (landscape, 200% zoom) */
-  --hero-kicker: 21cqi;           /* hero lines, as a share of the text column */
-  --hero-number: 64cqi;
-  --hero-word: 25cqi;
+  --hero-kicker: 29.5cqi;         /* hero lines, as a share of the text column (close to what fitHero gives for the default text, so nothing moves after load) */
+  --hero-number: 80cqi;
+  --hero-word: 29.5cqi;
   --hero-kicker-ar: 17cqi;
-  --hero-number-ar: 50cqi;
-  --hero-word-ar: 24cqi;
+  --hero-number-ar: 57.5cqi;
+  --hero-word-ar: 27.8cqi;
   --stat-min: 200px;              /* narrowest number tile */
   --team-min: 260px;              /* narrowest team card */
   --footer-col: 280px;
