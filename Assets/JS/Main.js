@@ -186,13 +186,13 @@ function brokenImage(img) {
 
 /** Counts this visit once a day and shows today's and all-time visitors. */
 async function visits() {
-  const el = document.getElementById("visits");
-  if (!el) return;
+  const el = document.getElementById("visits"); // missing when the admin hides the counter: the visit still counts
   const post = !navigator.webdriver; // test browsers only read the numbers
+  if (!el && !post) return;
   try {
     const r = await fetch("/api/visits", post ? { method: "POST", cache: "no-store", headers: { "content-type": "application/json" }, body: JSON.stringify({ p: LANG, r: document.referrer || "" }) } : { cache: "no-store" });
     const j = r.ok ? await r.json() : null;
-    if (!j || j.total == null) return;
+    if (!el || !j || j.total == null) return;
     const nouns = state.ctx.nouns;
     const fmt = (n) => Number(n).toLocaleString("en");
     el.textContent = String(el.dataset.format || "").replace(/\{(\w+)(?:~(\w+))?\}/g, (m, k, noun) => {

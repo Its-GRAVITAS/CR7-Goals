@@ -114,6 +114,7 @@ async function api(request, env, url, route, method) {
       return json(await visitsReport(env, days));
     }
     case "PUT draft": return json(await c.saveDraft(body.doc));
+    case "POST visits/show": return json(await c.setShowVisits(body.on === true));
     case "POST publish": {
       const r = await c.publish(String(body.note || ""));
       if (r.ok) await g.tick(env.SITE_ORIGIN || "https://cr7-goals.com", { ...goalsOpts(await c.site()), links: [] }).catch(() => null);

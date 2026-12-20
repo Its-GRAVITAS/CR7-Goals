@@ -91,6 +91,18 @@ export class Content extends DurableObject {
 
   discardDraft() { this.del("draft"); this.del("draftAt"); return { ok: true }; }
 
+  /** Shows or hides the footer visitor counter at once, in the published copy and the draft,
+      without publishing anything else. Visits are counted either way. */
+  setShowVisits(on) {
+    on = !!on;
+    const live = this.site(false);
+    live.footer = { ...(live.footer || {}), showVisits: on };
+    this.setKv("live", live);
+    const draft = this.kv("draft");
+    if (draft) { draft.footer = { ...(draft.footer || {}), showVisits: on }; this.setKv("draft", draft); }
+    return { ok: true, on };
+  }
+
   /** Loads an old version (or an imported file) as the draft, so it can be previewed before publishing. */
   restore(id) {
     const r = this.sql.exec("SELECT doc FROM versions WHERE id = ?", +id).toArray()[0];

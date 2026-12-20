@@ -806,7 +806,24 @@ const VIEWS = {
     const wrap = h("div", { class: "fields" }, p("جاري التحميل…", "muted"));
     const periods = [[1, "اليوم"], [7, "7 أيام"], [30, "30 يوم"], [90, "90 يوم"], [0, "من البداية"]];
     api(`visits?days=${S.days}`).then((r) => { if (r.days) wrap.replaceChildren(...visitsView(r).filter(Boolean)); else wrap.replaceChildren(p(r.msg || "ما وصلت البيانات", "muted")); });
+    const shown = S.content.live?.footer?.showVisits !== false;
+    const note = p(shown ? "ظاهر الحين في أسفل الموقع." : "مخفي الحين. الزيارات تنحسب عادي وتشوفها هنا.", "muted small");
+    const toggle = h("input", { class: "switch", type: "checkbox", checked: shown, "aria-label": "إظهار عداد الزوار في الموقع", onchange: async (e) => {
+      const on = e.target.checked;
+      e.target.disabled = true;
+      const r = await api("visits/show", "POST", { on });
+      e.target.disabled = false;
+      if (!r.ok) { e.target.checked = !on; toast(r.msg || "ما تغيّر", true); return; }
+      // keep the editor's copy in step, so a later publish doesn't undo it
+      const put = (d) => { d.footer ||= {}; d.footer.showVisits = on; };
+      put(S.content.live); put(S.doc);
+      const saved = JSON.parse(S.saved); put(saved); S.saved = JSON.stringify(saved);
+      note.textContent = on ? "ظاهر الحين في أسفل الموقع." : "مخفي الحين. الزيارات تنحسب عادي وتشوفها هنا.";
+      toast(on ? "عداد الزوار صار ظاهر في الموقع" : "انخفى عداد الزوار من الموقع");
+    } });
     return [head("الزوار", "زائر = شخص واحد في اليوم (بتوقيت السعودية). البوتات وأدوات الفحص ودخولك أنت كأدمن ما تنحسب."),
+      box("عداد الزوار في الموقع", h("label", { class: "check" }, toggle, h("span", { text: "إظهار عداد الزوار في أسفل الموقع" })), note,
+        p("يتطبق على طول بدون نشر.", "muted small")),
       h("div", { class: "actions", role: "group", "aria-label": "المدة" }, periods.map(([d, l]) => btn(l, () => { S.days = d; render(); }, `button button--sm ${S.days === d ? "button--primary" : "button--ghost"}`, { "aria-pressed": String(S.days === d) }))),
       wrap];
   },
