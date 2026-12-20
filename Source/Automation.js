@@ -215,6 +215,8 @@ export const Automation = {
   /** Checks every YouTube video and outside link of the site once a day. */
   async checkLinks(now, list, force = false) {
     if (!force && (this.paused("links") || now - this.kv("linksAt", 0) < LINKS_EVERY)) return;
+    // No list (e.g. the run right after publishing): skip without marking today's check as done.
+    if (!force && !(list || []).length) return;
     this.setKv("linksAt", now);
     const results = {};
     for (const item of (list || []).slice(0, 80)) {
