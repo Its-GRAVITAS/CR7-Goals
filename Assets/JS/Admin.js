@@ -9,7 +9,7 @@
      HttpOnly cookie set by the Worker.
    ===================================================================== */
 import { SECTION_TYPES, PARTS, itemSchema, getPath, setPath, validateSite, ytId, checkField } from "./Schema.js";
-import { context, plain, pick } from "./Render.js";
+import { context, plain, pick, SMALL_W } from "./Render.js";
 
 /* ===== Small helpers ===== */
 
@@ -409,15 +409,20 @@ const fieldsOf = (fields, obj, base) => h("div", { class: "fields" }, fields.map
 function imageControl(fd, obj, v, set) {
   const th = h("img", { class: "thumb", alt: "", hidden: !v });
   if (v) th.src = v;
-  const inp = h("input", { class: "input", dir: "ltr", value: v || "", placeholder: "/Assets/Images/... أو /Media/...", oninput: (e) => { th.hidden = !e.target.value; th.src = e.target.value; set(e.target.value); } });
+  // the hero photo keeps its width, height and phone copy in step with it
+  const baseKey = fd.k.replace(/\.src$/, "");
+  const twin = baseKey !== fd.k ? getPath(obj, baseKey) || {} : {};
+  const hasSmall = "small" in twin;
+  const dropSmall = () => { if (hasSmall && twin.small) { setPath(obj, baseKey + ".small", ""); render(); } };
+  const inp = h("input", { class: "input", dir: "ltr", value: v || "", placeholder: "/Assets/Images/... أو /Media/...", oninput: (e) => { th.hidden = !e.target.value; th.src = e.target.value; set(e.target.value); }, onchange: dropSmall });
   const use = (res) => {
     inp.value = res.url; th.hidden = false; th.src = res.url;
     set(res.url);
-    // the hero photo keeps its width and height for the layout
-    const baseKey = fd.k.replace(/\.src$/, "");
-    if (baseKey !== fd.k && res.w && "width" in (getPath(obj, baseKey) || {})) { setPath(obj, baseKey + ".width", res.w); setPath(obj, baseKey + ".height", res.h); render(); }
+    if (hasSmall) setPath(obj, baseKey + ".small", res.small || "");
+    if (res.w && "width" in twin) { setPath(obj, baseKey + ".width", res.w); setPath(obj, baseKey + ".height", res.h); }
+    if (hasSmall || (res.w && "width" in twin)) render();
   };
-  return h("div", { class: "field__row" }, th, inp, uploadButton(use), btn("المكتبة", () => mediaLibrary(use)));
+  return h("div", { class: "field__row" }, th, inp, uploadButton(use, hasSmall), btn("المكتبة", () => mediaLibrary(use)));
 }
 
 /* ===== Lists you can reorder (drag the handle, or use the arrows) ===== */
@@ -482,12 +487,12 @@ function listEditor(arr, fields, base, titleOf) {
 const MAX_SIDE = 2400;
 
 /** Turns a photo into a WebP no wider than MAX_SIDE. ICO files go as they are. */
-async function prepareImage(file) {
+async function prepareImage(file, width) {
   if (/svg/i.test(file.type)) throw new Error("ملفات SVG ممنوعة لأنها ممكن تحمل كود. استخدم PNG أو WebP");
   if (/icon|ico$/i.test(file.type) || /\.ico$/i.test(file.name)) return { blob: file, type: "image/x-icon" };
   const bmp = await createImageBitmap(file).catch(() => null);
   if (!bmp) throw new Error("ما قدرت أقرأ الصورة");
-  const k = Math.min(1, MAX_SIDE / Math.max(bmp.width, bmp.height));
+  const k = Math.min(1, width ? width / bmp.width : MAX_SIDE / Math.max(bmp.width, bmp.height));
   const c = h("canvas", { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
   c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
   const blob = await new Promise((r) => c.toBlob(r, "image/webp", 0.84));
@@ -495,22 +500,29 @@ async function prepareImage(file) {
   return { blob: file, type: file.type, w: bmp.width, h: bmp.height };
 }
 
-async function upload(file) {
+/** Uploads a photo; with small, also a copy SMALL_W wide for phones when the photo is wider than that. */
+async function upload(file, small) {
   try {
     const img = await prepareImage(file);
     const r = await api("media", "POST", undefined, { body: img.blob, type: img.type, name: file.name });
     if (!r.ok) throw new Error(r.msg || "ما انرفعت");
     S.media = null;
-    return { url: r.url, w: img.w, h: img.h };
+    const out = { url: r.url, w: img.w, h: img.h };
+    if (small && img.type === "image/webp" && img.w > SMALL_W) {
+      const sm = await prepareImage(file, SMALL_W);
+      const r2 = await api("media", "POST", undefined, { body: sm.blob, type: sm.type, name: file.name.replace(/(\.\w+)?$/, "-small$1") });
+      if (r2.ok) out.small = r2.url;
+    }
+    return out;
   } catch (e) { toast(e.message, true); return null; }
 }
 
-function uploadButton(use) {
+function uploadButton(use, small) {
   const f = h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/avif,.ico", hidden: true, onchange: async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     b.setAttribute("aria-busy", "true");
-    const r = await upload(file);
+    const r = await upload(file, small);
     b.removeAttribute("aria-busy");
     f.value = "";
     if (r) { use(r); toast("انرفعت الصورة"); }
@@ -535,7 +547,7 @@ async function mediaLibrary(use) {
 
 /* ===== Views ===== */
 
-const secName = (sec) => pick(sec.nav, "ar") || pick(sec.title, "ar") || SECTION_TYPES[sec.type]?.label || sec.id;
+const secName = (sec) => pick(sec.nav, "ar") || pick(sec.title, "ar") || SECTION_TYPES[sec.type]?.label.replace(/ *\(.*\)/, "") || sec.id;
 const typeLabel = (sec) => (sec.type === "carousel" ? SECTION_TYPES.carousel.kinds[sec.kind]?.label || "بطاقات" : SECTION_TYPES[sec.type]?.label || sec.type);
 
 const VIEWS = {

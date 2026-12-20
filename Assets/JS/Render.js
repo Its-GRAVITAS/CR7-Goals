@@ -191,10 +191,21 @@ const carouselButtons = (ctx, id) =>
   `<div class="section__actions"><button class="button button--icon" type="button" data-carousel-prev="${id}" aria-label="${esc(ui(ctx, "prev"))}">${icon("prev")}</button><button class="button button--icon" type="button" data-carousel-next="${id}" aria-label="${esc(ui(ctx, "next"))}">${icon("next")}</button></div>`;
 
 /** An image with width, height and a tidy fallback when it fails to load. */
-function image(src, alt, ctx, { w, h, cls = "", eager = false } = {}) {
+function image(src, alt, ctx, { w, h, cls = "", eager = false, small, sizes } = {}) {
   const url = safeUrl(src);
   if (!url) return `<span class="media__fallback" role="img" aria-label="${esc(alt || ui(ctx, "imageMissing"))}"></span>`;
-  return `<img class="${cls}" src="${esc(url)}" alt="${esc(alt)}"${w ? ` width="${+w}"` : ""}${h ? ` height="${+h}"` : ""} ${eager ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"'}>`;
+  const set = srcset(url, small, w);
+  return `<img class="${cls}" src="${esc(url)}"${set ? ` srcset="${esc(set)}" sizes="${esc(sizes)}"` : ""} alt="${esc(alt)}"${w ? ` width="${+w}"` : ""}${h ? ` height="${+h}"` : ""} ${eager ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"'}>`;
+}
+
+/** The width each phone or desktop screen shows the hero photo at (keep in step with Layout.css). */
+export const HERO_SIZES = "(min-width: 900px) and (min-height: 560px) min(calc((100vh - 180px) * 0.83), 832px), min(44vh, 100vw)";
+export const SMALL_W = 640;
+
+/** "small 640w, big 858w" when there is a smaller copy of a photo wider than it, otherwise "". */
+export function srcset(url, small, w) {
+  const s = safeUrl(small);
+  return s && url && +w > SMALL_W ? `${s} ${SMALL_W}w, ${url} ${+w}w` : "";
 }
 
 /** YouTube thumbnail for a video id (the 16:9 one, with a larger one for sharp screens). */
@@ -218,7 +229,7 @@ function hero(sec, ctx) {
 <div class="progress"><div class="progress__bar" role="progressbar" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="${ctx.vals.total}" aria-label="${esc(label)}"><span class="progress__fill"></span></div><div class="progress__labels"><span>${esc(label)}</span><span><b data-k="total">${ctx.vals.total}</b> / 1000</span></div></div>
 </div>
 ${ctaHtml}
-<figure class="hero__media">${image(img.src, pick(img.alt, L), ctx, { w: img.width, h: img.height, cls: "hero__img", eager: true })}</figure>`;
+<figure class="hero__media">${image(img.src, pick(img.alt, L), ctx, { w: img.width, h: img.height, cls: "hero__img", eager: true, small: img.small, sizes: HERO_SIZES })}</figure>`;
   return `<section class="section section--hero" id="${attrId(sec.id)}" data-section="${attrId(sec.id)}" aria-labelledby="hero-title"><div class="section__inner container hero">${inner}</div></section>`;
 }
 
@@ -267,8 +278,8 @@ function videoCard(it, ctx, i, sec) {
   const head = `<span class="card__badge">${esc(it.badge)}</span><span class="card__rank">${String(i + 1).padStart(2, "0")}</span><span class="card__play">${icon("play", "lg")}</span><span class="card__tag">${esc(it.tag)}</span>`;
   const thumb = it.video ? ytThumb(it.video) : "";
   const media = it.video
-    ? `<button class="card__media" type="button" data-video="${attrId(it.video)}" data-start="${+it.start || 0}" data-title="${esc(it.title)}" data-meta="${esc(it.match + " · " + it.meta)}" aria-label="${esc(ui(ctx, "watch", { title: it.title }))}">${thumb}${head}</button>`
-    : `<a class="card__media" href="${esc(it.href)}" target="_blank" rel="noopener" aria-label="${esc(it.aria)}">${head}</a>`;
+    ? `<button class="card__media" type="button" data-video="${attrId(it.video)}" data-start="${+it.start || 0}" data-title="${esc(it.title)}" data-meta="${esc(it.match + " · " + it.meta)}"><span class="visually-hidden">${esc(ui(ctx, "watch", { title: it.title }))}</span>${thumb}${head}</button>`
+    : `<a class="card__media" href="${esc(it.href)}" target="_blank" rel="noopener"><span class="visually-hidden">${esc(it.aria)}</span>${head}</a>`;
   return `<li class="card card--video">${media}<div class="card__body"><h3 class="card__title">${esc(it.title)}</h3><p class="card__strong">${esc(it.match)}</p><p class="card__meta">${esc(it.meta)}</p>${it.text ? `<p class="card__text"><span class="card__label">${esc(it.label)}</span>${esc(it.text)}</p>` : ""}</div></li>`;
 }
 
@@ -479,6 +490,14 @@ export function structuredData(ctx, url) {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 }
 
+/** Preload for the hero photo, with the same choice of size the img makes. */
+function preloadImage(img) {
+  const url = safeUrl(img?.src);
+  if (!url) return "";
+  const set = srcset(url, img.small, img.width);
+  return `<link rel="preload" as="image" href="${esc(url)}"${set ? ` imagesrcset="${esc(set)}" imagesizes="${esc(HERO_SIZES)}"` : ""} fetchpriority="high">\n`;
+}
+
 /** Everything inside <head> that depends on the data. */
 export function renderHead(ctx, opts) {
   const s = ctx.site, seo = s.seo || {}, L = ctx.lang, origin = s.site?.origin || "";
@@ -517,7 +536,7 @@ ${v.google ? `<meta name="google-site-verification" content="${esc(v.google)}">\
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="${esc(fonts)}">
 <link rel="stylesheet" href="${esc(fonts)}">\n` : ""}<link rel="stylesheet" href="${esc(opts.themeHref || "/theme.css")}">
-${opts.preloadImage ? `<link rel="preload" as="image" href="${esc(opts.preloadImage)}" fetchpriority="high">\n` : ""}<script type="application/ld+json">${structuredData(ctx, url)}</script>`;
+${preloadImage(opts.preloadImage)}<script type="application/ld+json">${structuredData(ctx, url)}</script>`;
 }
 
 /* ===== Theme: admin colours and fonts, and the live widths ===== */

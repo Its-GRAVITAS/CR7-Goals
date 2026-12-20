@@ -31,6 +31,7 @@ export const SECTION_TYPES = {
       f("word", "i18n", "السطر الأخير", { req: true }),
       f("progressLabel", "i18n", "نص شريط الطريق للألف", { req: true }),
       f("image.src", "image", "صورة الواجهة", { req: true }),
+      f("image.small", "image", "نسخة أصغر للجوال (عرض 640)", { help: "تنعمل لحالها لما ترفع صورة الواجهة. إذا غيّرت الصورة بطريقة ثانية تنمسح عشان ما تطلع صورة قديمة بالجوال" }),
       f("image.width", "number", "عرض الصورة الأصلي (px)", { min: 1, max: 6000 }),
       f("image.height", "number", "طول الصورة الأصلي (px)", { min: 1, max: 6000 }),
       f("image.alt", "i18n", "وصف الصورة لقارئ الشاشة ومحركات البحث", { req: true }),

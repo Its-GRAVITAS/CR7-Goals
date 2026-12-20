@@ -80,6 +80,7 @@
       "progressLabel": { "en": "Road to 1,000", "ar": "الطريق إلى 1000" },
       "image": {
         "src": "/Assets/Images/RonaldoClubs.webp",
+        "small": "/Assets/Images/RonaldoClubsSmall.webp",
         "width": 858,
         "height": 1031,
         "alt": {

@@ -35,7 +35,7 @@ export async function page(env, request, url, { site, live, lang, preview }) {
   const hero = (site.sections || []).find((s) => s.type === "hero" && s.visible !== false);
   const head = renderHead(ctx, {
     paths: PATHS, noindex: !isLive(url) || preview, themeHref: preview ? `/theme.css?preview=1&t=${Date.now()}` : `/theme.css?v=${themeVersion(site, live)}`,
-    preloadImage: hero?.image?.src,
+    preloadImage: hero?.image,
   });
   const data = JSON.stringify({ site, live }).replace(/</g, "\\u003c");
   html = html
