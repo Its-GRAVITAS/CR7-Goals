@@ -38,6 +38,11 @@ h1, h2, h3, h4, p, ul, ol, figure, dl, dd, blockquote {
   margin: 0;
 }
 
+/* A very long word (a link, a name) breaks instead of pushing the page sideways */
+h1, h2, h3, h4, p, dd, summary {
+  overflow-wrap: anywhere;
+}
+
 ul[role="list"],
 ol[role="list"] {
   list-style: none;

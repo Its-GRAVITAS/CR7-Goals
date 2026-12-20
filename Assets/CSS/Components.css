@@ -477,7 +477,7 @@
 .hero__word { font-size: var(--hero-word); font-weight: var(--weight-bold); color: var(--color-primary); }
 .hero__count:lang(ar) .hero__kicker { font-size: var(--hero-kicker-ar); }
 .hero__count:lang(ar) .hero__number { font-size: var(--hero-number-ar); transform-origin: right center; }
-.hero__count:lang(ar) .hero__word { font-size: var(--hero-word-ar); }
+.hero__count:lang(ar) .hero__word { font-size: var(--hero-word-ar); padding-block-end: var(--hero-descent-ar); }
 .hero__img { animation: rise var(--duration-slow) var(--ease) both; }
 .section--hero::before {
   content: "";
@@ -577,7 +577,9 @@
 
 /* ===== Matches ===== */
 .card--match {
+  container: match / inline-size;
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3);
@@ -602,10 +604,15 @@
 .match__month,
 .match__time { font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; }
 .match__time { color: var(--color-text); font-weight: var(--weight-semibold); }
-.match__info { display: grid; gap: var(--space-1); flex: 1; }
+.match__info { display: grid; gap: var(--space-1); flex: 1 1 0; min-width: 0; }
 .match__vs { font-size: var(--text-md); font-weight: var(--weight-semibold); line-height: var(--leading-snug); }
 .match__comp { font-size: var(--text-xs); color: var(--color-text-muted); line-height: var(--leading-snug); }
-.match__score { display: grid; justify-items: end; gap: var(--space-1); flex: none; }
+.match__score { display: grid; justify-items: end; gap: var(--space-1); flex: none; margin-inline-start: auto; }
+/* A narrow card (small phones): the score and goal numbers go on their own row under the names.
+   Container sizes can't come from a custom property, so 325px (the card's inside width) is written here. */
+@container match (max-width: 325px) {
+  .match__score { flex-basis: 100%; grid-auto-flow: column; justify-content: end; align-items: center; }
+}
 .match__score b {
   font-family: var(--font-display);
   font-size: var(--text-xl);

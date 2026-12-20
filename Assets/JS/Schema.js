@@ -16,20 +16,20 @@
 const f = (k, t, label, more = {}) => ({ k, t, label, ...more });
 
 const HEAD = [
-  f("nav", "i18n", "اسم الرابط في القائمة العلوية", { help: "اتركه فاضي إذا ما تبي القسم يظهر في القائمة" }),
-  f("eyebrow", "i18n", "العنوان الصغير فوق العنوان"),
-  f("title", "i18n", "العنوان", { req: true, help: "تقدر تكتب {total} {left} {por} {nas} {clubs} {pct} {asof}، و{left~goal} لكلمة هدف/أهداف" }),
-  f("lead", "long", "الوصف تحت العنوان"),
+  f("nav", "i18n", "اسم الرابط في القائمة العلوية", { max: 24, help: "اتركه فاضي إذا ما تبي القسم يظهر في القائمة" }),
+  f("eyebrow", "i18n", "العنوان الصغير فوق العنوان", { max: 32 }),
+  f("title", "i18n", "العنوان", { req: true, max: 60, help: "تقدر تكتب {total} {left} {por} {nas} {clubs} {pct} {asof}، و{left~goal} لكلمة هدف/أهداف" }),
+  f("lead", "long", "الوصف تحت العنوان", { max: 180 }),
 ];
 
 export const SECTION_TYPES = {
   hero: {
     label: "الواجهة (العداد والصورة)",
     fields: [
-      f("nav", "i18n", "اسم الرابط في القائمة العلوية"),
-      f("kicker", "i18n", "السطر الأول", { req: true, help: "النص بين ** ** يطلع باهت" }),
-      f("word", "i18n", "السطر الأخير", { req: true }),
-      f("progressLabel", "i18n", "نص شريط الطريق للألف", { req: true }),
+      f("nav", "i18n", "اسم الرابط في القائمة العلوية", { max: 24 }),
+      f("kicker", "i18n", "السطر الأول", { req: true, max: 28, help: "النص بين ** ** يطلع باهت" }),
+      f("word", "i18n", "السطر الأخير", { req: true, max: 16 }),
+      f("progressLabel", "i18n", "نص شريط الطريق للألف", { req: true, max: 28 }),
       f("image.src", "image", "صورة الواجهة", { req: true }),
       f("image.small", "image", "نسخة أصغر للجوال (عرض 640)", { help: "تنعمل لحالها لما ترفع صورة الواجهة. إذا غيّرت الصورة بطريقة ثانية تنمسح عشان ما تطلع صورة قديمة بالجوال" }),
       f("image.width", "number", "عرض الصورة الأصلي (px)", { min: 1, max: 6000 }),
@@ -37,42 +37,42 @@ export const SECTION_TYPES = {
       f("image.alt", "i18n", "وصف الصورة لقارئ الشاشة ومحركات البحث", { req: true }),
       f("cta.show", "bool", "إظهار زر التنبيهات"),
       f("cta.href", "url", "رابط زر التنبيهات (بوت تيليجرام)"),
-      f("cta.title", "i18n", "عنوان الزر"),
-      f("cta.text", "i18n", "السطر الصغير في الزر"),
+      f("cta.title", "i18n", "عنوان الزر", { max: 40 }),
+      f("cta.text", "i18n", "السطر الصغير في الزر", { max: 60 }),
     ],
   },
   road: {
     label: "الطريق إلى الألف",
-    fields: [...HEAD, f("pin", "i18n", "النص تحت الرقم فوق الشريط"), f("meterLabel", "i18n", "وصف الشريط لقارئ الشاشة")],
-    items: { label: "المربعات", fields: [f("value", "text", "الرقم", { req: true, help: "{por} {clubs} {left} {nas} {total}" }), f("label", "i18n", "الوصف", { req: true })] },
+    fields: [...HEAD, f("pin", "i18n", "النص تحت الرقم فوق الشريط", { max: 24 }), f("meterLabel", "i18n", "وصف الشريط لقارئ الشاشة")],
+    items: { label: "المربعات", fields: [f("value", "text", "الرقم", { req: true, max: 16, help: "{por} {clubs} {left} {nas} {total}" }), f("label", "i18n", "الوصف", { req: true, max: 36 })] },
   },
   fixtures: {
     label: "المباريات القادمة",
-    fields: [...HEAD, f("note", "i18n", "ملاحظة تحت القائمة"), f("empty", "long", "النص إذا ما فيه مباريات")],
+    fields: [...HEAD, f("note", "i18n", "ملاحظة تحت القائمة", { max: 100 }), f("empty", "long", "النص إذا ما فيه مباريات", { max: 140 })],
     auto: "المباريات تجي تلقائي من ESPN. المباريات اليدوية تنضاف من تبويب «الأهداف والمباريات».",
   },
   carousel: {
     label: "شريط بطاقات",
-    fields: [...HEAD, f("badge", "i18n", "الشارة على البطاقة"), f("impactLabel", "i18n", "عنوان النص في البطاقة"), f("count", "number", "عدد البطاقات (آخر الأهداف)", { min: 1, max: 30 })],
+    fields: [...HEAD, f("badge", "i18n", "الشارة على البطاقة", { max: 16 }), f("impactLabel", "i18n", "عنوان النص في البطاقة", { max: 16 }), f("count", "number", "عدد البطاقات (آخر الأهداف)", { min: 1, max: 30 })],
     kinds: {
       iconic: { label: "الأهداف الأسطورية", fields: [
         f("video", "video", "فيديو يوتيوب", { req: true }), f("start", "number", "الثانية اللي يبدأ منها الهدف", { min: 0, max: 36000 }),
-        f("year", "text", "السنة", { req: true }), f("title", "i18n", "اسم الهدف", { req: true }), f("match", "i18n", "المباراة والنتيجة"),
-        f("meta", "i18n", "البطولة والتاريخ والمكان"), f("impact", "long", "أثر الهدف"),
+        f("year", "text", "السنة", { req: true, max: 9 }), f("title", "i18n", "اسم الهدف", { req: true, max: 40 }), f("match", "i18n", "المباراة والنتيجة", { max: 40 }),
+        f("meta", "i18n", "البطولة والتاريخ والمكان", { max: 70 }), f("impact", "long", "أثر الهدف", { max: 160 }),
       ] },
       latest: { label: "آخر الأهداف", fields: [
         f("n", "number", "رقم الهدف", { req: true, min: 1, max: 3000 }), f("date", "date", "التاريخ", { req: true }),
-        f("team", "select", "الفريق", { opts: [["nas", "النصر"], ["por", "البرتغال"]] }), f("opp", "i18n", "الخصم", { req: true }),
+        f("team", "select", "الفريق", { opts: [["nas", "النصر"], ["por", "البرتغال"]] }), f("opp", "i18n", "الخصم", { req: true, max: 30 }),
         f("home", "select", "الملعب", { opts: [[1, "على أرضه"], [0, "خارج أرضه"], [2, "محايد"]] }),
         f("us", "number", "أهداف فريقه", { min: 0, max: 30 }), f("them", "number", "أهداف الخصم", { min: 0, max: 30 }),
         f("minute", "number", "الدقيقة", { min: 1, max: 130 }), f("how", "select", "طريقة الهدف", { opts: [["rf", "القدم اليمنى"], ["lf", "القدم اليسرى"], ["hd", "رأسية"], ["pen", "ركلة جزاء"], ["fk", "ركلة حرة"], ["", "غير محدد"]] }),
-        f("league", "text", "رمز البطولة (مثل ksa.1)"), f("assist", "i18n", "صانع الهدف"),
+        f("league", "text", "رمز البطولة (مثل ksa.1)"), f("assist", "i18n", "صانع الهدف", { max: 30 }),
         f("video", "video", "فيديو الهدف"), f("start", "number", "الثانية اللي يبدأ منها الهدف", { min: 0, max: 36000 }),
       ] },
       trophies: { label: "البطولات", fields: [
-        f("id", "id", "المعرّف (إنجليزي بدون مسافات)", { req: true }), f("name", "i18n", "اسم البطولة", { req: true }),
+        f("id", "id", "المعرّف (إنجليزي بدون مسافات)", { req: true }), f("name", "i18n", "اسم البطولة", { req: true, max: 32 }),
         f("count", "number", "عدد الألقاب", { req: true, min: 0, max: 99 }), f("years", "years", "السنوات"),
-        f("blurb", "long", "الوصف"), f("image.src", "image", "صورة (اختياري)"), f("image.credit", "text", "حقوق الصورة"),
+        f("blurb", "long", "الوصف", { max: 160 }), f("image.src", "image", "صورة (اختياري)"), f("image.credit", "text", "حقوق الصورة"),
         f("image.creditUrl", "url", "رابط حقوق الصورة"), f("emblem", "select", "الشعار إذا ما فيه صورة", { opts: [["cup", "كأس"], ["ball", "كرة"]] }),
         f("color1", "color", "لون الخلفية ١"), f("color2", "color", "لون الخلفية ٢"),
       ] },
@@ -82,7 +82,7 @@ export const SECTION_TYPES = {
     label: "الأهداف حسب الفريق",
     fields: [...HEAD],
     items: { label: "الفرق", fields: [
-      f("id", "id", "المعرّف (إنجليزي بدون مسافات)", { req: true }), f("name", "i18n", "اسم الفريق", { req: true }), f("years", "i18n", "السنوات"),
+      f("id", "id", "المعرّف (إنجليزي بدون مسافات)", { req: true }), f("name", "i18n", "اسم الفريق", { req: true, max: 28 }), f("years", "i18n", "السنوات", { max: 36 }),
       f("goals", "number", "الأهداف", { min: 0, max: 2000, help: "يدوي، إلا إذا اخترت تحديث تلقائي" }),
       f("auto", "select", "تحديث تلقائي", { opts: [["", "لا (رقم ثابت)"], ["por", "أهداف البرتغال"], ["nas", "أهداف النصر"]] }),
       f("color1", "color", "اللون ١"), f("color2", "color", "اللون ٢"), f("ink", "color", "لون النص"), f("stripes", "bool", "خطوط عمودية"),
@@ -90,7 +90,7 @@ export const SECTION_TYPES = {
   },
   results: {
     label: "آخر هدف والنتائج",
-    fields: [...HEAD, f("note", "i18n", "ملاحظة تحت القائمة"), f("empty", "long", "النص إذا ما فيه نتائج"), f("count", "number", "عدد النتائج", { min: 1, max: 10 }),
+    fields: [...HEAD, f("note", "i18n", "ملاحظة تحت القائمة", { max: 100 }), f("empty", "long", "النص إذا ما فيه نتائج", { max: 140 }), f("count", "number", "عدد النتائج", { min: 1, max: 10 }),
       f("auto.titleVs", "i18n", "العنوان التلقائي (أمام فريق)", { help: "{goals} {came} {opp}" }), f("auto.titleDerby", "i18n", "العنوان التلقائي (ديربي)", { help: "{goals} {came} {derby}" }),
       f("auto.win", "i18n", "الوصف عند الفوز", { help: "{me} {opp} {score} {league} {date}" }), f("auto.loss", "i18n", "الوصف عند الخسارة"), f("auto.draw", "i18n", "الوصف عند التعادل"),
       f("auto.scoredOne", "i18n", "نهاية الوصف (هدف واحد)"), f("auto.scoredTwo", "i18n", "نهاية الوصف (هدفين)"), f("auto.scoredMany", "i18n", "نهاية الوصف (أكثر)", { help: "{n}" })],
@@ -98,7 +98,7 @@ export const SECTION_TYPES = {
   faq: {
     label: "الأسئلة الشائعة",
     fields: [...HEAD],
-    items: { label: "الأسئلة", fields: [f("q", "i18n", "السؤال", { req: true }), f("a", "long", "الجواب", { req: true, help: "**كلمة** للخط العريض، و[نص](https://...) للروابط" })] },
+    items: { label: "الأسئلة", fields: [f("q", "i18n", "السؤال", { req: true, max: 90 }), f("a", "long", "الجواب", { req: true, max: 420, help: "**كلمة** للخط العريض، و[نص](https://...) للروابط" })] },
   },
 };
 

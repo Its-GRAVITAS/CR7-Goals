@@ -99,6 +99,7 @@
   --hero-kicker-ar: 17cqi;
   --hero-number-ar: 57.5cqi;
   --hero-word-ar: 27.8cqi;
+  --hero-descent-ar: 0.14em;      /* room under the Arabic last line for letters like ي and ر */
   --stat-min: 200px;              /* narrowest number tile */
   --team-min: 260px;              /* narrowest team card */
   --footer-col: 280px;

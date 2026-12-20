@@ -116,6 +116,13 @@
   .section--road .section__inner,
   .section--fixtures .section__inner,
   .section--results .section__inner { grid-template-rows: auto auto; }
+  /* ...and they grow past one screen rather than cut text when it is very long */
+  .section--road,
+  .section--fixtures,
+  .section--results { height: auto; min-height: var(--section-height); overflow: visible; }
+  .section--road .section__inner,
+  .section--fixtures .section__inner,
+  .section--results .section__inner { height: auto; }
   .section--road .section__body,
   .section--fixtures .section__body,
   .section--results .section__body { container-type: normal; }
