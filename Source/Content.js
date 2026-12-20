@@ -33,6 +33,14 @@ export class Content extends DurableObject {
     sql.exec("CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, type TEXT NOT NULL, name TEXT NOT NULL, size INTEGER NOT NULL, t INTEGER NOT NULL, data BLOB NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, exp INTEGER NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS locks (ip TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)");
+    // One-time repair: the old visitor switch saved a whole copy of the site as "live"
+    // without publishing, which froze every text at that day's Site.json. Such a copy
+    // (sections inside, never published) is kept in the history and cut down to the switch.
+    const live = this.kv("live");
+    if (live?.sections && !this.kv("publishedAt", 0)) {
+      this.keepVersion("قبل تصحيح نسخة زر عداد الزوار");
+      this.setKv("live", { footer: { showVisits: live.footer?.showVisits ?? SITE.footer?.showVisits } });
+    }
   }
   get sql() { return this.ctx.storage.sql; }
   kv(k, fb = null) { const r = this.sql.exec("SELECT v FROM kv WHERE k = ?", k).toArray()[0]; return r ? JSON.parse(r.v) : fb; }
