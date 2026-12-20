@@ -15,18 +15,28 @@ export class Counter extends DurableObject {
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS seen (h TEXT PRIMARY KEY, day TEXT NOT NULL)");
     // Daily totals for the admin page: one row per day + kind (os, browser, country...) + value.
     ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS stats (day TEXT NOT NULL, dim TEXT NOT NULL, val TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, dim, val))");
+    // New visitors per network (hash of day + IP) per day, so one script changing its browser name can't pile up visits.
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS nets (h TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL)");
   }
   bump(day, dim, val) {
     this.ctx.storage.sql.exec("INSERT INTO stats (day, dim, val, n) VALUES (?, ?, ?, 1) ON CONFLICT(day, dim, val) DO UPDATE SET n = n + 1", day, dim, String(val || "?").slice(0, 80));
   }
   // visitor: hash for this day, or null when the request should not count (bot, other site).
   // info: { page, dims: [[kind, value]...] } for a counted page view; skipped: reason a request was left out.
-  visit(day, visitor, info, skipped) {
+  visit(day, visitor, info, skipped, net) {
     const sql = this.ctx.storage.sql;
     let add = false;
+    if (visitor && net) {
+      // a home or office shares one IP, so allow a few people per network a day, but not hundreds
+      sql.exec("DELETE FROM nets WHERE day < ?", day);
+      const used = sql.exec("SELECT n FROM nets WHERE h = ?", net).toArray()[0]?.n ?? 0;
+      const fresh = !sql.exec("SELECT 1 FROM seen WHERE h = ?", visitor).toArray().length;
+      if (fresh && used >= NET_MAX) { visitor = null; info = null; skipped = "too many from one network"; }
+    }
     if (visitor) {
       sql.exec("DELETE FROM seen WHERE day < ?", day);
       add = sql.exec("INSERT INTO seen (h, day) VALUES (?, ?) ON CONFLICT(h) DO NOTHING RETURNING h", visitor, day).toArray().length > 0;
+      if (add && net) sql.exec("INSERT INTO nets (h, day, n) VALUES (?, ?, 1) ON CONFLICT(h) DO UPDATE SET n = n + 1", net, day);
       if (info) {
         this.bump(day, "views", "all");
         this.bump(day, "viewpage", info.page);
@@ -68,13 +78,17 @@ export class Counter extends DurableObject {
 // Instagram, Snapchat...) still count because they are people.
 const BOT_UA = /bot|crawl|spider|slurp|scrape|facebookexternalhit|embedly|lighthouse|pagespeed|headless|phantom|selenium|puppeteer|playwright|python|curl|wget|httpclient|okhttp|axios|node-fetch|go-http|java\/|libwww|uptime|pingdom|statuscake|gtmetrix|semrush|ahrefs|mj12|petal|bytespider|ccbot|chatgpt-user|claude-user|perplexity-user|google-|bingpreview/i;
 
-// Counts only a real browser on this site's own page: a browser user agent, the page's own origin,
+// New visitors a day from one network (IP) at most.
+const NET_MAX = 20;
+
+// Counts only a real browser on this site's own page: a browser user agent, the page's own origin
+// (browsers always send it with the page's POST, scripts usually don't),
 // and not flagged as a bot by Cloudflare (where the plan provides that signal).
 function isHuman(request, url) {
   const ua = request.headers.get("user-agent") || "";
   if (!/Mozilla\//.test(ua) || BOT_UA.test(ua)) return false;
   const origin = request.headers.get("origin");
-  if (origin && origin !== url.origin) return false;
+  if (origin !== url.origin) return false;
   const site = request.headers.get("sec-fetch-site");
   if (site && site !== "same-origin") return false;
   const bm = request.cf?.botManagement;
@@ -91,6 +105,12 @@ async function visitorKey(request, day) {
   return [...new Uint8Array(b)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+// One network (IP) on one day, hashed the same way: the raw IP is never stored.
+async function netKey(request, day) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`net|${day}|${request.headers.get("cf-connecting-ip") || ""}`));
+  return [...new Uint8Array(b)].slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 // Why a request to /api/visits was not counted (shown on the admin page).
 function skipReason(request, url) {
   const ua = request.headers.get("user-agent") || "";
@@ -99,6 +119,7 @@ function skipReason(request, url) {
   const m = ua.match(BOT_UA);
   if (m) return m[0].toLowerCase();
   if (request.cf?.verifiedBotCategory || request.cf?.botManagement?.verifiedBot) return "cloudflare bot";
+  if (!request.headers.get("origin")) return "no origin (script)";
   return "other site";
 }
 
@@ -156,15 +177,16 @@ export async function visitsApi(request, env, url, isAdmin) {
   }
   const day = riyadhDay();
   const stub = env.COUNTER.get(env.COUNTER.idFromName("site"));
-  let visitor = null, info = null, skipped = null;
+  let visitor = null, info = null, skipped = null, net = null;
   if (request.method === "POST" && !isAdmin) {
     if (isHuman(request, url)) {
       visitor = await visitorKey(request, day);
+      net = await netKey(request, day);
       const body = await request.json().catch(() => ({}));
       info = visitInfo(request, body, url);
     } else skipped = skipReason(request, url);
   }
-  const data = await stub.visit(day, visitor, info, skipped);
+  const data = await stub.visit(day, visitor, info, skipped, net);
   return Response.json(data, { headers: { "Cache-Control": "no-store" } });
 }
 
