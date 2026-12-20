@@ -8,10 +8,13 @@
 //   - a match only Highlightly has (the Saudi Super Cup, which ESPN
 //     lacks) is watched from Highlightly alone, and shows in the lists
 // Free plan: 100 requests a day, so it is used sparingly:
-//   - every 8 hours: today's and tomorrow's matches (2 to 4 requests)
+//   - every hour: today's matches (1 request), and once a day tomorrow's
+//     too (plus Portugal's on its match days); skipped during a match
 //   - only while a match is being played: its events every 2 minutes
 //     (about 60 requests for a whole match), plus its score/clock every
-//     10 minutes when ESPN doesn't have the match
+//     20 minutes (6 from the 100th minute, and after each goal) when
+//     ESPN doesn't have the match
+// About 80 to 90 requests on a match day, about 25 on other days.
 // A hard daily cap keeps some requests free for the admin's test button.
 // Mixed into the Goals Durable Object. Key: the HIGHLIGHTLY_KEY secret.
 // =====================================================================
@@ -19,10 +22,11 @@ import { riyadhDay } from "./Util.js";
 
 export const HL = "https://soccer.highlightly.net";
 const ESPN_ID = { nas: "817", por: "482" }; // goals carry ESPN's team id, so the watch code maps them like ESPN's
-const DAY_CAP = 88; // of the 100 free requests a day
-const FIND_EVERY = 8 * 3600e3;
+const DAY_CAP = 92; // of the 100 free requests a day (the rest is for the admin's test button)
+const FIND_EVERY = 3600e3;
 const EVENTS_EVERY = 2 * 60e3;
-const STATE_EVERY = 10 * 60e3;
+const STATE_EVERY = 20 * 60e3;
+const STATE_LATE = 6 * 60e3; // from the 100th minute, to see the end sooner
 const SAME_MATCH = 3 * 3600e3; // Ronaldo plays one match at a time: two matches this close are the same match
 const LEAGUES = { "Pro League": "ksa.1", "King's Cup": "ksa.kings.cup", "Super Cup": "ksa.super_cup" };
 const GOAL = new Set(["Goal", "Penalty"]);
@@ -83,16 +87,22 @@ export const Highlightly = {
     return true;
   },
 
-  /** Every 8 hours: today's and tomorrow's Al Nassr (and Portugal) matches, linked to ESPN's where it has them. */
+  /**
+   * Every hour: today's Al Nassr (and Portugal) matches; once a day tomorrow's too. Linked to
+   * ESPN's where it has them. Not while a match is being played (its requests go to the match).
+   */
   async hlFind(now) {
     if (!this.hlOn() || now - this.kv("hlFindAt", 0) < FIND_EVERY) return;
+    if (this.sql.exec("SELECT COUNT(*) AS n FROM matches WHERE done = 0 AND kickoff <= ? AND kickoff >= ?", now + 10 * 60e3, now - 4 * 3600e3).one().n > 0) return;
     this.setKv("hlFindAt", now);
     const list = this.kv("hlMatches", []).filter((m) => Date.parse(m.date) > now - 30 * 86400e3);
     const sc = this.kv("schedule", {});
-    for (const day of [riyadhDay(now), riyadhDay(now + 86400e3)]) {
+    const today = riyadhDay(now), daily = this.kv("hlDaily") !== today;
+    if (daily) this.setKv("hlDaily", today);
+    for (const day of daily ? [today, riyadhDay(now + 86400e3)] : [today]) {
       const asks = [`/matches?date=${day}&countryCode=SA&timezone=Asia/Riyadh&limit=100`];
-      // Portugal is asked for only on the days ESPN says it plays (saves requests)
-      if ((sc.next || []).some((m) => m.team === "por" && riyadhDay(Date.parse(m.date)) === day)) {
+      // Portugal is asked for once a day, only on the days ESPN says it plays (saves requests)
+      if (daily && (sc.next || []).some((m) => m.team === "por" && riyadhDay(Date.parse(m.date)) === day)) {
         asks.push(`/matches?date=${day}&homeTeamName=Portugal&timezone=Asia/Riyadh&limit=10`, `/matches?date=${day}&awayTeamName=Portugal&timezone=Asia/Riyadh&limit=10`);
       }
       for (const q of asks) {
@@ -156,11 +166,12 @@ export const Highlightly = {
     if (!stop && !tooLong && c.state !== "post" && now >= ko - 2 * 60e3 && now - c.at >= EVENTS_EVERY) {
       const ev = await this.hl(`/events/${m.hid}`);
       if (Array.isArray(ev)) {
-        const changed = ev.length !== c.events.length;
+        const goalsIn = (l) => l.filter((e) => /goal|penalty/i.test(e.type) && e.type !== "Missed Penalty").length;
+        const changed = goalsIn(ev.map((e) => ({ type: String(e.type || "") }))) !== goalsIn(c.events);
         c.events = ev.map((e) => ({ t: String(e.time || ""), type: String(e.type || ""), who: String(e.player || ""), mine: teamOf(e.team) === m.team }));
         c.ok = true;
         c.at = now;
-        if (own && (changed || now - c.sAt >= STATE_EVERY)) {
+        if (own && (changed || now - c.sAt >= (now > ko + 100 * 60e3 ? STATE_LATE : STATE_EVERY))) {
           const j = await this.hl(`/matches/${m.hid}`);
           const x = Array.isArray(j) ? j[0] : j?.data?.[0] || j;
           if (x?.state) { c.state = stateOf(x.state.description); c.clock = x.state.clock ?? null; c.score = String(x.state.score?.current || ""); c.desc = String(x.state.description || ""); }
