@@ -1,0 +1,12 @@
+# Cache rules for the static files (Cloudflare Workers assets read this file; it is not served).
+# CSS and JS keep the default (checked on every visit) because their names never change.
+# Fonts never change: a month. Photos and icons: a week (a replaced photo with the same name shows within a week;
+# photos uploaded in the admin live under /Media/ with new names and are cached by the Worker).
+/Assets/Fonts/*
+  Cache-Control: public, max-age=2592000
+/Assets/Images/*
+  Cache-Control: public, max-age=604800
+/Assets/Icons/*
+  Cache-Control: public, max-age=604800
+/favicon.ico
+  Cache-Control: public, max-age=604800
