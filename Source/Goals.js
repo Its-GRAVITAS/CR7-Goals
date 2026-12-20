@@ -302,13 +302,29 @@ export class Goals extends DurableObject {
         this.log(`manual match ${a.id} removed`);
         return { ok: true, msg: "انشالت المباراة" };
       }
+      if (a.op === "result") {
+        // the score and Ronaldo's goal minutes of a hand-added match, typed after it ended
+        const m = list.find((x) => x.id === a.id);
+        if (!m) return { ok: false, msg: "المباراة غير موجودة" };
+        const us = String(a.us ?? "").trim(), them = String(a.them ?? "").trim();
+        if (!/^\d{1,2}$/.test(us) || !/^\d{1,2}$/.test(them)) return { ok: false, msg: "اكتب أهداف الفريقين أرقام" };
+        const goals = String(a.mins || "").split(/[,،\s]+/).map((x) => x.replace(/[^\d+']/g, "")).filter(Boolean).slice(0, 10).map((x) => (x.endsWith("'") ? x : x + "'"));
+        if (goals.length > +us) return { ok: false, msg: "دقائق أهداف الدون أكثر من أهداف فريقه" };
+        Object.assign(m, { us: +us, them: +them, goals });
+        this.setKv("manual", list);
+        this.log(`manual match ${a.id} result ${us}-${them}, Ronaldo ${goals.join(" ") || "none"}`);
+        return { ok: true, msg: "انحفظت النتيجة وتطلع في آخر النتائج" };
+      }
       const opp = String(a.opp || "").replace(/\s+/g, " ").trim().slice(0, 60);
+      const oppAr = String(a.oppAr || "").replace(/\s+/g, " ").trim().slice(0, 60);
       const ko = Date.parse(String(a.date || ""));
-      if (!opp) return { ok: false, msg: "اكتب اسم الخصم" };
+      if (!opp || !oppAr) return { ok: false, msg: "اكتب اسم الخصم بالإنجليزي والعربي" };
       if (!ko) return { ok: false, msg: "اختر التاريخ والوقت" };
-      const league = String(a.league || "").slice(0, 40), team = a.team === "por" ? "por" : "nas";
+      const league = String(a.league || "").toLowerCase().slice(0, 40), team = a.team === "por" ? "por" : "nas";
+      const leagueName = String(a.leagueName || LG_EN[league] || "").trim().slice(0, 60), leagueNameAr = String(a.leagueNameAr || "").trim().slice(0, 60);
+      if (!leagueName || !leagueNameAr) return { ok: false, msg: "اختر البطولة من القائمة، أو اكتب اسمها بالإنجليزي والعربي" };
       const m = { id: "m" + Date.now().toString(36), date: new Date(ko).toISOString().slice(0, 16) + "Z", team, league,
-        leagueName: String(a.leagueName || LG_EN[league] || league).slice(0, 60), opp, home: [0, 1, 2].includes(+a.home) ? +a.home : 1, manual: true };
+        leagueName, leagueNameAr, opp, oppAr, home: [0, 1, 2].includes(+a.home) ? +a.home : 1, manual: true };
       list.push(m);
       this.setKv("manual", list.filter((x) => Date.parse(x.date) > Date.now() - 30 * 86400e3).sort((x, y) => Date.parse(x.date) - Date.parse(y.date)));
       this.log(`manual match ${team} vs ${opp} ${m.date}`);

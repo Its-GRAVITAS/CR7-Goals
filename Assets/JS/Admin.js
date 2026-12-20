@@ -737,8 +737,25 @@ const VIEWS = {
     const score = h("input", { class: "input", placeholder: "مثال: النصر 2–1 الهلال" }), minute = h("input", { class: "input input--num", placeholder: "67'" });
     const send = h("input", { class: "switch", type: "checkbox", disabled: !S.bot });
     const undoSend = h("input", { class: "switch", type: "checkbox", disabled: !S.bot });
-    const mOpp = h("input", { class: "input", placeholder: "اسم الخصم بالإنجليزي، مثل Al Kholood" }), mDate = h("input", { class: "input", type: "datetime-local" });
-    const mLeague = h("input", { class: "input", dir: "ltr", placeholder: "ksa.super_cup" }), mName = h("input", { class: "input", placeholder: "Saudi Super Cup" });
+    const mOpp = h("input", { class: "input", dir: "ltr", placeholder: "Al Kholood" }), mOppAr = h("input", { class: "input", placeholder: "الخلود" }), mDate = h("input", { class: "input", type: "datetime-local" });
+    // the competition comes from the names list of the site (both languages), or is typed in both languages
+    const LGS = S.content?.live?.dict?.leagues || {};
+    const mLeague = h("select", { class: "select" }, [...Object.entries(LGS).map(([k, v]) => h("option", { value: k, text: v.ar || v.en || k })), h("option", { value: "", text: "بطولة ثانية (اكتب اسمها)" })]);
+    const mName = h("input", { class: "input", dir: "ltr", placeholder: "Saudi Super Cup" }), mNameAr = h("input", { class: "input", placeholder: "كأس السوبر السعودي" });
+    const mOther = h("div", { class: "cols", hidden: true }, h("label", { class: "field" }, h("span", { class: "field__label", text: "اسم البطولة بالإنجليزي" }), mName), h("label", { class: "field" }, h("span", { class: "field__label", text: "اسم البطولة بالعربي" }), mNameAr));
+    mLeague.addEventListener("change", () => { mOther.hidden = mLeague.value !== ""; });
+    const leagueOf = () => { const v = LGS[mLeague.value]; return v ? { league: mLeague.value, leagueName: v.en || "", leagueNameAr: v.ar || "" } : { league: "", leagueName: mName.value, leagueNameAr: mNameAr.value }; };
+    // a hand-added match that ended (2 hours after kick-off) waits for its score and Ronaldo's goal minutes
+    const ended = (m) => Date.parse(m.date) <= Date.now() - 2 * 3600e3;
+    const resultCell = (m) => {
+      if (!ended(m)) return h("td", { class: "muted small", text: "لسا ما خلصت" });
+      const us = h("input", { class: "input input--num", type: "number", min: 0, value: m.us ?? "", "aria-label": m.team === "por" ? "أهداف البرتغال" : "أهداف النصر" });
+      const them = h("input", { class: "input input--num", type: "number", min: 0, value: m.them ?? "", "aria-label": "أهداف الخصم" });
+      const mins = h("input", { class: "input", dir: "ltr", value: (m.goals || []).join(", "), placeholder: "23', 67'", "aria-label": "دقائق أهداف الدون" });
+      return h("td", {}, h("div", { class: "actions" }, us, h("span", { text: "–" }), them, mins,
+        btn(m.us == null ? "احفظ النتيجة" : "عدّل النتيجة", (e) => action({ type: "match", op: "result", id: m.id, us: us.value, them: them.value, mins: mins.value }, e.currentTarget), "button button--primary button--sm")),
+        m.us == null ? h("span", { class: "muted small", text: "النتيجة ناقصة: المباراة تطلع في آخر النتائج بدون نتيجة لين تدخلها" }) : null);
+    };
     const mHome = h("select", { class: "select" }, [[1, "على أرضه"], [0, "خارج أرضه"], [2, "محايد"]].map(([v, l]) => h("option", { value: v, text: l })));
     const L = (label, el) => h("label", { class: "field" }, h("span", { class: "field__label", text: label }), el);
     const matchRow = (m) => h("tr", {}, h("td", { text: when(Date.parse(m.date)) }), h("td", { text: m.team === "por" ? "البرتغال" : "النصر" }), h("td", { text: m.opp }), h("td", { text: m.leagueName || m.league || "" }),
@@ -757,10 +774,12 @@ const VIEWS = {
         box("تراجع عن آخر هدف", h("div", { class: "fields" }, L("الفريق", undoTeam),
           h("label", { class: "check" }, undoSend, S.bot ? "أرسل رسالة إلغاء للمشتركين" : "رسالة الإلغاء (مطفية في v2)"),
           h("div", { class: "actions" }, btn("تراجع", async (e) => { const b = e.currentTarget; if (await confirmBox("تراجع عن هدف", "ينقص هدف واحد من المجموع ومن الفريق المختار.", "تراجع", true)) action({ type: "undo", team: undoTeam.value, send: undoSend.checked }, b); }, "button button--danger button--sm"))))),
-      box("مباراة يدوي", p("للمباريات اللي ESPN ما يعرضها (مثل كأس السوبر السعودي). تطلع في «المباريات القادمة»، وأهدافها تنضاف يدوي من فوق. الوقت بتوقيت السعودية."),
-        h("div", { class: "cols" }, L("الفريق", mTeam), L("الخصم", mOpp), L("الموعد", mDate), L("الملعب", mHome), L("رمز البطولة", mLeague), L("اسم البطولة", mName)),
-        h("div", { class: "actions" }, btn("أضف المباراة", (e) => action({ type: "match", team: mTeam.value, opp: mOpp.value, date: mDate.value ? `${mDate.value}:00+03:00` : "", home: mHome.value, league: mLeague.value, leagueName: mName.value }, e.currentTarget), "button button--primary button--sm")),
-        g.manual.length ? h("div", { class: "table-wrap" }, h("table", { class: "table" }, h("tbody", {}, g.manual.map((m) => h("tr", {}, h("td", { text: when(Date.parse(m.date)) }), h("td", { text: m.team === "por" ? "البرتغال" : "النصر" }), h("td", { text: m.opp }), h("td", { text: m.leagueName || "" }),
+      box("مباراة يدوي", p("للمباريات اللي ESPN ما يعرضها (مثل كأس السوبر السعودي). تطلع في «المباريات القادمة»، وبعد ساعتين من موعدها تنتقل لـ«آخر النتائج» ويوصلك تنبيه في البوت تدخل نتيجتها هنا. أهداف الدون فيها تنضاف للعدد من «أضف هدف» فوق. الوقت بتوقيت السعودية."),
+        h("div", { class: "cols" }, L("الفريق", mTeam), L("الخصم بالإنجليزي", mOpp), L("الخصم بالعربي", mOppAr), L("الموعد", mDate), L("الملعب", mHome), L("البطولة", mLeague)),
+        mOther,
+        h("div", { class: "actions" }, btn("أضف المباراة", (e) => action({ type: "match", team: mTeam.value, opp: mOpp.value, oppAr: mOppAr.value, date: mDate.value ? `${mDate.value}:00+03:00` : "", home: mHome.value, ...leagueOf() }, e.currentTarget), "button button--primary button--sm")),
+        g.manual.length ? h("div", { class: "table-wrap" }, h("table", { class: "table" }, h("tbody", {}, g.manual.map((m) => h("tr", {}, h("td", { text: when(Date.parse(m.date)) }), h("td", { text: m.team === "por" ? "البرتغال" : "النصر" }), h("td", { text: m.oppAr ? `${m.oppAr} · ${m.opp}` : m.opp }), h("td", { text: [m.leagueNameAr, m.leagueName].filter(Boolean).join(" · ") }),
+          resultCell(m),
           h("td", {}, btn("شيلها", (e) => action({ type: "match", op: "del", id: m.id }, e.currentTarget)))))))) : null),
       box("المباريات من ESPN", h("div", { class: "actions" }, h("span", { class: "muted small", text: `آخر تحديث: ${when(g.scheduleAt)}` }), btn("حدّث من ESPN الحين", (e) => action({ type: "refresh" }, e.currentTarget))),
         h("h3", { class: "field__label", text: "القادمة" }), h("div", { class: "table-wrap" }, h("table", { class: "table" }, h("tbody", {}, (g.matches?.next || []).map(matchRow)))),

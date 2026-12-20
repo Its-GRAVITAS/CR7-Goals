@@ -128,10 +128,14 @@ export function teamName(name, ctx) {
   return t[k] || t[k.replace(/^al/, "")] || String(name || "");
 }
 
+/** Opponent of a match: the Arabic name typed with a hand-added match, else from the names list. */
+const oppOf = (m, ctx) => (ctx.lang === "ar" && m.oppAr ? String(m.oppAr) : teamName(m.opp, ctx));
+
 /** Competition name, with "Riyadh derby" added when it applies. */
 function competition(m, ctx) {
-  const lg = ctx.site.dict.leagues?.[m.league];
-  const base = lg ? pick(lg, ctx.lang) : m.leagueName || "";
+  const leagues = ctx.site.dict.leagues || {};
+  const lg = leagues[m.league] || leagues[String(m.league || "").toLowerCase()];
+  const base = lg ? pick(lg, ctx.lang) : (ctx.lang === "ar" && m.leagueNameAr) || m.leagueName || "";
   const dz = ctx.site.dict.derby;
   const opp = String(m.opp || "").toLowerCase().replace(/[^a-z]/g, "").replace(/^al/, "");
   const derby = m.team === "nas" && dz && (dz.teams || []).some((t) => opp.endsWith(t));
@@ -244,12 +248,12 @@ function road(sec, ctx) {
 function fixtureCard(m, ctx) {
   const d = matchDate(m.date, ctx), c = competition(m, ctx);
   const ha = m.home === 2 ? "neutral" : m.home ? "home" : "away";
-  return `<li class="card card--match"><div class="match__date"><b class="match__day">${esc(d.day)}</b><span class="match__month">${esc(d.month)}</span><span class="match__time">${esc(d.time)}</span></div><div class="match__info"><span class="match__vs">${esc(ui(ctx, "vs", { opp: teamName(m.opp, ctx) }))}</span><small class="match__comp">${esc(c.name)}${c.derby ? ` · ${esc(c.derby)}` : ""}</small></div><span class="chip chip--${ha}">${esc(ui(ctx, ha))}</span></li>`;
+  return `<li class="card card--match"><div class="match__date"><b class="match__day">${esc(d.day)}</b><span class="match__month">${esc(d.month)}</span><span class="match__time">${esc(d.time)}</span></div><div class="match__info"><span class="match__vs">${esc(ui(ctx, "vs", { opp: oppOf(m, ctx) }))}</span><small class="match__comp">${esc(c.name)}${c.derby ? ` · ${esc(c.derby)}` : ""}</small></div><span class="chip chip--${ha}">${esc(ui(ctx, ha))}</span></li>`;
 }
 
 /** A match being played: score, clock and the last events. */
 function liveCard(m, ctx) {
-  const me = ourName(m.team, ctx), opp = teamName(m.opp, ctx), c = competition(m, ctx);
+  const me = ourName(m.team, ctx), opp = oppOf(m, ctx), c = competition(m, ctx);
   const ft = m.state === "post", ht = /HT|Half/i.test(m.clock || "");
   const clock = ft ? ui(ctx, "fullTime") : ht ? ui(ctx, "halfTime") : m.state === "pre" ? ui(ctx, "soon") : String(m.clock || "").replace(/'.*$/, "'");
   const [a, b, sa, sb] = m.home === 0 ? [opp, me, m.them, m.us] : [me, opp, m.us, m.them];
@@ -293,7 +297,7 @@ export function latestGoals(sec, ctx) {
     (m.nums || []).forEach((n, k) => {
       if (known.has(n) || n <= top) return;
       known.add(n);
-      add.push({ n, date: String(m.date).slice(0, 10), team: m.team, opp: { en: m.opp, ar: teamName(m.opp, { ...ctx, lang: "ar" }) }, home: m.home, us: m.us, them: m.them, minute: parseInt((m.mins || [])[k], 10) || null, how: "", league: m.league, assist: null, video: "", start: null, auto: true });
+      add.push({ n, date: String(m.date).slice(0, 10), team: m.team, opp: { en: m.opp, ar: oppOf(m, { ...ctx, lang: "ar" }) }, home: m.home, us: m.us, them: m.them, minute: parseInt((m.mins || [])[k], 10) || null, how: "", league: m.league, assist: null, video: "", start: null, auto: true });
     });
   }
   // A goal can only be in the list if it is not above the live total.
@@ -371,7 +375,7 @@ function resultsTitle(sec, ctx) {
   const m = (ctx.live.matches?.past || []).find((x) => x.nums && x.nums.length);
   if (!m) return null;
   const k = m.nums.length, c = competition(m, ctx), d = matchDate(m.date, ctx);
-  const vals = { goals: goalTag(m.nums, ctx), came: ui(ctx, k === 1 ? "came" : k === 2 ? "cameTwo" : "cameMany"), derby: c.derby, opp: teamName(m.opp, ctx), me: ourName(m.team, ctx), score: `${+m.us}–${+m.them}`, league: c.name, date: d.long, n: k };
+  const vals = { goals: goalTag(m.nums, ctx), came: ui(ctx, k === 1 ? "came" : k === 2 ? "cameTwo" : "cameMany"), derby: c.derby, opp: oppOf(m, ctx), me: ourName(m.team, ctx), score: `${+m.us}–${+m.them}`, league: c.name, date: d.long, n: k };
   const res = +m.us > +m.them ? "win" : +m.us < +m.them ? "loss" : "draw";
   const tail = k > 2 ? A.scoredMany : k === 2 ? A.scoredTwo : A.scoredOne;
   return { title: rich(c.derby ? A.titleDerby : A.titleVs, ctx, vals), lead: rich(A[res], ctx, vals) + rich(tail, ctx, vals) };
@@ -383,10 +387,12 @@ function results(sec, ctx) {
   const past = (ctx.live.matches?.past || []).filter((m) => validDate(m.date)).slice(0, Math.max(1, +sec.count || 5));
   const rows = past.map((m, i) => {
     const d = matchDate(m.date, ctx), c = competition(m, ctx);
-    const res = +m.us > +m.them ? "win" : +m.us < +m.them ? "loss" : "draw";
+    // a match added by hand has no score until the admin types it in
+    const pending = m.us == null || m.them == null;
+    const res = pending ? "" : +m.us > +m.them ? "win" : +m.us < +m.them ? "loss" : "draw";
     const ha = m.home === 2 ? "neutral" : m.home ? "home" : "away";
-    const tag = goalTag(m.nums, ctx);
-    return `<li class="card card--match card--result${i === 0 ? " card--highlight" : ""}"><div class="match__date"><b class="match__day">${esc(d.day)}</b><span class="match__month">${esc(d.month)}</span></div><div class="match__info"><span class="match__vs">${esc(ui(ctx, "vs", { opp: teamName(m.opp, ctx) }))}</span><small class="match__comp">${esc([c.name, c.derby, ui(ctx, ha), ui(ctx, res)].filter(Boolean).join(" · "))}</small></div><div class="match__score"><b>${+m.us}–${+m.them}</b>${tag ? `<span class="chip chip--goal">${esc(tag)}</span>` : ""}</div></li>`;
+    const tag = pending ? ui(ctx, "resultSoon") : goalTag(m.nums, ctx);
+    return `<li class="card card--match card--result${i === 0 ? " card--highlight" : ""}"><div class="match__date"><b class="match__day">${esc(d.day)}</b><span class="match__month">${esc(d.month)}</span></div><div class="match__info"><span class="match__vs">${esc(ui(ctx, "vs", { opp: oppOf(m, ctx) }))}</span><small class="match__comp">${esc([c.name, c.derby, ui(ctx, ha), res && ui(ctx, res)].filter(Boolean).join(" · "))}</small></div><div class="match__score"><b>${pending ? "–" : `${+m.us}–${+m.them}`}</b>${tag ? `<span class="chip chip--goal">${esc(tag)}</span>` : ""}</div></li>`;
   }).join("");
   const head = sectionHead(sec, ctx, "", auto || {});
   const note = pick(sec.note, ctx.lang);
@@ -505,7 +511,7 @@ export function structuredData(ctx, url) {
   if (fxSec) {
     // search engines need a place for an event, so a match without its stadium (added by hand) is left out
     for (const m of (ctx.live.matches?.next || []).filter((x) => validDate(x.date) && x.venue).slice(0, 6)) {
-      const me = ourName(m.team, ctx), opp = teamName(m.opp, ctx), [home, away] = m.home === 0 ? [opp, me] : [me, opp];
+      const me = ourName(m.team, ctx), opp = oppOf(m, ctx), [home, away] = m.home === 0 ? [opp, me] : [me, opp];
       const place = { "@type": "Place", name: m.venue, ...(m.country ? { address: { "@type": "PostalAddress", addressCountry: m.country } } : {}) };
       graph.push({ "@type": "SportsEvent", name: `${home} – ${away}`, sport: "Soccer", startDate: new Date(Date.parse(m.date)).toISOString(), eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode", location: place, description: competition(m, ctx).name, homeTeam: { "@type": "SportsTeam", name: home }, awayTeam: { "@type": "SportsTeam", name: away }, competitor: [{ "@type": "SportsTeam", name: home }, { "@type": "SportsTeam", name: away }], superEvent: { "@type": "SportsEvent", name: competition(m, ctx).name }, performer: { "@id": `${origin}/#cr7` } });
     }
