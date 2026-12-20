@@ -90,6 +90,25 @@
   --icon-lg: 28px;
   --bar-h: 6px;                   /* progress bars */
   --dot: 8px;                     /* status dots */
+  --nav-gap: clamp(var(--space-3), 1.8vw, var(--space-5)); /* between header links */
+  --hero-copy-max: 520px;         /* hero text on phones */
+  --hero-copy-short: calc((100vh - var(--header-h)) * 0.75); /* ... and on short screens (landscape, 200% zoom) */
+  --hero-kicker: 21cqi;           /* hero lines, as a share of the text column */
+  --hero-number: 64cqi;
+  --hero-word: 25cqi;
+  --hero-kicker-ar: 17cqi;
+  --hero-number-ar: 50cqi;
+  --hero-word-ar: 24cqi;
+  --stat-min: 200px;              /* narrowest number tile */
+  --team-min: 260px;              /* narrowest team card */
+  --footer-col: 280px;
+  --card-w-touch: min(82%, 340px); /* carousel card on phones */
+  --card-w-max: 46cqw;            /* carousel card on desktop, at most */
+  --faq-answer: 1.2;              /* answer panel width, against 1 for the questions */
+  --icon-stroke: 1.8;
+  --ring-stroke: 2;               /* the moving line around the Telegram button */
+  --underline-offset: 0.2em;
+  --ratio-video-k: 1.7778;        /* 16 / 9 as a number, for calc() */
   --match-min: 340px;             /* narrowest match card */
   --card-ratio: 0.78;             /* width : height of carousel cards */
   --card-media-min: 30%;          /* the picture keeps at least this much of a card */
@@ -97,6 +116,7 @@
   --card-lines-short: 2;          /* ... on short screens */
   --ratio-video: 16 / 9;
   --ratio-photo: 4 / 3;
+  --ratio-hero: 858 / 1031;       /* hero photo, for its placeholder */
   --hero-photo-max: 1000px;
 
   --section-min: calc(100vh - var(--header-h)); /* phones and tablets: at least one screen */
@@ -126,6 +146,12 @@
   --duration-slow: 900ms;
   --duration-count: 2000ms;       /* hero counter */
   --hover-lift: -3px;
+  --zoom-img: 1.04;
+  --zoom-icon: 1.08;
+  --bell-swing: 16deg;
+  --duration-ring: 4s;            /* one lap around the Telegram button */
+  --duration-bell: 1.6s;
+  --duration-pulse: 1.2s;         /* live dot */
   --press-scale: 0.97;
 
   /* ===== Layers ===== */
@@ -157,6 +183,8 @@
   --frame-desk: 1440px;           /* desktop preview, scaled to fit */
   --frame-desk-h: 900px;
   --media-card: 150px;
+  --gate-w: 420px;
+  --admin-value: 1.2;             /* value column of the design tokens list */
   --modal-w: 640px;
   --modal-wide: 1200px;
 }
@@ -191,5 +219,7 @@
     --duration-count: 1ms;
     --hover-lift: 0px;
     --press-scale: 1;
+    --zoom-img: 1;
+    --zoom-icon: 1;
   }
 }

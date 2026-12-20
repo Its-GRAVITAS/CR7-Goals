@@ -73,9 +73,16 @@ function countUp() {
   el.dataset.final = String(to);
   const dur = parseFloat(getComputedStyle(root).getPropertyValue("--duration-count")) || 2000;
   const t0 = performance.now();
+  const line = el.closest("[data-fit]");
   const step = (t) => {
     const p = Math.min(1, (t - t0) / dur);
     el.textContent = String(Math.round(+el.dataset.final * (1 - (1 - p) ** 4)));
+    // some digits are wider than the final ones: shrink for a moment rather than spill over the photo
+    if (line) {
+      line.style.scale = "";
+      const over = line.scrollWidth / (line.parentElement.clientWidth || 1);
+      if (over > 1 && p < 1) line.style.scale = String(1 / over);
+    }
     if (p < 1) requestAnimationFrame(step); else delete el.dataset.final;
   };
   requestAnimationFrame(step);

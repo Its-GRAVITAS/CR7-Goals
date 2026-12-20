@@ -37,7 +37,7 @@
 .nav__list {
   display: flex;
   align-items: center;
-  gap: clamp(var(--space-3), 1.8vw, var(--space-5));
+  gap: var(--nav-gap);
 }
 
 .lang-switch {
@@ -147,7 +147,8 @@
 @media (max-width: 899px), (max-height: 559px) {
   .section--hero { padding-block-start: var(--space-4); }
   .hero__copy,
-  .hero__cta { width: min(100%, 520px); margin-inline: auto; }
+  .hero__cta { width: min(100%, var(--hero-copy-max)); margin-inline: auto; }
+  .hero__copy { width: min(100%, var(--hero-copy-max), var(--hero-copy-short)); }
   .hero__img { max-height: var(--hero-media-h); width: auto; }
 }
 
@@ -188,7 +189,7 @@
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--stat-min)), 1fr));
   gap: var(--gap);
 }
 
@@ -213,7 +214,7 @@
 .carousel__track {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: min(82%, 340px);
+  grid-auto-columns: var(--card-w-touch);
   gap: var(--gap);
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -231,14 +232,14 @@
   .carousel { height: 100cqh; }
   .carousel__track {
     height: 100%;
-    grid-auto-columns: min(calc((100cqh - 2 * var(--space-2)) * var(--card-ratio)), 46cqw);
+    grid-auto-columns: min(calc((100cqh - 2 * var(--space-2)) * var(--card-ratio)), var(--card-w-max));
   }
 }
 
 /* ===== Teams ===== */
 .teams {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--team-min)), 1fr));
   gap: var(--gap);
 }
 
@@ -260,7 +261,7 @@
   .faq {
     position: relative;
     height: 100cqh;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--faq-answer));
     grid-auto-rows: minmax(0, 1fr);
     column-gap: var(--space-5);
   }
@@ -269,14 +270,14 @@
     position: absolute;
     inset-block: 0;
     inset-inline-end: 0;
-    width: calc((100% - var(--space-5)) * 1.2 / 2.2);
+    width: calc((100% - var(--space-5)) * var(--faq-answer) / (1 + var(--faq-answer)));
   }
 }
 
 /* ===== Footer ===== */
 .site-footer__inner {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--footer-col)), 1fr));
   gap: var(--space-6);
   padding-block: var(--space-7) var(--space-5);
 }
