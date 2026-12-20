@@ -123,8 +123,8 @@ async function api(request, env, url, route, method) {
     case "POST restore": return json(await c.restore(body.id));
     case "POST reset": return json(await c.resetToDefaults());
     case "GET export": {
-      const [ed, gd] = await Promise.all([c.editorState(), g.adminAction({ type: "exportData" })]);
-      const file = { kind: "cr7-goals-v2-export", version: 1, exportedAt: new Date().toISOString(), site: ed.live, draft: ed.draft, goals: gd.data };
+      const [ed, gd, media] = await Promise.all([c.editorState(), g.adminAction({ type: "exportData" }), c.exportMedia()]);
+      const file = { kind: "cr7-goals-v2-export", version: 1, exportedAt: new Date().toISOString(), site: ed.live, draft: ed.draft, goals: gd.data, media };
       return new Response(JSON.stringify(file, null, 1), { headers: { "content-type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="cr7-goals-export-${file.exportedAt.slice(0, 10)}.json"`, "Cache-Control": "no-store" } });
     }
     case "POST import": {
@@ -132,7 +132,8 @@ async function api(request, env, url, route, method) {
       const r = await c.importDoc(body.site);
       if (!r.ok) return json(r);
       if (body.goals) await g.adminAction({ type: "importData", data: body.goals });
-      return json({ ok: true, msg: "انستورد الملف كمسودة. عاينها وانشرها" });
+      const imgs = await c.importMedia(body.media);
+      return json({ ok: true, msg: `انستورد الملف كمسودة${imgs ? ` مع الصور (${imgs})` : ""}. عاينها وانشرها` });
     }
     case "GET media": return json(await c.listMedia());
     case "POST media": {

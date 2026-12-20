@@ -1,63 +1,89 @@
-# CR7 Goals
+# CR7 Goals (v2)
 
-No player in history has ever scored 1,000 official goals, and Cristiano Ronaldo is now only a handful away. This fan page follows that chase goal by goal: a live count of every official goal he has scored, where each one came from, the legendary moments you can watch again, and the matches where the next goals could come. Open it before every Al Nassr game and watch the road to 1,000 get shorter.
+No player in history has ever scored 1,000 official goals, and Cristiano Ronaldo is now only a handful away. This fan page follows that chase goal by goal: a live count of every official goal, where each one came from, the legendary moments you can watch again, and the matches where the next goals could come.
 
-**Live site:** https://cr7-goals.com
+- **Live site:** https://cr7-goals.com (branch `main`)
+- **This branch:** `v2`, a full rebuild, previewed at https://v2.cr7-goals.com (hidden from search engines)
 
-## What's covered
-Every official goal of his career, from Sporting CP to Al Nassr and Portugal:
+## What's on the page
+One page in English (`/`) and one in Arabic (`/ar`). Every section is one screen tall on a computer.
 
 | Section | What you see |
 |---|---|
-| Goal counter | His total official goals, updated automatically when he scores |
-| Numbers | Goals for Portugal, goals for clubs and goals left to 1,000 |
-| Iconic goals | 10 legendary goals, from the Moscow header (2008) to goal 900 (2024) |
-| Trophy cabinet | 5 Champions Leagues, 5 Ballon d'Ors, Euro 2016, 2 Nations Leagues, league titles in England, Spain, Italy and Saudi Arabia, and more |
-| Goals by team | Sporting CP · Manchester United · Real Madrid · Juventus · Al Nassr · Portugal |
-| Road to 1000 | A progress meter and the upcoming matches for Al Nassr and Portugal |
-| Latest goal | His most recent matches, results and goal numbers, updated automatically |
-
-The goal count, matches and results update automatically from ESPN. Club totals, iconic goals and trophies come from match reports, ESPN and Sports Mole.
-
-## Features
-- **Live goal count:** the total, the numbers and the progress meter update by themselves after each of his goals.
-- **Goal counter:** an animated count of his official career goals and how far he is from 1,000.
-- **Iconic goals:** tap any card to watch the goal on YouTube.
-- **Trophy cabinet:** each title with the years he won it.
-- **Goals by team:** each team's goals and its share of his total.
-- **Road to 1000:** a progress meter plus the next matches where the goals can come.
-- **Arabic / English:** a full English page and a full Arabic page, one tap apart.
-- **Visitor counter:** visits today and in total.
-- **No sign-up:** just open it, and the site works well on phones.
+| Hero | The live total, the road to 1,000 bar, the photo and the Telegram alerts button |
+| Road to 1000 | A meter from 0 to 1,000 and the key numbers (Portugal, clubs, goals left) |
+| Upcoming matches | Al Nassr and Portugal's next matches in Saudi time; a card turns live during a match |
+| Iconic goals | Ten legendary goals; tap a card to watch it |
+| Last ten goals | The newest goals first, added after every match |
+| Trophy cabinet | Each title, how many times, and the years |
+| Goals by team | Each team's goals and its share of the total |
+| Results | His latest matches, with the goal numbers he scored in them |
+| Questions | Short answers with live numbers |
 
 ## How it works
-- **Cloudflare Worker** (`Source/Worker.js`) serves the pages and keeps the live data in Durable Objects.
-- **ESPN** (free, unofficial API): a cron every minute watches Al Nassr's and Portugal's matches. When one of Ronaldo's goals has stood for 3 minutes (VAR), the count goes up and the Telegram bot messages every subscriber. Every 3 hours, and right after each match, it also refreshes the upcoming matches, recent results and the latest goal on the site.
-- **Telegram bot** [@CR7roadto1000Bot](https://t.me/CR7roadto1000Bot): goal alerts in private messages, in Arabic or English.
-- **APIs:** `/api/goals` (live count), `/api/matches` (fixtures and results), `/api/visits` (visitor counter), `/api/telegram` (bot webhook).
-- **Deploys** happen automatically on every push: `main` goes to cr7-goals.com, `v2` goes to v2.cr7-goals.com (a test copy, hidden from search engines).
+- **Data first.** Every text, link, image and section lives in `Assets/Data/Site.json`, in English and Arabic. The admin page saves edits in a Durable Object (`Content`); the site uses that copy and falls back to the file.
+- **One renderer.** `Assets/JS/Render.js` builds every section from the data, one template per section type. The Worker runs it to send finished HTML (with the live numbers already in it), and the browser runs the same code for live updates.
+- **Live numbers.** A cron runs every minute and reads ESPN (free, no key). A goal counts after it has stood for 3 minutes (VAR). The upcoming matches and results refresh every 3 hours and after each match.
+- **Checks before a number is shown.** Portugal + Al Nassr + the other clubs must equal the total, the count never drops without a reason, a jump of more than 5 is refused, and the total must match a second source (`VERIFY_URL`). When a check fails, the site keeps the last confirmed number and the admin page shows an alert. Every number keeps its source and the time it was last confirmed.
+- **Human control.** In the admin, a number can be pinned (it wins over automation), and automation can be paused and resumed for the whole site or one part (goals, matches, live card, links).
+- **Links are checked daily** (YouTube videos and outside links).
+- **Telegram bot** [@CR7roadto1000Bot](https://t.me/CR7roadto1000Bot) sends goal alerts. It only runs when `MODE` is `production` and the bot token is set. On v2 it is off: it sends nothing and never touches the webhook.
+
+## Admin page
+`/admin`, in Arabic, behind the `ADMIN_PASSWORD` Worker secret (checked on the server; 3 wrong tries lock that address for 15 minutes; the session cookie is HttpOnly and Secure). Without the secret the page stays locked.
+
+Tabs: overview, sections (order by drag and drop, show or hide, edit every text and card in both languages), page parts (banner, header, footer, 404, labels), design (every token with a live preview), SEO (titles, descriptions, share image, verification codes, with Google and share previews), automation (sources, alerts, pins, pause and resume, link checks), goals and matches, Telegram bot, visitors, and versions and backups (restore, export, import, images). Edits are saved as a draft, previewed, then published; the last 30 published versions are kept.
+
+## Design system
+`Assets/CSS/Tokens.css` holds every colour, size, space, radius, shadow and timing as a custom property; the other files only use those tokens. Two fonts per language, served from this site (`Assets/Fonts`, SIL Open Font License): Big Shoulders Display and Inter for English, Noto Kufi Arabic and Noto Sans Arabic for Arabic.
 
 ## Project structure
 ```
-index.html                     English page
-ar.html                        Arabic page
-404.html                       "page not found" page (both languages)
-favicon.ico                    browser icon
-site.webmanifest               app info for phones
-sitemap.xml                    page list for search engines
+index.html, ar.html, 404.html  page templates (the Worker fills them)
+favicon.ico
 Assets/
-  CSS/Main.css                 styles (shared by both pages)
-  JS/AppEnglish.js             content and interactions, English page
-  JS/AppArabic.js              content and interactions, Arabic page
-  JS/VisitorCounter.js         visitor counter
-  Icons/                       favicon and app icons (red 7)
-  Images/RonaldoClubs.webp     hero photo
-  Images/Share.jpg             preview image for links shared on WhatsApp, X, etc.
-  Images/Trophies/             trophy photos
+  CSS/Tokens.css               design tokens (all values)
+  CSS/Base.css                 reset and base elements
+  CSS/Layout.css               page, header, sections, hero layout
+  CSS/Components.css           buttons, cards, matches, carousels, FAQ...
+  CSS/Main.css                 loads the four files above
+  CSS/Fonts.css                the site's fonts
+  CSS/Admin.css                admin page
+  Data/Site.json               all content, both languages
+  Fonts/                       font files and their licence
+  Icons/                       favicon and app icons
+  Images/                      hero photo (and its phone size), share image, trophies
+  JS/Render.js                 builds the sections (Worker and browser)
+  JS/Schema.js                 what each section and field is, and the checks
+  JS/Main.js                   page behaviour (hero fit, carousels, video, live)
+  JS/Live.js                   live updates from /api/live
+  JS/Admin.js                  admin page
 Source/
-  Worker.js                    Cloudflare Worker: pages, live count, ESPN, Telegram bot, APIs
-wrangler.jsonc                 Cloudflare Worker settings
+  Worker.js                    routes and the minute cron
+  Pages.js                     pages, theme.css, robots.txt, sitemap.xml, manifest, 404
+  Goals.js                     Durable Object: count, matches, bot subscribers
+  Watch.js                     ESPN watching (live goals, schedules)
+  Espn.js                      ESPN requests and parsing
+  Automation.js                checks, sources, pins, pause/resume, link checks
+  Content.js                   Durable Object: site data, versions, images, admin sessions
+  Admin.js, AdminPage.js       admin API and page
+  Bot.js                       Telegram bot (production only)
+  Visits.js                    Durable Object: visitor counter
+  Util.js                      small shared helpers
+wrangler.jsonc                 Worker settings
+.dev.vars.example              names of the secrets (no values)
+MIGRATION.md                   moving v2 to cr7-goals.com
 ```
-No build step: edit the files directly and push. The goal count is live, so never change the numbers in the HTML by hand; use the bot's admin commands instead.
+
+## Endpoints
+`/api/goals` (count), `/api/matches` (fixtures and results), `/api/live` (everything the page needs), `/api/site` (site data), `/api/visits`, `/api/telegram` (bot webhook, production only), `/sitemap.xml`, `/robots.txt`, `/site.webmanifest`, `/theme.css`.
+
+## Settings and secrets
+- `wrangler.jsonc` vars: `MODE` (`preview` or `production`), `SITE_ORIGIN`, `VERIFY_URL`.
+- Worker secrets (never in the repository): `ADMIN_PASSWORD`; in production also `Telegram_Bot_Token` and `ADMIN_IDS`.
+- Local runs: copy `.dev.vars.example` to `.dev.vars`, fill it in, then `npx wrangler dev`. `.dev.vars` is ignored by git.
+
+## Deploy
+Every push to `v2` deploys to v2.cr7-goals.com through Cloudflare Workers Builds. No build step: edit the files and push. Never change the live numbers in the HTML; they come from the Worker.
 
 Made by **GRAVITAS**

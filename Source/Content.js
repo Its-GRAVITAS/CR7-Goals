@@ -11,6 +11,15 @@ import { randomId } from "./Util.js";
 
 const KEEP_VERSIONS = 30;
 const SESSION_DAYS = 7;
+/** Bytes to base64 and back, for images inside the backup file. */
+const toB64 = (buf) => {
+  const u = new Uint8Array(buf);
+  let s = "";
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+const fromB64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+
 export const LOGIN_TRIES = 3, LOCK_MIN = 15;
 const MEDIA_MAX = 1.8 * 1024 * 1024; // one SQLite value holds up to 2 MB
 const MEDIA_TYPES = ["image/webp", "image/avif", "image/jpeg", "image/png", "image/x-icon", "image/vnd.microsoft.icon"];
@@ -116,6 +125,25 @@ export class Content extends DurableObject {
   }
   listMedia() { return this.sql.exec("SELECT id, type, name, size, t FROM media ORDER BY t DESC").toArray(); }
   deleteMedia(id) { this.sql.exec("DELETE FROM media WHERE id = ?", id); return { ok: true }; }
+
+  /** Every uploaded image as base64, for the backup file (so /Media/ links still work after an import elsewhere). */
+  exportMedia() {
+    return this.sql.exec("SELECT id, type, name, data FROM media ORDER BY t").toArray().map((r) => ({ id: r.id, type: r.type, name: r.name, data: toB64(r.data) }));
+  }
+
+  /** Puts back images from a backup file under the same names. Returns how many were added. */
+  importMedia(list) {
+    let n = 0;
+    for (const m of Array.isArray(list) ? list.slice(0, 500) : []) {
+      if (!m || !/^[a-z0-9]{6,32}\.(webp|avif|jpg|png|ico)$/i.test(m.id) || !MEDIA_TYPES.includes(m.type) || typeof m.data !== "string") continue;
+      let bytes;
+      try { bytes = fromB64(m.data); } catch { continue; }
+      if (!bytes.byteLength || bytes.byteLength > MEDIA_MAX) continue;
+      this.sql.exec("INSERT OR REPLACE INTO media (id, type, name, size, t, data) VALUES (?, ?, ?, ?, ?, ?)", m.id, m.type, String(m.name || m.id).slice(0, 120), bytes.byteLength, Date.now(), bytes);
+      n++;
+    }
+    return n;
+  }
 
   /* ===== Admin sessions and login lock ===== */
 
