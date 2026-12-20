@@ -95,7 +95,9 @@ export class Content extends DurableObject {
       without publishing anything else. Visits are counted either way. */
   setShowVisits(on) {
     on = !!on;
-    const live = this.site(false);
+    // Only this one setting is stored: saving the whole merged site here froze every
+    // other text at the Site.json of that day, so later Site.json fixes never showed.
+    const live = this.kv("live") || {};
     live.footer = { ...(live.footer || {}), showVisits: on };
     this.setKv("live", live);
     const draft = this.kv("draft");
