@@ -869,6 +869,11 @@ const VIEWS = {
         box("الرجوع للمحتوى الأصلي", p("يرجع الموقع لمحتوى Site.json اللي في المستودع. النسخة الحالية تنحفظ في السجل قبل."),
           h("div", { class: "actions" }, btn("رجّع الأصلي", async () => { if (!(await confirmBox("الرجوع للمحتوى الأصلي", "الموقع يرجع لمحتوى Site.json مباشرة. النسخة الحالية تبقى في السجل وتقدر ترجعها.", "رجّع الأصلي", true))) return; await api("reset", "POST", {}); await load(); render(); toast("رجع المحتوى الأصلي"); }, "button button--danger button--sm")))),
       box("الصور المرفوعة", p("الصور تنضغط وتتحول WebP في المتصفح قبل الرفع، وتنحفظ في Cloudflare مع الموقع."), h("div", { class: "actions" }, btn("افتح المكتبة", () => mediaLibrary()))),
+      (() => {
+        const out = h("pre", { class: "box__text srcout" });
+        return box("المصدر الثاني (Highlightly)", p("يجرب مفتاح Highlightly ويعرض وش عنده عن النصر وبطولات السعودية ومباراة السوبر. ما يغيّر شي بالموقع، ويستهلك 4 طلبات تقريباً من الـ 100 اليومية."),
+          h("div", { class: "actions" }, btn("جرّب المصدر", async () => { out.textContent = "لحظة…"; try { const r = await api("source/test"); out.textContent = r.text; } catch { out.textContent = "ما مشى، جرّب مرة ثانية"; } })), out);
+      })(),
       box("الجلسات", p("تسجيل خروج من كل الأجهزة (مفيد لو دخلت من جهاز مو لك)."), h("div", { class: "actions" }, btn("اطلع من كل الأجهزة", async () => { if (await confirmBox("خروج من كل الأجهزة", "كل الجلسات تنقفل، وأنت كمان بتحتاج تدخل من جديد.", "اطلع من الكل", true)) { await api("sessions/end", "POST", {}); location.reload(); } }, "button button--danger button--sm"))),
     ];
   },

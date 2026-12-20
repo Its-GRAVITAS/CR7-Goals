@@ -459,3 +459,6 @@ textarea.input { min-height: calc(var(--control-h) * 2); resize: vertical; line-
 .toast[hidden] { display: none; }
 .toast--bad { border-color: var(--color-error); }
 .empty-note { color: var(--color-text-muted); font-size: var(--text-sm); }
+/* result of the second-source (Highlightly) check */
+.srcout{white-space:pre-wrap;direction:rtl;font-size:13px;max-height:420px;overflow:auto;user-select:text}
+.srcout:empty{display:none}
