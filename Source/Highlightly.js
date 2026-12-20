@@ -8,8 +8,9 @@
 //   - a match only Highlightly has (the Saudi Super Cup, which ESPN
 //     lacks) is watched from Highlightly alone, and shows in the lists
 // Free plan: 100 requests a day, so it is used sparingly:
-//   - every hour: today's matches (1 request), and once a day tomorrow's
-//     too (plus Portugal's on its match days); skipped during a match
+//   - every hour: today's matches (1 request), and once a day the days
+//     from yesterday to 3 days ahead (plus Portugal's on its match days);
+//     skipped from 6 hours before a match until it ends
 //   - only while a match is being played: its events every 2 minutes
 //     (about 60 requests for a whole match), plus its score/clock every
 //     20 minutes (6 from the 100th minute, and after each goal) when
@@ -35,6 +36,22 @@ const CANCEL = new Set(["VAR Goal Cancelled", "VAR Goal Cancelled - Offside"]);
 const teamOf = (t) => { const n = String(t?.name || ""); return /nass?r/i.test(n) ? "nas" : /^portugal$/i.test(n.trim()) ? "por" : null; };
 const cleanName = (s) => String(s || "").replace(/^Al-/, "Al ").trim();
 const near = (a, b) => Math.abs(a - b) < SAME_MATCH;
+const isCr7 = (e) => e.mine && /ronaldo/i.test(e.who);
+/** One Highlightly event, kept short; mine = by Ronaldo's team in this match. */
+const normEvent = (e, team) => ({ t: String(e.time || ""), type: String(e.type || ""), who: String(e.player || ""), mine: teamOf(e.team) === team });
+/** Ronaldo's goals and penalties, minus the ones VAR took back. */
+const cr7Goals = (events, team) => {
+  const goals = events.filter((e) => isCr7(e) && GOAL.has(e.type)).map((e) => ({ minute: e.t ? e.t + "'" : "", team: ESPN_ID[team] }));
+  const cancelled = events.filter((e) => isCr7(e) && CANCEL.has(e.type)).length;
+  if (cancelled) goals.splice(goals.length - Math.min(cancelled, goals.length));
+  return goals;
+};
+/** "H - A" as [Ronaldo's team, the other team]. hlHome = his team is Highlightly's home side (on neutral ground too). */
+const myScore = (m, score) => {
+  const [h, a] = String(score || "").split("-").map((s) => parseInt(s, 10));
+  const home = m.hlHome ?? m.home !== 0;
+  return [(home ? h : a) || 0, (home ? a : h) || 0];
+};
 const stateOf = (d) => {
   const s = String(d || "");
   if (!s || /not started|postponed|cancel|suspend|delay|tbd|to be/i.test(s)) return "pre";
@@ -93,13 +110,16 @@ export const Highlightly = {
    */
   async hlFind(now) {
     if (!this.hlOn() || now - this.kv("hlFindAt", 0) < FIND_EVERY) return;
-    if (this.sql.exec("SELECT COUNT(*) AS n FROM matches WHERE done = 0 AND kickoff <= ? AND kickoff >= ?", now + 10 * 60e3, now - 4 * 3600e3).one().n > 0) return;
+    if (this.sql.exec("SELECT COUNT(*) AS n FROM matches WHERE done = 0 AND kickoff <= ? AND kickoff >= ?", now + 6 * 3600e3, now - 4 * 3600e3).one().n > 0) return;
     this.setKv("hlFindAt", now);
     const list = this.kv("hlMatches", []).filter((m) => Date.parse(m.date) > now - 30 * 86400e3);
     const sc = this.kv("schedule", {});
-    const today = riyadhDay(now), daily = this.kv("hlDaily") !== today;
-    if (daily) this.setKv("hlDaily", today);
-    for (const day of daily ? [today, riyadhDay(now + 86400e3)] : [today]) {
+    const today = riyadhDay(now), daily = this.kv("hlDay") !== today;
+    if (daily) this.setKv("hlDay", today);
+    // once a day: yesterday (a match missed while it was played) up to 3 days ahead; else only today
+    const days = daily ? [-1, 0, 1, 2, 3].map((d) => riyadhDay(now + d * 86400e3)) : [today];
+    const ended = [];
+    for (const day of days) {
       const asks = [`/matches?date=${day}&countryCode=SA&timezone=Asia/Riyadh&limit=100`];
       // Portugal is asked for once a day, only on the days ESPN says it plays (saves requests)
       if (daily && (sc.next || []).some((m) => m.team === "por" && riyadhDay(Date.parse(m.date)) === day)) {
@@ -113,13 +133,25 @@ export const Highlightly = {
           const lname = String(x.league?.name || ""), league = team === "nas" ? LEAGUES[lname] || "" : "";
           const m = {
             id: "hl:" + x.id, hid: x.id, date: new Date(ko).toISOString().slice(0, 16) + "Z", team, league, leagueName: lname,
-            opp: cleanName((th ? x.awayTeam : x.homeTeam)?.name), home: league === "ksa.super_cup" ? 2 : th ? 1 : 0,
+            opp: cleanName((th ? x.awayTeam : x.homeTeam)?.name), home: league === "ksa.super_cup" ? 2 : th ? 1 : 0, hlHome: !!th,
           };
-          const old = list.find((o) => o.id === m.id);
-          if (old) Object.assign(old, { date: m.date, league, leagueName: lname, opp: m.opp, home: m.home });
-          else { list.push(m); this.log(`highlightly: found ${m.opp} ${m.date} (${lname})`); }
+          let old = list.find((o) => o.id === m.id);
+          if (old) Object.assign(old, { date: m.date, league, leagueName: lname, opp: m.opp, home: m.home, hlHome: m.hlHome });
+          else { list.push((old = m)); this.log(`highlightly: found ${m.opp} ${m.date} (${lname})`); }
+          if (!old.over && stateOf(x.state?.description) === "post" && ko < now - 2 * 3600e3) ended.push([old, String(x.state?.score?.current || "")]);
         }
       }
+    }
+    // a match that already ended before it was watched (e.g. found the day after): its result and Ronaldo's goals, read once
+    for (const [m, score] of ended) {
+      if (this.hlPair(m)) continue;
+      const ev = await this.hl(`/events/${m.hid}`);
+      if (!Array.isArray(ev)) continue;
+      const [us, them] = myScore(m, score);
+      Object.assign(m, { over: true, us, them, goals: cr7Goals(ev.map((e) => normEvent(e, m.team)), m.team).map((g) => g.minute) });
+      this.log(`highlightly: ${m.opp} ${m.date} had already ended ${us}-${them}`);
+      // its goals were never counted: the admins add them by hand if they want them in the total
+      if (m.goals.length) await this.notifyAdmins(`📝 لقيت مباراة خلصت قبل ما تنتابع: ${m.team === "por" ? "البرتغال" : "النصر"} ضد ${m.opp} (${us}-${them}).\nالدون سجّل فيها ${m.goals.length} (${m.goals.join("، ")}) وما انحسبت. لو تبيها بالعدد أضفها من لوحة التحكم ← «أضف هدف».`).catch(() => {});
     }
     for (const m of list) {
       if (this.hlPair(m) || m.over) continue;
@@ -168,7 +200,7 @@ export const Highlightly = {
       if (Array.isArray(ev)) {
         const goalsIn = (l) => l.filter((e) => /goal|penalty/i.test(e.type) && e.type !== "Missed Penalty").length;
         const changed = goalsIn(ev.map((e) => ({ type: String(e.type || "") }))) !== goalsIn(c.events);
-        c.events = ev.map((e) => ({ t: String(e.time || ""), type: String(e.type || ""), who: String(e.player || ""), mine: teamOf(e.team) === m.team }));
+        c.events = ev.map((e) => normEvent(e, m.team));
         c.ok = true;
         c.at = now;
         if (own && (changed || now - c.sAt >= (now > ko + 100 * 60e3 ? STATE_LATE : STATE_EVERY))) {
@@ -181,20 +213,16 @@ export const Highlightly = {
       }
     }
     if (!c.ok) return null;
-    const cr7 = (e) => e.mine && /ronaldo/i.test(e.who);
-    const goals = c.events.filter((e) => cr7(e) && GOAL.has(e.type)).map((e) => ({ minute: e.t ? e.t + "'" : "", team: ESPN_ID[m.team] }));
-    const cancelled = c.events.filter((e) => cr7(e) && CANCEL.has(e.type)).length;
-    if (cancelled) goals.splice(goals.length - Math.min(cancelled, goals.length));
-    const [h, a] = c.score.split("-").map((s) => parseInt(s, 10));
-    const myHome = m.home !== 0, me = m.team === "por" ? "Portugal" : "Al Nassr";
-    const us = (myHome ? h : a) || 0, them = (myHome ? a : h) || 0;
+    const goals = cr7Goals(c.events, m.team);
+    const [us, them] = myScore(m, c.score);
+    const myHome = m.hlHome ?? m.home !== 0, me = m.team === "por" ? "Portugal" : "Al Nassr";
     const over = c.state === "post" || (tooLong && own);
     const score = c.score ? (myHome ? `${me} ${us}–${them} ${m.opp}` : `${m.opp} ${them}–${us} ${me}`) : "";
     const kind = (e) => (GOAL.has(e.type) ? (e.type === "Penalty" ? "pen" : "goal") : e.type === "Own Goal" ? "og" : e.type === "Yellow Card" ? "yellow" : e.type === "Red Card" ? "red" : "");
     const live = c.state === "pre" && !c.events.length ? null : {
       id: m.espn || m.id, date: m.date, team: m.team, league: m.league, leagueName: m.leagueName, opp: m.opp, home: m.home, us, them,
       state: over ? "post" : c.state, clock: /half time/i.test(c.desc || "") ? "HT" : c.clock != null ? `${c.clock}'` : "",
-      events: c.events.filter((e) => kind(e)).map((e) => ({ min: e.t ? e.t + "'" : "", kind: kind(e), side: e.mine ? "us" : "them", who: e.who, cr7: cr7(e) })),
+      events: c.events.filter((e) => kind(e)).map((e) => ({ min: e.t ? e.t + "'" : "", kind: kind(e), side: e.mine ? "us" : "them", who: e.who, cr7: isCr7(e) })),
     };
     return { goals, over, score, live, src: "highlightly" };
   },
