@@ -10,6 +10,7 @@ import SITE from "../Assets/Data/Site.json";
 import { riyadhDay, botOn, sha } from "./Util.js";
 import { BATCH, HOOK_VERSION, DEFAULT_TPL, TPL_KEYS, LG_EN, alertText, cancelText, tg, hookSecret, adminIds, onUpdate } from "./Bot.js";
 import { Watch } from "./Watch.js";
+import { Highlightly } from "./Highlightly.js";
 import { Automation, SCOPES } from "./Automation.js";
 
 // Figures used only the very first time (an empty Durable Object): the ones in Site.json.
@@ -375,4 +376,4 @@ export class Goals extends DurableObject {
   }
 }
 
-Object.assign(Goals.prototype, Watch, Automation);
+Object.assign(Goals.prototype, Watch, Automation, Highlightly);

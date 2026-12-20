@@ -1,0 +1,227 @@
+// =====================================================================
+// Highlightly.js: the second data source for Ronaldo's matches, next to
+// ESPN. How the two work together (Moka's rules, 20 Dec):
+//   - a goal counts (after the usual VAR wait) as soon as EITHER source
+//     shows it: the first one to report it wins, site and messages alike
+//   - a counted goal is taken back only when EVERY source that reported
+//     it no longer shows it
+//   - a match only Highlightly has (the Saudi Super Cup, which ESPN
+//     lacks) is watched from Highlightly alone, and shows in the lists
+// Free plan: 100 requests a day, so it is used sparingly:
+//   - every 8 hours: today's and tomorrow's matches (2 to 4 requests)
+//   - only while a match is being played: its events every 2 minutes
+//     (about 60 requests for a whole match), plus its score/clock every
+//     10 minutes when ESPN doesn't have the match
+// A hard daily cap keeps some requests free for the admin's test button.
+// Mixed into the Goals Durable Object. Key: the HIGHLIGHTLY_KEY secret.
+// =====================================================================
+import { riyadhDay } from "./Util.js";
+
+export const HL = "https://soccer.highlightly.net";
+const ESPN_ID = { nas: "817", por: "482" }; // goals carry ESPN's team id, so the watch code maps them like ESPN's
+const DAY_CAP = 88; // of the 100 free requests a day
+const FIND_EVERY = 8 * 3600e3;
+const EVENTS_EVERY = 2 * 60e3;
+const STATE_EVERY = 10 * 60e3;
+const SAME_MATCH = 3 * 3600e3; // Ronaldo plays one match at a time: two matches this close are the same match
+const LEAGUES = { "Pro League": "ksa.1", "King's Cup": "ksa.kings.cup", "Super Cup": "ksa.super_cup" };
+const GOAL = new Set(["Goal", "Penalty"]);
+const CANCEL = new Set(["VAR Goal Cancelled", "VAR Goal Cancelled - Offside"]);
+
+const teamOf = (t) => { const n = String(t?.name || ""); return /nass?r/i.test(n) ? "nas" : /^portugal$/i.test(n.trim()) ? "por" : null; };
+const cleanName = (s) => String(s || "").replace(/^Al-/, "Al ").trim();
+const near = (a, b) => Math.abs(a - b) < SAME_MATCH;
+const stateOf = (d) => {
+  const s = String(d || "");
+  if (!s || /not started|postponed|cancel|suspend|delay|tbd|to be/i.test(s)) return "pre";
+  if (/finished|after|awarded|abandon/i.test(s)) return "post";
+  return "in";
+};
+
+export const Highlightly = {
+  hlOn() { return !!this.env.HIGHLIGHTLY_KEY; },
+
+  /** GET one Highlightly address as JSON, counting it against the daily cap. */
+  async hl(path) {
+    const day = riyadhDay(), use = this.kv("hlUse", { d: day, n: 0 });
+    if (use.d !== day) { use.d = day; use.n = 0; }
+    if (use.n >= DAY_CAP) { this.alert("matches", `Highlightly: reached ${DAY_CAP} requests today, waiting for tomorrow`); return null; }
+    use.n += 1;
+    this.setKv("hlUse", use);
+    const r = await fetch((this.env.HL_BASE || HL) + path, { headers: { "x-rapidapi-key": this.env.HIGHLIGHTLY_KEY } }).catch(() => null);
+    if (!r || !r.ok) { this.log(`highlightly ${path} HTTP ${r?.status ?? 0}`); return null; }
+    return r.json().catch(() => null);
+  },
+
+  /** ESPN's id for the same match (an ESPN match of the same team, or any watched ESPN match, within 3 hours). */
+  hlEspnId(m) {
+    const ko = Date.parse(m.date), sc = this.kv("schedule", {});
+    const s = [...(sc.next || []), ...(sc.past || [])].find((x) => x.team === m.team && near(Date.parse(x.date), ko));
+    if (s) return String(s.id);
+    const r = this.sql.exec("SELECT event FROM matches WHERE event NOT LIKE 'hl:%' AND kickoff > ? AND kickoff < ?", ko - SAME_MATCH, ko + SAME_MATCH).toArray();
+    return r.length === 1 ? String(r[0].event) : null;
+  },
+
+  /**
+   * Links a Highlightly match to ESPN's copy of it. If it was being watched on its own
+   * until now, the goals already counted move to ESPN's match, so none is counted twice.
+   */
+  hlPair(m) {
+    if (m.espn) return true;
+    const id = this.hlEspnId(m);
+    if (!id) return false;
+    m.espn = id;
+    const own = this.sql.exec("SELECT counted FROM matches WHERE event = ?", m.id).toArray()[0];
+    if (own) {
+      this.sql.exec("UPDATE matches SET counted = MAX(counted, ?) WHERE event = ?", own.counted, id);
+      const cg = this.kv("cg:" + m.id, []);
+      if (cg.length && !this.kv("cg:" + id, []).length) this.setKv("cg:" + id, cg);
+      this.sql.exec("DELETE FROM matches WHERE event = ?", m.id);
+      for (const k of ["cg:", "live:", "drop:", "end:"]) this.del(k + m.id);
+    }
+    this.log(`highlightly: ${m.opp} ${m.date} is ESPN match ${id}`);
+    return true;
+  },
+
+  /** Every 8 hours: today's and tomorrow's Al Nassr (and Portugal) matches, linked to ESPN's where it has them. */
+  async hlFind(now) {
+    if (!this.hlOn() || now - this.kv("hlFindAt", 0) < FIND_EVERY) return;
+    this.setKv("hlFindAt", now);
+    const list = this.kv("hlMatches", []).filter((m) => Date.parse(m.date) > now - 30 * 86400e3);
+    const sc = this.kv("schedule", {});
+    for (const day of [riyadhDay(now), riyadhDay(now + 86400e3)]) {
+      const asks = [`/matches?date=${day}&countryCode=SA&timezone=Asia/Riyadh&limit=100`];
+      // Portugal is asked for only on the days ESPN says it plays (saves requests)
+      if ((sc.next || []).some((m) => m.team === "por" && riyadhDay(Date.parse(m.date)) === day)) {
+        asks.push(`/matches?date=${day}&homeTeamName=Portugal&timezone=Asia/Riyadh&limit=10`, `/matches?date=${day}&awayTeamName=Portugal&timezone=Asia/Riyadh&limit=10`);
+      }
+      for (const q of asks) {
+        const j = await this.hl(q);
+        for (const x of j?.data || []) {
+          const th = teamOf(x.homeTeam), ta = teamOf(x.awayTeam), team = th || ta, ko = Date.parse(x.date);
+          if (!team || !ko) continue;
+          const lname = String(x.league?.name || ""), league = team === "nas" ? LEAGUES[lname] || "" : "";
+          const m = {
+            id: "hl:" + x.id, hid: x.id, date: new Date(ko).toISOString().slice(0, 16) + "Z", team, league, leagueName: lname,
+            opp: cleanName((th ? x.awayTeam : x.homeTeam)?.name), home: league === "ksa.super_cup" ? 2 : th ? 1 : 0,
+          };
+          const old = list.find((o) => o.id === m.id);
+          if (old) Object.assign(old, { date: m.date, league, leagueName: lname, opp: m.opp, home: m.home });
+          else { list.push(m); this.log(`highlightly: found ${m.opp} ${m.date} (${lname})`); }
+        }
+      }
+    }
+    for (const m of list) {
+      if (this.hlPair(m) || m.over) continue;
+      // a match ESPN doesn't have: watched from Highlightly alone
+      this.sql.exec("INSERT INTO matches (event, league, kickoff) VALUES (?, 'hl', ?) ON CONFLICT(event) DO UPDATE SET kickoff = excluded.kickoff", m.id, Date.parse(m.date));
+    }
+    this.setKv("hlMatches", list.sort((a, b) => Date.parse(a.date) - Date.parse(b.date)));
+    const keep = new Set(list.map((m) => "hlc:" + m.id));
+    for (const { k } of this.sql.exec("SELECT k FROM kv WHERE k LIKE 'hlc:%'").toArray()) if (!keep.has(k)) this.del(k);
+  },
+
+  /** Highlightly's matches that ESPN doesn't have. */
+  hlOwn() { return this.kv("hlMatches", []).filter((m) => !m.espn); },
+
+  /** True when Highlightly has a match of this team close to this time (a hand-added match then gives way to it). */
+  hlNear(d, team) {
+    const t = Date.parse(d);
+    return this.kv("hlMatches", []).some((m) => m.team === team && near(Date.parse(m.date), t));
+  },
+
+  /** Upcoming matches only Highlightly has (for the lists and the 2-hour reminder). */
+  hlNext(now = Date.now()) {
+    return this.hlOwn().filter((m) => !m.over && Date.parse(m.date) > now - 2 * 3600e3)
+      .map(({ hid, espn, over, us, them, goals, ...m }) => m);
+  },
+
+  /** Finished matches only Highlightly has, with Ronaldo's goal minutes (for the results list). */
+  hlPast() {
+    return this.hlOwn().filter((m) => m.over)
+      .map(({ hid, espn, over, ...m }) => ({ ...m, goals: Array.isArray(m.goals) ? m.goals : null }));
+  },
+
+  /**
+   * One match as Highlightly sees it: Ronaldo's goals (minus the ones VAR took back), whether
+   * it is over, the score and a live card. Asks Highlightly only while the match can be on, and
+   * not more often than every 2 minutes (in between, the last answer is used).
+   * own = ESPN doesn't have this match (then the score/clock is asked too). stop = no more asking.
+   * Returns null while Highlightly has never answered for this match.
+   */
+  async hlInfo(m, own, stop) {
+    const now = Date.now(), ko = Date.parse(m.date);
+    const c = this.kv("hlc:" + m.id, { ok: false, at: 0, sAt: 0, events: [], state: "pre", clock: null, score: "" });
+    const tooLong = now > ko + 4 * 3600e3;
+    if (!stop && !tooLong && c.state !== "post" && now >= ko - 2 * 60e3 && now - c.at >= EVENTS_EVERY) {
+      const ev = await this.hl(`/events/${m.hid}`);
+      if (Array.isArray(ev)) {
+        const changed = ev.length !== c.events.length;
+        c.events = ev.map((e) => ({ t: String(e.time || ""), type: String(e.type || ""), who: String(e.player || ""), mine: teamOf(e.team) === m.team }));
+        c.ok = true;
+        c.at = now;
+        if (own && (changed || now - c.sAt >= STATE_EVERY)) {
+          const j = await this.hl(`/matches/${m.hid}`);
+          const x = Array.isArray(j) ? j[0] : j?.data?.[0] || j;
+          if (x?.state) { c.state = stateOf(x.state.description); c.clock = x.state.clock ?? null; c.score = String(x.state.score?.current || ""); c.desc = String(x.state.description || ""); }
+          c.sAt = now;
+        }
+        this.setKv("hlc:" + m.id, c);
+      }
+    }
+    if (!c.ok) return null;
+    const cr7 = (e) => e.mine && /ronaldo/i.test(e.who);
+    const goals = c.events.filter((e) => cr7(e) && GOAL.has(e.type)).map((e) => ({ minute: e.t ? e.t + "'" : "", team: ESPN_ID[m.team] }));
+    const cancelled = c.events.filter((e) => cr7(e) && CANCEL.has(e.type)).length;
+    if (cancelled) goals.splice(goals.length - Math.min(cancelled, goals.length));
+    const [h, a] = c.score.split("-").map((s) => parseInt(s, 10));
+    const myHome = m.home !== 0, me = m.team === "por" ? "Portugal" : "Al Nassr";
+    const us = (myHome ? h : a) || 0, them = (myHome ? a : h) || 0;
+    const over = c.state === "post" || (tooLong && own);
+    const score = c.score ? (myHome ? `${me} ${us}–${them} ${m.opp}` : `${m.opp} ${them}–${us} ${me}`) : "";
+    const kind = (e) => (GOAL.has(e.type) ? (e.type === "Penalty" ? "pen" : "goal") : e.type === "Own Goal" ? "og" : e.type === "Yellow Card" ? "yellow" : e.type === "Red Card" ? "red" : "");
+    const live = c.state === "pre" && !c.events.length ? null : {
+      id: m.espn || m.id, date: m.date, team: m.team, league: m.league, leagueName: m.leagueName, opp: m.opp, home: m.home, us, them,
+      state: over ? "post" : c.state, clock: /half time/i.test(c.desc || "") ? "HT" : c.clock != null ? `${c.clock}'` : "",
+      events: c.events.filter((e) => kind(e)).map((e) => ({ min: e.t ? e.t + "'" : "", kind: kind(e), side: e.mine ? "us" : "them", who: e.who, cr7: cr7(e) })),
+    };
+    return { goals, over, score, live, src: "highlightly" };
+  },
+
+  /** The watch code's view of a match only Highlightly has. */
+  async hlRead(row) {
+    const list = this.kv("hlMatches", []), m = list.find((x) => x.id === row.event);
+    if (!m || !this.hlOn()) return null;
+    if (this.hlPair(m)) { this.setKv("hlMatches", list); return null; } // ESPN has it now: watched there, with both sources
+    const info = await this.hlInfo(m, true, false);
+    if (info?.over && !m.over) {
+      const [us, them] = info.live ? [info.live.us, info.live.them] : [0, 0];
+      Object.assign(m, { over: true, us, them, goals: info.goals.map((g) => g.minute) });
+      this.setKv("hlMatches", list);
+      this.log(`highlightly: ${m.opp} ended ${us}-${them}`);
+    }
+    return info;
+  },
+
+  /**
+   * ESPN's view of a match (e, or null when ESPN didn't answer) joined with Highlightly's:
+   * the goals come from whichever source shows MORE of them, so the first to report a goal
+   * wins and a goal goes back only when neither shows it any more. ESPN decides when the
+   * match is over and gives the score and live card; Highlightly fills in when ESPN can't.
+   */
+  async hlJoin(row, e) {
+    if (!this.hlOn()) return e;
+    const list = this.kv("hlMatches", []);
+    const m = list.find((x) => x.espn === String(row.event));
+    if (!m) return e;
+    const h = await this.hlInfo(m, !e, !!e?.over).catch((err) => { this.log("highlightly " + err); return null; });
+    if (!h) return e;
+    if (!e) return h;
+    const first = h.goals.length > e.goals.length;
+    if (first && this.kv("hlAhead:" + row.event) !== h.goals.length) {
+      this.setKv("hlAhead:" + row.event, h.goals.length);
+      this.log(`highlightly shows ${h.goals.length} Ronaldo goal(s) in ${row.event}, ESPN ${e.goals.length}: using Highlightly`);
+    }
+    return { ...e, goals: first ? h.goals : e.goals, src: first ? "highlightly" : "espn", live: e.live || h.live };
+  },
+};

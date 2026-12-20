@@ -15,14 +15,14 @@ const MANUAL_DONE = 2 * 3600e3; // a match added by hand moves to the results th
 export const Watch = {
   /** ESPN's upcoming list plus the matches added by hand (those stay until 3 hours after kick-off). */
   withManual(next) {
-    const now = Date.now(), man = this.kv("manual", []).filter((m) => Date.parse(m.date) > now - MANUAL_DONE);
-    return [...(next || []), ...man].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 6);
+    const now = Date.now(), man = this.kv("manual", []).filter((m) => Date.parse(m.date) > now - MANUAL_DONE && !this.hlNear(m.date, m.team));
+    return [...(next || []), ...man, ...this.hlNext(now)].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 6);
   },
 
   /** Matches added by hand that ended (2 hours after kick-off), for the results list. Goals are the minutes the admin typed. */
   manualPast() {
     const now = Date.now();
-    return this.kv("manual", []).filter((m) => Date.parse(m.date) <= now - MANUAL_DONE)
+    return this.kv("manual", []).filter((m) => Date.parse(m.date) <= now - MANUAL_DONE && !this.hlNear(m.date, m.team))
       .map((m) => ({ ...m, goals: m.us == null ? null : Array.isArray(m.goals) ? m.goals : [] }));
   },
 
@@ -134,7 +134,7 @@ ${origin}/admin
     const now = Date.now();
     const next = this.withManual(sc.next).filter((m) => Date.parse(m.date) > now - 2 * 3600e3);
     // ESPN's results plus the hand-added matches that ended, newest first
-    const past = [...sc.past.map((m) => ({ ...m })), ...this.manualPast()].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+    const past = [...sc.past.map((m) => ({ ...m })), ...this.manualPast(), ...this.hlPast()].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
     // goals already counted in matches newer than the latest result (a match being played now)
     const newest = past[0] ? Date.parse(past[0].date) : 0;
     const ids = past.map((m) => m.id);
@@ -159,12 +159,13 @@ ${origin}/admin
 
   /** Reads one match from the league scoreboard: Ronaldo's goals so far and whether it is over. */
   async readMatch(m) {
+    if (String(m.event).startsWith("hl:")) return this.hlRead(m);
     const day = new Date(m.kickoff - 5 * 3600e3).toISOString().slice(0, 10).replaceAll("-", "");
     const r = await espn(this.env, `/${m.league}/scoreboard?dates=${day}`);
-    if (!r.ok) { this.log(`scoreboard ${m.league} HTTP ${r.status}`); return null; }
+    if (!r.ok) { this.log(`scoreboard ${m.league} HTTP ${r.status}`); return this.hlJoin(m, null); }
     const info = parseMatch(r.data, m.event);
     if (info) info.live = parseLive(r.data, m.event, m.league);
-    return info;
+    return this.hlJoin(m, info);
   },
 
   /** Every minute: refresh lists when due, send reminders, and watch the matches being played. */
@@ -176,6 +177,7 @@ ${origin}/admin
       this.setKv("schedAt", now);
       await this.refreshSchedule().catch((e) => this.log("schedule " + e));
     }
+    if (!this.paused("matches")) await this.hlFind(now).catch((e) => this.log("highlightly " + e));
     this.preMatch(now);
     await this.askManualResults(siteOrigin(this.env)).catch((e) => this.log("manual ask " + e));
     const live = this.sql.exec("SELECT * FROM matches WHERE done = 0 AND kickoff <= ? AND kickoff >= ?", now + 5 * 60e3, now - 5 * 3600e3).toArray();
@@ -209,7 +211,7 @@ ${origin}/admin
           const teams = this.kv("cg:" + m.event, []);
           for (let i = m.counted; i < n; i++) {
             const g = info.goals[i];
-            this.addGoal({ team: TEAMS[g.team] || null, score: info.score, minute: g.minute }, undefined, "espn");
+            this.addGoal({ team: TEAMS[g.team] || null, score: info.score, minute: g.minute }, undefined, info.src || "espn");
             teams.push(TEAMS[g.team] || null);
           }
           this.setKv("cg:" + m.event, teams);
@@ -229,6 +231,7 @@ ${origin}/admin
           this.setKv("schedAt", 0); // refresh the match lists on the next tick
           this.del("end:" + m.event);
           this.del("cg:" + m.event);
+          this.del("hlAhead:" + m.event);
         }
       }
     }
