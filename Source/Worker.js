@@ -1,53 +1,102 @@
-// Serves the static site and a tiny visitor counter at /api/visits.
-// GET returns {today,total}; POST counts one visit first. Days follow Riyadh time (UTC+3).
-import { DurableObject } from "cloudflare:workers";
+// =====================================================================
+// Worker.js: the entry of the v2 Worker. It routes each request:
+//   /  and /ar ........ pages built from the data (Pages.js)
+//   /api/* ............ live count, matches, visits, site data, Telegram
+//   /admin ............ the admin page and its API (Admin.js)
+//   /theme.css, /robots.txt, /sitemap.xml, /site.webmanifest, /Media/*
+// and runs the minute cron that watches the matches (Goals.js).
+// Durable Objects: Counter (visits) and Goals (count, matches, bot) have
+// the same names and storage as main; Content (site data) is new.
+// =====================================================================
+import { Counter, visitsApi } from "./Visits.js";
+import { Goals } from "./Goals.js";
+import { Content } from "./Content.js";
+import { admin, isAdmin, goalsOpts } from "./Admin.js";
+import { page, notFound, theme, robots, sitemap, manifest, noindex, isLive } from "./Pages.js";
+import { hookSecret } from "./Bot.js";
+import { botOn, siteOrigin } from "./Util.js";
+import SITE from "../Assets/Data/Site.json";
 
-export class Counter extends DurableObject {
-  constructor(ctx, env) {
-    super(ctx, env);
-    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS hits (k TEXT PRIMARY KEY, n INTEGER NOT NULL)");
-  }
-  visit(day, add) {
-    const sql = this.ctx.storage.sql;
-    if (add) {
-      for (const k of [day, "total"]) {
-        sql.exec("INSERT INTO hits (k, n) VALUES (?, 1) ON CONFLICT(k) DO UPDATE SET n = n + 1", k);
-      }
-    }
-    const get = (k) => sql.exec("SELECT n FROM hits WHERE k = ?", k).toArray()[0]?.n ?? 0;
-    return { today: get(day), total: get("total") };
-  }
+export { Counter, Goals, Content };
+
+const goals = (env) => env.GOALS.get(env.GOALS.idFromName("site"));
+const content = (env) => env.CONTENT.get(env.CONTENT.idFromName("site"));
+const CORS = { "Access-Control-Allow-Origin": "*" };
+
+/** The published site data, or Site.json if the Content object can't answer. */
+async function siteData(env, draft) {
+  try { return { site: await content(env).site(draft), ok: true }; } catch { return { site: SITE, ok: false }; }
+}
+
+/** The live numbers and lists, or the last numbers in the data if the Goals object can't answer. */
+async function liveData(env, site) {
+  try { return await goals(env).pageData(); } catch { return { facts: site.facts, matches: null, stale: true }; }
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/visits") {
-      if (request.method !== "GET" && request.method !== "POST") {
-        return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, POST" } });
-      }
-      const day = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
-      const stub = env.COUNTER.get(env.COUNTER.idFromName("site"));
-      const data = await stub.visit(day, request.method === "POST");
-      return Response.json(data, { headers: { "Cache-Control": "no-store" } });
-    }
-    // Only cr7-goals.com is the real site: www redirects there, and every other host
-    // (v2.cr7-goals.com, *.workers.dev) asks search engines not to index it.
-    if (url.hostname === "www.cr7-goals.com") {
-      url.hostname = "cr7-goals.com";
+    const p = url.pathname;
+
+    // Only cr7-goals.com is the real site: www and http redirect there.
+    if (url.hostname === "www.cr7-goals.com" || (url.protocol === "http:" && url.hostname.endsWith("cr7-goals.com"))) {
+      url.hostname = url.hostname.replace(/^www\./, "");
+      url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
-    const live = url.hostname === "cr7-goals.com";
-    if (url.pathname === "/robots.txt") {
-      const body = live
-        ? "User-agent: *\nAllow: /\n\nSitemap: https://cr7-goals.com/sitemap.xml\n"
-        : "User-agent: *\nDisallow: /\n";
-      return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });
+    if (p === "/index.html" || p === "/ar.html") { url.pathname = p === "/ar.html" ? "/ar" : "/"; return Response.redirect(url.toString(), 301); }
+
+    if (p === "/admin" || p.startsWith("/admin/")) return admin(request, env, url);
+
+    if (p === "/api/visits") return visitsApi(request, env, url, await isAdmin(request, env));
+    if (p === "/api/goals") return Response.json(await goals(env).status(), { headers: { "Cache-Control": "no-store", ...CORS } });
+    if (p === "/api/matches") {
+      const md = await goals(env).matchesData();
+      return Response.json(md, { headers: { "Cache-Control": md?.live?.length ? "no-store" : "public, max-age=60", ...CORS } });
     }
+    if (p === "/api/live") {
+      const { site } = await siteData(env, false);
+      return Response.json(await liveData(env, site), { headers: { "Cache-Control": "no-store", ...CORS } });
+    }
+    if (p === "/api/site") {
+      const { site } = await siteData(env, false);
+      return Response.json(site, { headers: { "Cache-Control": "no-cache", ...CORS } });
+    }
+    if (p === "/api/telegram") {
+      // The bot only answers in production; v2 never registers the webhook.
+      if (request.method !== "POST" || !botOn(env)) return new Response("Not found", { status: 404 });
+      if (request.headers.get("x-telegram-bot-api-secret-token") !== await hookSecret(env)) return new Response("Forbidden", { status: 403 });
+      const update = await request.json().catch(() => null);
+      if (update) ctx.waitUntil(goals(env).onUpdate(update));
+      return new Response("ok");
+    }
+    if (p.startsWith("/Media/")) {
+      const m = await content(env).getMedia(p.slice(7));
+      return m ? new Response(m.data, { headers: { "content-type": m.type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" } }) : new Response("Not found", { status: 404 });
+    }
+
+    const live = isLive(url);
+    if (p === "/robots.txt") return robots(url);
+
+    if (p === "/" || p === "/ar" || p === "/theme.css" || p === "/sitemap.xml" || p === "/site.webmanifest") {
+      const preview = url.searchParams.has("preview") && (await isAdmin(request, env));
+      const { site } = await siteData(env, preview);
+      if (p === "/site.webmanifest") return manifest(site);
+      const liveNow = await liveData(env, site);
+      if (p === "/theme.css") return theme(site, liveNow, url);
+      if (p === "/sitemap.xml") return sitemap(site, liveNow, await content(env).stamp().catch(() => 0), url);
+      return page(env, request, url, { site, live: liveNow, lang: p === "/ar" ? "ar" : "en", preview });
+    }
+
     const res = await env.ASSETS.fetch(request);
-    if (live) return res;
-    const out = new Response(res.body, res);
-    out.headers.set("X-Robots-Tag", "noindex, nofollow");
-    return out;
+    if (res.status === 404 && request.method === "GET") return notFound(env, url, (await siteData(env, false)).site);
+    return noindex(res, live);
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => {
+      const { site } = await siteData(env, false);
+      await goals(env).tick(siteOrigin(env), goalsOpts(site));
+    })());
   },
 };

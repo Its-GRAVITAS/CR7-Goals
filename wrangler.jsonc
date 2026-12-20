@@ -7,10 +7,28 @@
     "directory": "./",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/", "/index.html", "/ar", "/ar.html", "/robots.txt", "/api/*"]
+    "run_worker_first": ["/*", "!/Assets/*", "!/favicon.ico"]
   },
   "durable_objects": {
-    "bindings": [{ "name": "COUNTER", "class_name": "Counter" }]
+    "bindings": [
+      { "name": "COUNTER", "class_name": "Counter" },
+      { "name": "GOALS", "class_name": "Goals" },
+      { "name": "CONTENT", "class_name": "Content" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Counter"] }]
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Counter"] },
+    { "tag": "v2", "new_sqlite_classes": ["Goals"] },
+    { "tag": "v3", "new_sqlite_classes": ["Content"] }
+  ],
+  // Every minute: read ESPN during matches, refresh the match lists, check the numbers.
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    // "preview": the Telegram bot never sends anything and never touches the webhook.
+    // Only "production" (on cr7-goals.com, after the move) turns it on.
+    "MODE": "preview",
+    "SITE_ORIGIN": "https://v2.cr7-goals.com",
+    // Second source for the live count while v2 is a preview (see MIGRATION.md).
+    "VERIFY_URL": "https://cr7-goals.com/api/goals"
+  }
 }
