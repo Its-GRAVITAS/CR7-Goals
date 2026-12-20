@@ -36,6 +36,7 @@ export function eventInfo(e, teamId) {
     opp: (them.team?.shortDisplayName || them.team?.displayName || them.team?.name || "").replace(/^Al-/, "Al "),
     home: c.neutralSite ? 2 : us.homeAway === "home" ? 1 : 0,
     state: st.state || (st.completed ? "post" : ""), us: scoreOf(us), them: scoreOf(them),
+    venue: String(c.venue?.fullName || "").slice(0, 80), country: String(c.venue?.address?.country || "").slice(0, 60),
   };
 }
 

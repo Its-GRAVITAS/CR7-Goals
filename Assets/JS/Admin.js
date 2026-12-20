@@ -419,8 +419,9 @@ function imageControl(fd, obj, v, set) {
     inp.value = res.url; th.hidden = false; th.src = res.url;
     set(res.url);
     if (hasSmall) setPath(obj, baseKey + ".small", res.small || "");
-    if (res.w && "width" in twin) { setPath(obj, baseKey + ".width", res.w); setPath(obj, baseKey + ".height", res.h); }
-    if (hasSmall || (res.w && "width" in twin)) render();
+    const sized = res.w && baseKey !== fd.k;
+    if (sized) { setPath(obj, baseKey + ".width", res.w); setPath(obj, baseKey + ".height", res.h); }
+    if (hasSmall || sized) render();
   };
   return h("div", { class: "field__row" }, th, inp, uploadButton(use, hasSmall), btn("المكتبة", () => mediaLibrary(use)));
 }

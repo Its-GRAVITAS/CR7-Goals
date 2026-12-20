@@ -383,9 +383,16 @@
   z-index: var(--z-base);
   top: var(--space-2);
   inset-inline-end: var(--space-2);
+  max-width: calc(100% - var(--space-4));
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-glass);
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-  opacity: var(--opacity-muted);
+  unicode-bidi: plaintext;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .card__credit:hover { opacity: 1; color: var(--color-text); }
 

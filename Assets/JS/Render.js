@@ -325,7 +325,7 @@ function latestFields(g, ctx, i, sec) {
 function trophyCard(t, ctx) {
   const L = ctx.lang, img = t.image || {}, name = pick(t.name, L);
   const pic = safeUrl(img.src)
-    ? `${image(img.src, "", ctx, { cls: "card__img" })}${img.credit ? `<a class="card__credit" href="${esc(safeUrl(img.creditUrl) || "#")}" target="_blank" rel="noopener">${esc(img.credit)}${newTab(ctx)}</a>` : ""}`
+    ? `${image(img.src, "", ctx, { cls: "card__img", w: img.width, h: img.height })}${img.credit ? `<a class="card__credit" href="${esc(safeUrl(img.creditUrl) || "#")}" target="_blank" rel="noopener">${esc(img.credit)}${newTab(ctx)}</a>` : ""}`
     : (EMBLEMS[t.emblem] || EMBLEMS.cup)(`emblem-${attrId(t.id)}`);
   const n = Math.max(0, +t.count || 0);
   const years = (t.years || []).map((y) => `<li class="chip">${esc(y)}</li>`).join("");
@@ -482,9 +482,11 @@ export function structuredData(ctx, url) {
   }
   const fxSec = (s.sections || []).find((x) => x.type === "fixtures" && x.visible !== false);
   if (fxSec) {
-    for (const m of (ctx.live.matches?.next || []).filter((x) => validDate(x.date)).slice(0, 6)) {
+    // search engines need a place for an event, so a match without its stadium (added by hand) is left out
+    for (const m of (ctx.live.matches?.next || []).filter((x) => validDate(x.date) && x.venue).slice(0, 6)) {
       const me = ourName(m.team, ctx), opp = teamName(m.opp, ctx), [home, away] = m.home === 0 ? [opp, me] : [me, opp];
-      graph.push({ "@type": "SportsEvent", name: `${home} – ${away}`, sport: "Soccer", startDate: new Date(Date.parse(m.date)).toISOString(), eventStatus: "https://schema.org/EventScheduled", homeTeam: { "@type": "SportsTeam", name: home }, awayTeam: { "@type": "SportsTeam", name: away }, competitor: [{ "@type": "SportsTeam", name: home }, { "@type": "SportsTeam", name: away }], superEvent: { "@type": "SportsEvent", name: competition(m, ctx).name }, performer: { "@id": `${origin}/#cr7` } });
+      const place = { "@type": "Place", name: m.venue, ...(m.country ? { address: { "@type": "PostalAddress", addressCountry: m.country } } : {}) };
+      graph.push({ "@type": "SportsEvent", name: `${home} – ${away}`, sport: "Soccer", startDate: new Date(Date.parse(m.date)).toISOString(), eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode", location: place, description: competition(m, ctx).name, homeTeam: { "@type": "SportsTeam", name: home }, awayTeam: { "@type": "SportsTeam", name: away }, competitor: [{ "@type": "SportsTeam", name: home }, { "@type": "SportsTeam", name: away }], superEvent: { "@type": "SportsEvent", name: competition(m, ctx).name }, performer: { "@id": `${origin}/#cr7` } });
     }
   }
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
