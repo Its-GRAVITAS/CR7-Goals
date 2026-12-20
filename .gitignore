@@ -1,0 +1,10 @@
+# Local secrets and settings: never in the repository
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+*.local
+# Local tools
+.wrangler/
+node_modules/
