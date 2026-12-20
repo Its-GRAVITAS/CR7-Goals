@@ -156,11 +156,13 @@ function toggleNav(open) {
   nav.classList.toggle("is-open", on);
 }
 
-/** Marks the link of the section on screen. */
+/** Marks the link of the section on screen. Runs again after sections are rebuilt, so it follows the new ones. */
+let sectionWatch = null;
 function watchSections() {
+  sectionWatch?.disconnect();
   const links = new Map([...document.querySelectorAll(".nav__link")].map((a) => [a.hash.slice(1), a]));
   if (!links.size || !("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver((entries) => {
+  const io = sectionWatch = new IntersectionObserver((entries) => {
     for (const e of entries) {
       const a = links.get(e.target.id);
       if (a && e.isIntersecting) { links.forEach((x) => x.removeAttribute("aria-current")); a.setAttribute("aria-current", "true"); }
@@ -237,6 +239,7 @@ function applyLive(live) {
       if (html) el.outerHTML = html;
     }
     allCarousels();
+    watchSections();
   }
 }
 
