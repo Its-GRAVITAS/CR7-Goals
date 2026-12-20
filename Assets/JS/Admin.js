@@ -684,7 +684,7 @@ const VIEWS = {
     draw();
     return [head("محركات البحث والمشاركة", "العنوان والوصف لكل لغة، والعنوان الرئيسي h1، وصورة المشاركة، وأكواد التأكيد. {total} يتحدث تلقائي مع كل هدف."),
       box("الإعدادات", fieldsOf(PARTS.seo.fields, S.doc.seo, "seo")), previews,
-      h("p", { class: "notice", text: "v2 مخفي عن محركات البحث (robots.txt وX-Robots-Tag) لين ينتقل للموقع الأساسي. روابط canonical وhreflang تأشر على cr7-goals.com." })];
+      h("p", { class: "notice", text: S.mode === "production" ? "cr7-goals.com مفتوح لمحركات البحث، وأي دومين ثاني (v2 وworkers.dev) مخفي عنها. روابط canonical وhreflang تأشر على cr7-goals.com." : "v2 مخفي عن محركات البحث (robots.txt وX-Robots-Tag) لين ينتقل للموقع الأساسي. روابط canonical وhreflang تأشر على cr7-goals.com." })];
   },
 
   /* ----- Automation: sources, checks, pins, pause and resume ----- */
@@ -845,7 +845,7 @@ const VIEWS = {
           const r = await api("restore", "POST", { id: v.id }); toast(r.ok ? "انحملت النسخة كمسودة. عاينها وانشرها" : r.msg || "ما تم", !r.ok); if (r.ok) { await load(); render(); }
         }))))))) : p("ما فيه نسخ قديمة للحين. أول نشر بيحفظ النسخة الحالية هنا.")),
       h("div", { class: "cols" },
-        box("نسخة احتياطية", p("ملف واحد فيه كل المحتوى والإعدادات (والمسودة لو فيه)، والصور المرفوعة، وإعدادات البوت والمباريات اليدوية. الملف ما فيه أي كلمة سر. هو نفسه اللي تنقل فيه شغلك من v2 للموقع الأساسي."),
+        box("نسخة احتياطية", p("ملف واحد فيه كل المحتوى والإعدادات (والمسودة لو فيه)، والصور المرفوعة، وإعدادات البوت والمباريات اليدوية. الملف ما فيه أي كلمة سر. هو نفسه اللي تنقل فيه شغلك من v2 للموقع الأساسي. الاستيراد يدخل كمسودة تعاينها وتنشرها، وما يغيّر رسائل البوت لو كانت محفوظة هنا، والمباريات اليدوية تنضاف بدون ما تنمسح اللي موجودة."),
           h("div", { class: "actions" }, h("a", { class: "button button--primary button--sm", href: "/admin/api/export", download: "", text: "تنزيل نسخة" }), btn("استيراد ملف", () => file.click()), file)),
         box("الرجوع للمحتوى الأصلي", p("يرجع الموقع لمحتوى Site.json اللي في المستودع. النسخة الحالية تنحفظ في السجل قبل."),
           h("div", { class: "actions" }, btn("رجّع الأصلي", async () => { if (!(await confirmBox("الرجوع للمحتوى الأصلي", "الموقع يرجع لمحتوى Site.json مباشرة. النسخة الحالية تبقى في السجل وتقدر ترجعها.", "رجّع الأصلي", true))) return; await api("reset", "POST", {}); await load(); render(); toast("رجع المحتوى الأصلي"); }, "button button--danger button--sm")))),

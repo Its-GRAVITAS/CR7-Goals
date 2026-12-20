@@ -338,10 +338,18 @@ export class Goals extends DurableObject {
     if (t === "alertClose") { this.sql.exec("UPDATE alerts SET open = 0 WHERE id = ?", +a.id || 0); return { ok: true, msg: "انقفل التنبيه" }; }
     if (t === "exportData") return { ok: true, data: { settings: this.kv("settings", {}), manual: this.kv("manual", []), pins: this.pins(), auto: this.autoState() } };
     if (t === "importData") {
+      // What this site already has wins: the bot settings come from the file only when this site has none,
+      // and hand-added matches are added, never replaced. So importing a v2 file on cr7-goals.com never
+      // changes the live bot's messages or removes a match added there.
       const d = a.data || {};
-      if (d.settings && typeof d.settings === "object") this.saveSettings({ delaySec: d.settings.delaySec, tpl: d.settings.tpl || {} });
-      if (Array.isArray(d.manual)) this.setKv("manual", d.manual.filter((m) => m && m.id && m.date && m.opp).slice(0, 30));
-      return { ok: true, msg: "انستوردت إعدادات البوت والمباريات اليدوية" };
+      if (d.settings && typeof d.settings === "object" && !this.kv("settings")) this.saveSettings({ delaySec: d.settings.delaySec, tpl: d.settings.tpl || {} });
+      if (Array.isArray(d.manual)) {
+        const cur = this.kv("manual", []), key = (m) => `${m.date}|${String(m.opp).toLowerCase()}`;
+        const have = new Set([...cur.map((m) => m.id), ...cur.map(key)]);
+        const add = d.manual.filter((m) => m && m.id && m.date && m.opp && Date.parse(m.date) > Date.now() && !have.has(m.id) && !have.has(key(m)));
+        if (add.length) this.setKv("manual", [...cur, ...add].sort((x, y) => Date.parse(x.date) - Date.parse(y.date)).slice(-30));
+      }
+      return { ok: true };
     }
     return { ok: false, msg: "أمر غير معروف" };
   }

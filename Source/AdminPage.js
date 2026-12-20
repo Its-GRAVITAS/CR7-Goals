@@ -10,7 +10,7 @@ export const ADMIN_PAGE = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>لوحة التحكم · CR7 Goals v2</title>
+<title>لوحة التحكم · CR7 Goals</title>
 <link rel="icon" href="/Assets/Icons/Favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/Assets/CSS/Fonts.css">
 <link rel="stylesheet" href="/Assets/CSS/Admin.css">

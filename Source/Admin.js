@@ -48,10 +48,13 @@ export function linksOf(site) {
 /** What the cron and the admin pass to the Goals object from the site data. */
 export const goalsOpts = (site) => ({ fixedClubs: fixedClubs(site), teamsAr: site.dict?.teams || {}, links: linksOf(site) });
 
+/** "production" on cr7-goals.com, "preview" anywhere else (v2). */
+const modeOf = (env) => (env.MODE === "production" ? "production" : "preview");
+
 /** The page shown when the login is locked. */
-function lockedPage(until) {
+function lockedPage(until, env) {
   const min = Math.max(1, Math.ceil((until - Date.now()) / 60000));
-  const html = ADMIN_PAGE.replace("data-state=\"__STATE__\"", `data-state="locked" data-minutes="${min}" data-tries="${LOGIN_TRIES}"`).replace("__MODE__", "preview");
+  const html = ADMIN_PAGE.replace("data-state=\"__STATE__\"", `data-state="locked" data-minutes="${min}" data-tries="${LOGIN_TRIES}"`).replace("__MODE__", modeOf(env));
   return new Response(html, { status: 429, headers: { ...HTML, "Retry-After": String(min * 60) } });
 }
 
@@ -64,7 +67,7 @@ export async function admin(request, env, url) {
     const ip = await ipKey(request);
     const c = content(env);
     const until = await c.locked(ip);
-    if (until) return lockedPage(until);
+    if (until) return lockedPage(until, env);
     const form = await request.formData().catch(() => null);
     const pw = String(form?.get("password") || "");
     if ((await sha("admin:" + pw)) === (await sha("admin:" + env.ADMIN_PASSWORD))) {
@@ -75,8 +78,8 @@ export async function admin(request, env, url) {
     await new Promise((r) => setTimeout(r, 800)); // slows down guessing
     const fail = await c.loginFail(ip);
     if (fail.until) {
-      await goals(env).notifyAdmins(`🔒 أدمن v2: ${LOGIN_TRIES} محاولات دخول بكلمة سر غلط، انقفل الدخول من هذا الجهاز ${LOCK_MIN} دقيقة.`);
-      return lockedPage(fail.until);
+      await goals(env).notifyAdmins(`🔒 لوحة الأدمن: ${LOGIN_TRIES} محاولات دخول بكلمة سر غلط، انقفل الدخول من هذا الجهاز ${LOCK_MIN} دقيقة.`);
+      return lockedPage(fail.until, env);
     }
     return new Response(null, { status: 303, headers: { Location: `/admin?wrong=${fail.tries}` } });
   }
@@ -89,8 +92,8 @@ export async function admin(request, env, url) {
 
   if (p === "/admin" || p === "/admin/") {
     const state = !env.ADMIN_PASSWORD ? "nopass" : (await isAdmin(request, env)) ? "in" : "out";
-    if (state === "out") { const until = await content(env).locked(await ipKey(request)); if (until) return lockedPage(until); }
-    return new Response(ADMIN_PAGE.replace("__STATE__", state).replace("__MODE__", env.MODE === "production" ? "production" : "preview"), { headers: HTML });
+    if (state === "out") { const until = await content(env).locked(await ipKey(request)); if (until) return lockedPage(until, env); }
+    return new Response(ADMIN_PAGE.replace("__STATE__", state).replace("__MODE__", modeOf(env)), { headers: HTML });
   }
 
   if (!p.startsWith("/admin/api/")) return new Response("Not found", { status: 404 });
