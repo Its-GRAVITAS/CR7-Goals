@@ -475,8 +475,9 @@ export function fontsUrl(site, lang) {
   return `https://fonts.googleapis.com/css2?${q}&display=swap`;
 }
 
-/** The title font of each language, fetched early so the big hero number is drawn once, in its own font. */
-const TITLE_FONT = { en: "/Assets/Fonts/BigShouldersDisplayLatin.woff2", ar: "/Assets/Fonts/NotoKufiArabic.woff2" };
+/** The English title font (35 KB) is fetched early so the big hero number is drawn once, in its own font.
+    The Arabic one (124 KB) is not: on a slow phone it held back the first paint more than it helped. */
+const TITLE_FONT = { en: "/Assets/Fonts/BigShouldersDisplayLatin.woff2" };
 
 /** The <link> tags that load the fonts. */
 export function fontLinks(href, lang) {
