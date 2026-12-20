@@ -7,15 +7,40 @@
 // =====================================================================
 import { TEAMS, espn, eventInfo, parseLive, parseMatch } from "./Espn.js";
 import { PRE_MATCH, preMatchText } from "./Bot.js";
-import { botOn } from "./Util.js";
+import { botOn, siteOrigin } from "./Util.js";
 
 const THREE_HOURS = 3 * 3600e3;
+const MANUAL_DONE = 2 * 3600e3; // a match added by hand moves to the results this long after kick-off
 
 export const Watch = {
   /** ESPN's upcoming list plus the matches added by hand (those stay until 3 hours after kick-off). */
   withManual(next) {
-    const now = Date.now(), man = this.kv("manual", []).filter((m) => Date.parse(m.date) > now - THREE_HOURS);
+    const now = Date.now(), man = this.kv("manual", []).filter((m) => Date.parse(m.date) > now - MANUAL_DONE);
     return [...(next || []), ...man].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 6);
+  },
+
+  /** Matches added by hand that ended (2 hours after kick-off), for the results list. Goals are the minutes the admin typed. */
+  manualPast() {
+    const now = Date.now();
+    return this.kv("manual", []).filter((m) => Date.parse(m.date) <= now - MANUAL_DONE)
+      .map((m) => ({ ...m, goals: m.us == null ? null : Array.isArray(m.goals) ? m.goals : [] }));
+  },
+
+  /** Once per match: tells the admins on Telegram that a match added by hand ended and needs its result. */
+  async askManualResults(origin) {
+    const asked = this.kv("manualAsked", []);
+    for (const m of this.manualPast().filter((x) => x.us == null && !asked.includes(x.id))) {
+      asked.push(m.id);
+      this.setKv("manualAsked", asked.slice(-30));
+      const me = m.team === "por" ? "البرتغال" : "النصر";
+      await this.notifyAdmins(`📝 مباراة ${me} ضد ${m.oppAr || m.opp} انتقلت للنتائج، ونتيجتها ناقصة.
+
+ادخل النتيجة ودقائق أهداف الدون من لوحة التحكم ← الأهداف والمباريات ← مباراة يدوي:
+${origin}/admin
+
+(لو سجّل، أضف أهدافه للعدد من «أضف هدف» بنفس الصفحة)`);
+      this.log(`manual match ${m.id} ended: admins asked for the result`);
+    }
   },
 
   /** Sends one reminder to all subscribers when a match is 2 hours (or less) away. Skipped while alerts are paused. */
@@ -107,8 +132,9 @@ export const Watch = {
     const sc = this.kv("schedule");
     if (!sc) return null;
     const now = Date.now();
-    const next = this.withManual(sc.next).filter((m) => Date.parse(m.date) > now - 2 * 3600e3);
-    const past = sc.past.map((m) => ({ ...m }));
+    const next = this.withManual(sc.next).filter((m) => Date.parse(m.date) > now - MANUAL_DONE);
+    // ESPN's results plus the hand-added matches that ended, newest first
+    const past = [...sc.past.map((m) => ({ ...m })), ...this.manualPast()].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
     // goals already counted in matches newer than the latest result (a match being played now)
     const newest = past[0] ? Date.parse(past[0].date) : 0;
     const ids = past.map((m) => m.id);
@@ -151,6 +177,7 @@ export const Watch = {
       await this.refreshSchedule().catch((e) => this.log("schedule " + e));
     }
     this.preMatch(now);
+    await this.askManualResults(siteOrigin(this.env)).catch((e) => this.log("manual ask " + e));
     const live = this.sql.exec("SELECT * FROM matches WHERE done = 0 AND kickoff <= ? AND kickoff >= ?", now + 5 * 60e3, now - 5 * 3600e3).toArray();
     for (const m of live) {
       const info = await this.readMatch(m).catch((e) => { this.log("read " + e); return null; });

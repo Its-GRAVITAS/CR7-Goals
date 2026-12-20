@@ -321,6 +321,7 @@
     "unassisted": { "en": "Unassisted", "ar": "مجهود فردي" },
     "fromSpot": { "en": "From the spot", "ar": "من نقطة الجزاء" },
     "result": { "en": "Result", "ar": "النتيجة" },
+    "resultSoon": { "en": "Result soon", "ar": "النتيجة قريباً" },
     "minute": { "en": "{m}'", "ar": "الدقيقة {m}" },
     "titleCount": { "en": "{n~title}", "ar": "{n~title}" },
     "rf": { "en": "Right-foot finish", "ar": "تسديدة بالقدم اليمنى" },

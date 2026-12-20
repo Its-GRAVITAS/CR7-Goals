@@ -57,11 +57,12 @@ export function cancelText(env, g, ar, tpl) {
 /** Reminder two hours before a match. teamAr names the opponent in Arabic. */
 export function preMatchText(env, m, ar, teamAr) {
   const me = m.team === "por" ? (ar ? "البرتغال" : "Portugal") : (ar ? "النصر" : "Al Nassr");
-  const opp = ar ? teamAr(m.opp) : m.opp;
+  const opp = ar ? m.oppAr || teamAr(m.opp) : m.opp;
   const [h, a] = m.home === 0 ? [opp, me] : [me, opp];
   const t = new Date(Date.parse(m.date) + 3 * 3600e3);
   const hh = t.getUTCHours(), mm = String(t.getUTCMinutes()).padStart(2, "0"), h12 = hh % 12 || 12;
-  const comp = ar ? (AR_LG[m.league] || m.leagueName || "") : (m.leagueName || "");
+  const lg = String(m.league || "").toLowerCase();
+  const comp = ar ? (AR_LG[lg] || m.leagueNameAr || m.leagueName || "") : (m.leagueName || LG_EN[lg] || "");
   return ar
     ? `⏰ باقي ساعتين على مباراة الدون!\n\n🆚 ${h} ضد ${a}${comp ? `\n🏆 ${comp}` : ""}\n🕗 الساعة ${h12}:${mm} ${hh < 12 ? "ص" : "م"} بتوقيت السعودية\n\nتابع العداد مباشر 👇\n${link(env, true)}`
     : `⏰ Ronaldo plays in 2 hours!\n\n🆚 ${h} vs ${a}${comp ? `\n🏆 ${comp}` : ""}\n🕗 Kick-off ${h12}:${mm} ${hh < 12 ? "AM" : "PM"} (Saudi time)\n\nFollow the live count 👇\n${link(env, false)}`;
