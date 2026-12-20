@@ -125,7 +125,8 @@
     scrollbar-width: none;
   }
   .panel { padding: var(--space-3) var(--space-3) var(--space-8); }
-  .bar { padding: var(--space-2) var(--space-3); }
+  /* on a phone the bar is several rows tall, so it scrolls away instead of covering a quarter of the screen */
+  .bar { position: static; padding: var(--space-2) var(--space-3); }
 }
 
 /* ===== Boxes and grids ===== */

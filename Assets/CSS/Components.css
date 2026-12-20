@@ -507,8 +507,8 @@
   background: linear-gradient(90deg, var(--color-primary-deep), var(--color-primary));
   transition: width var(--duration-count) var(--ease);
 }
-.progress__fill:dir(rtl),
-.meter__fill:dir(rtl) { background: linear-gradient(270deg, var(--color-primary-deep), var(--color-primary)); }
+[dir="rtl"] .progress__fill,
+[dir="rtl"] .meter__fill { background: linear-gradient(270deg, var(--color-primary-deep), var(--color-primary)); }
 .progress__fill { width: var(--progress); }
 .progress__labels {
   display: flex;
@@ -621,7 +621,7 @@
   direction: ltr;
 }
 .card--highlight { border-color: var(--color-primary); background: linear-gradient(90deg, var(--color-primary-deep), var(--color-surface) 45%); }
-.card--highlight:dir(rtl) { background: linear-gradient(270deg, var(--color-primary-deep), var(--color-surface) 45%); }
+[dir="rtl"] .card--highlight { background: linear-gradient(270deg, var(--color-primary-deep), var(--color-surface) 45%); }
 
 /* Live match */
 .card--live {

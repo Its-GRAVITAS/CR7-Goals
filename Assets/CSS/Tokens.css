@@ -212,6 +212,19 @@
 }
 
 /* Visitors who ask for less motion get none */
+/* Browsers without container queries (Safari 15 / iOS 15): the hero lines
+   fall back to shares of the screen width; Main.js still fits them exactly. */
+@supports not (container-type: inline-size) {
+  :root {
+    --hero-kicker: 26vw;
+    --hero-number: 70vw;
+    --hero-word: 26vw;
+    --hero-kicker-ar: 15vw;
+    --hero-number-ar: 51vw;
+    --hero-word-ar: 24.5vw;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 1ms;
