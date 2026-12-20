@@ -475,10 +475,13 @@ export function fontsUrl(site, lang) {
   return `https://fonts.googleapis.com/css2?${q}&display=swap`;
 }
 
+/** The title font of each language, fetched early so the big hero number is drawn once, in its own font. */
+const TITLE_FONT = { en: "/Assets/Fonts/BigShouldersDisplayLatin.woff2", ar: "/Assets/Fonts/NotoKufiArabic.woff2" };
+
 /** The <link> tags that load the fonts. */
-export function fontLinks(href) {
+export function fontLinks(href, lang) {
   if (!href) return "";
-  if (!/^https:/.test(href)) return `<link rel="stylesheet" href="${esc(href)}">\n`;
+  if (!/^https:/.test(href)) return `${TITLE_FONT[lang] ? `<link rel="preload" as="font" type="font/woff2" href="${TITLE_FONT[lang]}" crossorigin>\n` : ""}<link rel="stylesheet" href="${esc(href)}">\n`;
   return `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="${esc(href)}">
@@ -551,7 +554,7 @@ ${opts.noindex ? '<meta name="robots" content="noindex, nofollow">\n' : ""}<link
 ${seo.twitter ? `<meta name="twitter:site" content="${esc(seo.twitter)}">\n` : ""}<meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(img)}">
-${v.google ? `<meta name="google-site-verification" content="${esc(v.google)}">\n` : ""}${v.bing ? `<meta name="msvalidate.01" content="${esc(v.bing)}">\n` : ""}${fontLinks(fonts)}<link rel="stylesheet" href="${esc(opts.themeHref || "/theme.css")}">
+${v.google ? `<meta name="google-site-verification" content="${esc(v.google)}">\n` : ""}${v.bing ? `<meta name="msvalidate.01" content="${esc(v.bing)}">\n` : ""}${fontLinks(fonts, L)}<link rel="stylesheet" href="${esc(opts.themeHref || "/theme.css")}">
 ${preloadImage(opts.preloadImage)}<script type="application/ld+json">${structuredData(ctx, url)}</script>`;
 }
 

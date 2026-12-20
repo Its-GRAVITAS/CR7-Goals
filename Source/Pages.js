@@ -57,7 +57,7 @@ export async function notFound(env, url, site) {
   html = html
     .replace(/<html lang="\w+" dir="\w+">/, `<html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">`)
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(pick(nf.title, lang))}</title>`)
-    .replace("<!--HEAD-->", `<meta name="robots" content="noindex"><link rel="icon" href="${esc(site.site?.icons?.favicon || "/favicon.ico")}">${fontLinks(fonts)}<link rel="stylesheet" href="/theme.css?v=${themeVersion(site, null)}">`)
+    .replace("<!--HEAD-->", `<meta name="robots" content="noindex"><link rel="icon" href="${esc(site.site?.icons?.favicon || "/favicon.ico")}">${fontLinks(fonts, lang)}<link rel="stylesheet" href="/theme.css?v=${themeVersion(site, null)}">`)
     .replace("<!--BODY-->", renderNotFound(site, lang, PATHS));
   return new Response(html, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "X-Robots-Tag": "noindex", ...SECURITY } });
 }
