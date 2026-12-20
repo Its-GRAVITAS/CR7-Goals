@@ -51,7 +51,7 @@ export const goalsOpts = (site) => ({ fixedClubs: fixedClubs(site), teamsAr: sit
 /** The page shown when the login is locked. */
 function lockedPage(until) {
   const min = Math.max(1, Math.ceil((until - Date.now()) / 60000));
-  const html = ADMIN_PAGE.replace("data-state=\"__STATE__\"", `data-state="locked" data-minutes="${min}" data-tries="${LOGIN_TRIES}"`);
+  const html = ADMIN_PAGE.replace("data-state=\"__STATE__\"", `data-state="locked" data-minutes="${min}" data-tries="${LOGIN_TRIES}"`).replace("__MODE__", "preview");
   return new Response(html, { status: 429, headers: { ...HTML, "Retry-After": String(min * 60) } });
 }
 

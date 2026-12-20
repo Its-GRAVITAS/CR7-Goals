@@ -136,6 +136,29 @@
   /* ===== States ===== */
   --opacity-disabled: 0.38;
   --opacity-muted: 0.72;
+  --blur: 14px;                   /* frosted glass behind the header */
+
+  /* ===== Admin page ===== */
+  --admin-nav-w: 220px;           /* tab list */
+  --admin-list-w: 380px;          /* list beside an editor */
+  --admin-col: 280px;             /* narrowest box in a row */
+  --admin-pair: 220px;            /* Arabic and English inputs side by side */
+  --admin-num: 120px;             /* number inputs */
+  --switch-w: 44px;
+  --switch-h: 24px;
+  --switch-pad: 3px;
+  --alert-edge: 3px;
+  --chart-h: 180px;
+  --chart-gap: 2px;               /* surface gap between bars */
+  --chart-end: 4px;               /* rounded data end of a bar */
+  --ratio-share: 1.91 / 1;        /* link previews (1200 x 630) */
+  --frame-h: 70vh;                /* live preview */
+  --frame-phone: 390px;
+  --frame-desk: 1440px;           /* desktop preview, scaled to fit */
+  --frame-desk-h: 900px;
+  --media-card: 150px;
+  --modal-w: 640px;
+  --modal-wide: 1200px;
 }
 
 @supports (height: 100dvh) {
