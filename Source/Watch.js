@@ -132,7 +132,7 @@ ${origin}/admin
     const sc = this.kv("schedule");
     if (!sc) return null;
     const now = Date.now();
-    const next = this.withManual(sc.next).filter((m) => Date.parse(m.date) > now - MANUAL_DONE);
+    const next = this.withManual(sc.next).filter((m) => Date.parse(m.date) > now - 2 * 3600e3);
     // ESPN's results plus the hand-added matches that ended, newest first
     const past = [...sc.past.map((m) => ({ ...m })), ...this.manualPast()].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
     // goals already counted in matches newer than the latest result (a match being played now)
