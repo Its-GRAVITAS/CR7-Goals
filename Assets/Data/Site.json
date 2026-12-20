@@ -264,8 +264,8 @@
     "visits": { "en": "{today} today · {all} {all~visitor} in total", "ar": "{today} اليوم · {all} {all~visitor} إجمالاً" },
     "sourcesTitle": { "en": "Sources", "ar": "المصادر" },
     "sources": [
-      { "label": { "en": "Daily Waadaa: goal 989", "ar": "الهدف 989 – Daily Waadaa" }, "href": "https://www.dailywaadaa.com/football/2026/12/12/ronaldo-scores-989th-career-goal-and-sets-up-winner-to-put-al-nassr-level-at-the-top" },
-      { "label": { "en": "Daily Jagran: goals by club", "ar": "الأهداف حسب النادي – Daily Jagran" }, "href": "https://www.thedailyjagran.com/sports/news/cristiano-ronaldo-al-nassr-portugal-12-goals-away-from-1000-clubwise-breakdown-of-his-988-goals-10338796" },
+      { "label": { "en": "Arab News: goals 990–991", "ar": "الهدفان 990–991 – Arab News" }, "href": "https://www.arabnews.com/saudi-pro-league/ronaldo-scores-brace-in-al-nassrs-4-2-win-against-al-fayha-3016755" },
+      { "label": { "en": "Goal: 991 and counting", "ar": "991 هدفاً والعدّ مستمر – Goal" }, "href": "https://www.goal.com/en-us/news/-cristiano-ronaldo-bold-al-nassr-brace-closer-to-1-000-career-goals-/blt4bae7eb4273594e6" },
       { "label": { "en": "ESPN: road to 1000", "ar": "الطريق إلى الألف – ESPN" }, "href": "https://www.espn.com/soccer/story/_/id/46751020/cristiano-ronaldo-goal-tracker-road-1000-career-goals" },
       { "label": { "en": "Sports Mole: Al Nassr matches", "ar": "مباريات النصر – Sports Mole" }, "href": "https://www.sportsmole.co.uk/football/al-nassr/fixtures-and-results.html" }
     ],
