@@ -1,0 +1,239 @@
+/* =====================================================================
+   Tokens.css: every colour, font, size, space and timing of the site.
+   Only CSS custom properties live here. Every other file reads these
+   variables, and the admin page overrides them through /theme.css.
+   ===================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ===== Colours: one palette ===== */
+  --color-bg: #050505;            /* page background */
+  --color-surface: #0e0d0c;       /* cards, panels */
+  --color-surface-raised: #171513; /* hovered cards, inputs */
+  --color-border: #24211f;        /* hairlines */
+  --color-border-strong: #3a3633; /* outlines of buttons and inputs */
+  --color-text: #f4f1ec;          /* main text: 18:1 on the background */
+  --color-text-muted: #a39e97;    /* secondary text: 7:1 */
+  --color-primary: #e01e2b;       /* CR7 red: buttons, bars, big type */
+  --color-primary-strong: #ff4b52; /* red for small text on dark: 6:1 */
+  --color-primary-deep: #7a0c14;  /* dark end of red gradients */
+  --color-on-primary: #ffffff;    /* text on red: 4.8:1 */
+  --color-secondary: #e6bf5c;     /* gold: trophies, highlights */
+  --color-success: #3ccf7a;
+  --color-error: #ff5a5f;
+  --color-overlay: rgba(5, 5, 5, 0.86);   /* behind dialogs */
+  --color-glass: rgba(5, 5, 5, 0.8);      /* fixed header */
+  --color-tint: rgba(244, 241, 236, 0.06); /* subtle fills on dark */
+  --color-tint-strong: rgba(244, 241, 236, 0.14);
+  --color-glow: rgba(224, 30, 43, 0.28);  /* red light behind the hero */
+  --color-shade: rgba(0, 0, 0, 0.55);     /* darkening over photos */
+
+  /* ===== Fonts: two families per language ===== */
+  --font-display: "Big Shoulders Display", Impact, "Arial Narrow", sans-serif;
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display-ar: "Noto Kufi Arabic", Tahoma, sans-serif;
+  --font-body-ar: "Noto Sans Arabic", Tahoma, sans-serif;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 800;
+  --weight-black: 900;
+
+  --leading-none: 1;
+  --leading-display: 0.9;          /* the stacked hero lines */
+  --leading-tight: 1.08;
+  --leading-snug: 1.3;
+  --leading-normal: 1.6;
+  --tracking-tight: -0.01em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.08em;
+
+  /* Fluid unit: follows the width or the height, whichever is tighter,
+     so a short wide window and a tall narrow one both fit. */
+  --fluid: min(1vw, 1.7vh);
+
+  /* ===== Type scale: one step = one variable ===== */
+  --text-xs: clamp(0.75rem, calc(0.55rem + 0.3 * var(--fluid)), 0.875rem);
+  --text-sm: clamp(0.8125rem, calc(0.6rem + 0.35 * var(--fluid)), 1rem);
+  --text-md: clamp(0.9375rem, calc(0.7rem + 0.4 * var(--fluid)), 1.125rem);
+  --text-lg: clamp(1.0625rem, calc(0.7rem + 0.6 * var(--fluid)), 1.5rem);
+  --text-xl: clamp(1.25rem, calc(0.6rem + 1.1 * var(--fluid)), 2rem);
+  --text-2xl: clamp(2rem, calc(0.8rem + 2.4 * var(--fluid)), 4rem);
+  --text-3xl: clamp(2.75rem, calc(0.5rem + 4.4 * var(--fluid)), 6.5rem);
+  --text-4xl: clamp(4rem, calc(9 * var(--fluid)), 13rem);
+
+  /* ===== Spacing: 8px system ===== */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+  --space-section: clamp(var(--space-4), 6vh, var(--space-8));   /* top and bottom of every section */
+  --space-stack: clamp(var(--space-3), 3.2vh, var(--space-6));   /* between a section's heading and body */
+  --gutter: clamp(var(--space-3), 5vw, var(--space-8));          /* left and right page margin */
+  --gap: clamp(var(--space-2), 1.6vh, var(--space-4));           /* between cards */
+
+  /* ===== Sizes ===== */
+  --container: min(100% - 2 * var(--gutter), max(1240px, 150vh));
+  --measure: 62ch;                /* longest readable line */
+  --header-h: 64px;
+  --section-height: calc(100vh - var(--header-h));
+  --control-h: 44px;              /* buttons and inputs: thumb-sized */
+  --control-h-sm: 36px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 28px;
+  --bar-h: 6px;                   /* progress bars */
+  --dot: 8px;                     /* status dots */
+  --nav-gap: clamp(var(--space-3), 1.8vw, var(--space-5)); /* between header links */
+  --hero-copy-max: 520px;         /* hero text on phones */
+  --hero-copy-short: calc((100vh - var(--header-h)) * 0.75); /* ... and on short screens (landscape, 200% zoom) */
+  --hero-kicker: 29.5cqi;         /* hero lines, as a share of the text column (close to what fitHero gives for the default text, so nothing moves after load) */
+  --hero-number: 80cqi;
+  --hero-word: 29.5cqi;
+  --hero-kicker-ar: 17cqi;
+  --hero-number-ar: 57.5cqi;
+  --hero-word-ar: 27.8cqi;
+  --hero-descent-ar: 0.14em;      /* room under the Arabic last line for letters like ي and ر */
+  --stat-min: 200px;              /* narrowest number tile */
+  --team-min: 260px;              /* narrowest team card */
+  --footer-col: 280px;
+  --card-w-touch: min(82%, 340px); /* carousel card on phones */
+  --card-w-max: 46cqw;            /* carousel card on desktop, at most */
+  --faq-answer: 1.2;              /* answer panel width, against 1 for the questions */
+  --icon-stroke: 1.8;
+  --ring-stroke: 2;               /* the moving line around the Telegram button */
+  --underline-offset: 0.2em;
+  --ratio-video-k: 1.7778;        /* 16 / 9 as a number, for calc() */
+  --match-min: 340px;             /* narrowest match card */
+  --card-ratio: 0.78;             /* width : height of carousel cards */
+  --card-media-min: 30%;          /* the picture keeps at least this much of a card */
+  --card-lines: 4;                /* lines of card text on desktop */
+  --card-lines-short: 2;          /* ... on short screens */
+  --ratio-video: 16 / 9;
+  --ratio-photo: 4 / 3;
+  --ratio-hero: 858 / 1031;       /* hero photo, for its placeholder */
+  --hero-photo-max: 1000px;
+
+  --section-min: calc(100vh - var(--header-h)); /* phones and tablets: at least one screen */
+  --hero-copy-w: min(34cqw, calc((100cqh - 200px) / 1.3)); /* the hero text column; Main.js fine-tunes it to the screen height */
+  --cta-h: calc(var(--control-h) + var(--space-4) + var(--space-2)); /* the Telegram button */
+  --hero-gap: clamp(var(--space-4), 3cqw, var(--space-7));
+  --hero-photo-shift: 6.5%;       /* the photo has empty space on its right edge */
+  --hero-media-h: 52vh;           /* hero photo on phones */
+  --dir-sign: 1;                  /* 1 left-to-right, -1 right-to-left */
+
+  /* ===== Shape ===== */
+  --hairline: 1px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --border: var(--hairline) solid var(--color-border);
+  --border-strong: var(--hairline) solid var(--color-border-strong);
+  --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --shadow-raised: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-primary-strong);
+
+  /* ===== Motion: one timing for the whole site ===== */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 160ms;
+  --duration-base: 260ms;
+  --duration-slow: 900ms;
+  --duration-count: 2000ms;       /* hero counter */
+  --hover-lift: -3px;
+  --zoom-img: 1.04;
+  --zoom-icon: 1.08;
+  --bell-swing: 16deg;
+  --duration-ring: 4s;            /* one lap around the Telegram button */
+  --duration-bell: 1.6s;
+  --duration-pulse: 1.2s;         /* live dot */
+  --press-scale: 0.97;
+
+  /* ===== Layers ===== */
+  --z-base: 1;
+  --z-header: 50;
+  --z-dialog: 100;
+
+  /* ===== States ===== */
+  --opacity-disabled: 0.38;
+  --opacity-muted: 0.72;
+  --blur: 14px;                   /* frosted glass behind the header */
+
+  /* ===== Admin page ===== */
+  --admin-nav-w: 220px;           /* tab list */
+  --admin-list-w: 380px;          /* list beside an editor */
+  --admin-col: 280px;             /* narrowest box in a row */
+  --admin-pair: 220px;            /* Arabic and English inputs side by side */
+  --admin-num: 120px;             /* number inputs */
+  --switch-w: 44px;
+  --switch-h: 24px;
+  --switch-pad: 3px;
+  --alert-edge: 3px;
+  --chart-h: 180px;
+  --chart-gap: 2px;               /* surface gap between bars */
+  --chart-end: 4px;               /* rounded data end of a bar */
+  --ratio-share: 1.91 / 1;        /* link previews (1200 x 630) */
+  --frame-h: 70vh;                /* live preview */
+  --frame-phone: 390px;
+  --frame-desk: 1440px;           /* desktop preview, scaled to fit */
+  --frame-desk-h: 900px;
+  --media-card: 150px;
+  --gate-w: 420px;
+  --admin-value: 1.2;             /* value column of the design tokens list */
+  --modal-w: 640px;
+  --modal-wide: 1200px;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --section-height: calc(100dvh - var(--header-h));
+    --section-min: calc(100svh - var(--header-h));
+    --hero-media-h: 52svh;
+  }
+}
+
+/* Arabic page: Arabic families */
+:root:lang(ar) {
+  --font-display: var(--font-display-ar);
+  --font-body: var(--font-body-ar);
+  --tracking-wide: 0;
+  --dir-sign: -1;
+}
+
+/* Phones: smaller header */
+@media (max-width: 599px) {
+  :root { --header-h: 56px; }
+}
+
+/* Visitors who ask for less motion get none */
+/* Browsers without container queries (Safari 15 / iOS 15): the hero lines
+   fall back to shares of the screen width; Main.js still fits them exactly. */
+@supports not (container-type: inline-size) {
+  :root {
+    --hero-kicker: 26vw;
+    --hero-number: 70vw;
+    --hero-word: 26vw;
+    --hero-kicker-ar: 15vw;
+    --hero-number-ar: 51vw;
+    --hero-word-ar: 24.5vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 1ms;
+    --duration-base: 1ms;
+    --duration-slow: 1ms;
+    --duration-count: 1ms;
+    --hover-lift: 0px;
+    --press-scale: 1;
+    --zoom-img: 1;
+    --zoom-icon: 1;
+  }
+}

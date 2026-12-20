@@ -1,0 +1,377 @@
+{
+  "version": 1,
+  "site": {
+    "name": { "en": "CR7 Goals", "ar": "CR7 Goals" },
+    "origin": "https://cr7-goals.com",
+    "logo": { "text": "CR", "accent": "7" },
+    "themeColor": "#050505",
+    "icons": {
+      "favicon": "/favicon.ico",
+      "svg": "/Assets/Icons/Favicon.svg",
+      "apple": "/Assets/Icons/AppleTouchIcon.png",
+      "icon192": "/Assets/Icons/Icon192.png",
+      "icon512": "/Assets/Icons/Icon512.png"
+    }
+  },
+  "facts": {
+    "total": 991,
+    "por": 146,
+    "nas": 144,
+    "asof": "2026-12-16",
+    "source": "cr7-goals.com/api/goals (counted from ESPN match data), read 20 Dec 2026"
+  },
+  "seo": {
+    "title": {
+      "en": "Ronaldo Goals: {total} | How Many Goals Has Ronaldo Scored? Live Counter to 1000",
+      "ar": "أهداف رونالدو: {total} هدف الآن | كم هدف سجل كريستيانو؟ الطريق إلى 1000"
+    },
+    "description": {
+      "en": "How many goals has Cristiano Ronaldo scored? {total} official career goals and counting: a live CR7 goal counter on the road to 1,000, with goals by club, iconic goals and trophies.",
+      "ar": "كم هدف سجل رونالدو؟ {total} هدفاً رسمياً حتى الآن: عداد مباشر لأهداف كريستيانو رونالدو في الطريق إلى 1000 هدف، مع أهدافه مع كل نادٍ وأشهر أهدافه وبطولاته."
+    },
+    "h1": {
+      "en": "Cristiano Ronaldo goals: live counter on the road to 1000",
+      "ar": "عدد أهداف كريستيانو رونالدو: عداد مباشر في الطريق إلى 1000 هدف"
+    },
+    "shareImage": "/Assets/Images/Share.jpg",
+    "shareImageAlt": {
+      "en": "Cristiano Ronaldo in the shirts of his clubs and Portugal, road to 1000 goals",
+      "ar": "كريستيانو رونالدو بقمصان أنديته والبرتغال، الطريق إلى 1000 هدف"
+    },
+    "twitter": "@Ucf_SM",
+    "alternateNames": ["عداد أهداف رونالدو", "Ronaldo Goal Counter"],
+    "person": {
+      "name": "Cristiano Ronaldo",
+      "alternateNames": ["CR7", "كريستيانو رونالدو", "رونالدو", "الدون"],
+      "sameAs": [
+        "https://en.wikipedia.org/wiki/Cristiano_Ronaldo",
+        "https://ar.wikipedia.org/wiki/%D9%83%D8%B1%D9%8A%D8%B3%D8%AA%D9%8A%D8%A7%D9%86%D9%88_%D8%B1%D9%88%D9%86%D8%A7%D9%84%D8%AF%D9%88",
+        "https://www.wikidata.org/wiki/Q11571"
+      ]
+    },
+    "verify": { "google": "", "bing": "" }
+  },
+  "theme": {
+    "fonts": {
+      "display": "Big Shoulders Display",
+      "body": "Inter",
+      "displayAr": "Noto Kufi Arabic",
+      "bodyAr": "Noto Sans Arabic"
+    },
+    "tokens": {}
+  },
+  "banner": {
+    "on": false,
+    "text": { "en": "", "ar": "" }
+  },
+  "header": {
+    "langLabel": { "en": "العربية", "ar": "English" },
+    "menu": { "en": "Menu", "ar": "القائمة" },
+    "skip": { "en": "Skip to content", "ar": "تخطَّ إلى المحتوى" }
+  },
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "visible": true,
+      "nav": { "en": "", "ar": "" },
+      "kicker": { "en": "CR7 **Scored**", "ar": "الدون **سجّـــل**" },
+      "word": { "en": "Goooooal", "ar": "هـــــدف" },
+      "progressLabel": { "en": "Road to 1,000", "ar": "الطريق إلى 1000" },
+      "image": {
+        "src": "/Assets/Images/RonaldoClubs.webp",
+        "small": "/Assets/Images/RonaldoClubsSmall.webp",
+        "width": 858,
+        "height": 1031,
+        "alt": {
+          "en": "Cristiano Ronaldo celebrating in the shirts of Real Madrid, Manchester United, Portugal, Juventus and Al Nassr",
+          "ar": "كريستيانو رونالدو يحتفل بقمصان ريال مدريد ومانشستر يونايتد والبرتغال ويوفنتوس والنصر"
+        }
+      },
+      "cta": {
+        "show": true,
+        "href": "https://t.me/CR7roadto1000Bot?start=site",
+        "title": { "en": "Get goal alerts on Telegram", "ar": "فعّل تنبيهات الأهداف بتيليجرام" },
+        "text": { "en": "A private message the moment he scores. Free.", "ar": "رسالة خاصة أول ما يسجّل الدون، ومجاناً." }
+      }
+    },
+    {
+      "id": "road",
+      "type": "road",
+      "visible": true,
+      "nav": { "en": "Road to 1000", "ar": "الطريق إلى الألف" },
+      "eyebrow": { "en": "Road to 1000", "ar": "الطريق إلى الألف" },
+      "title": { "en": "{left} {left~goal} from history", "ar": "{left} {left~goal} تفصله عن التاريخ" },
+      "lead": {
+        "en": "No player has ever reached 1,000 official goals. Ronaldo has covered {pct}% of the road.",
+        "ar": "لم يبلغ أي لاعب 1000 هدف رسمي من قبل، ورونالدو قطع {pct}% من الطريق."
+      },
+      "pin": { "en": "{left} to go", "ar": "باقي {left}" },
+      "meterLabel": { "en": "{total} of 1000", "ar": "{total} من 1000" },
+      "items": [
+        { "value": "{por}", "label": { "en": "Goals for Portugal", "ar": "هدفاً مع البرتغال" } },
+        { "value": "{clubs}", "label": { "en": "Goals for clubs", "ar": "هدفاً مع الأندية" } },
+        { "value": "{left}", "label": { "en": "{left~goal} left to 1000", "ar": "{left~goal} تفصله عن الألف" } }
+      ]
+    },
+    {
+      "id": "fixtures",
+      "type": "fixtures",
+      "visible": true,
+      "nav": { "en": "Matches", "ar": "المباريات" },
+      "eyebrow": { "en": "Upcoming matches", "ar": "المباريات القادمة" },
+      "title": { "en": "Where the next {left} can come", "ar": "أين قد تأتي الأهداف الـ{left} القادمة" },
+      "lead": {
+        "en": "Al Nassr and Portugal's next matches, in Saudi time. The card turns live during a match.",
+        "ar": "مباريات النصر والبرتغال القادمة بتوقيت السعودية، والبطاقة تصير مباشرة وقت المباراة."
+      },
+      "note": { "en": "Schedule updates automatically from ESPN. Dates can change.", "ar": "المواعيد تتحدث تلقائياً من ESPN، وقد تتغيّر." },
+      "empty": { "en": "No matches are listed yet. They show here as soon as they are announced.", "ar": "ما فيه مباريات معلنة للحين، وبتظهر هنا أول ما تنعلن." }
+    },
+    {
+      "id": "iconic",
+      "type": "carousel",
+      "kind": "iconic",
+      "visible": true,
+      "nav": { "en": "Iconic", "ar": "الأهداف الخالدة" },
+      "eyebrow": { "en": "Iconic goals", "ar": "الأهداف الخالدة" },
+      "title": { "en": "Ten goals that became legend", "ar": "عشرة أهداف صارت أسطورة" },
+      "lead": { "en": "Ranked the way fans remember them. Tap a card to watch the goal.", "ar": "مرتّبة حسب مكانتها عند الجماهير. اضغط على أي بطاقة وشاهد الهدف." },
+      "badge": { "en": "Replay", "ar": "إعادة" },
+      "impactLabel": { "en": "Impact", "ar": "أثر الهدف" },
+      "items": [
+        { "video": "y3GF8fzegGE", "start": null, "year": "2018", "title": { "en": "The bicycle kick", "ar": "المقصّية" }, "match": { "en": "Juventus 0–3 Real Madrid", "ar": "يوفنتوس 0–3 ريال مدريد" }, "meta": { "en": "Champions League quarter-final · 3 Apr 2018 · Turin", "ar": "ربع نهائي دوري أبطال أوروبا · 3 أبريل 2018 · تورينو" }, "impact": { "en": "Made it 2–0 and silenced Turin. Juventus fans stood to applaud him, and Real went on to win the trophy.", "ar": "رفع النتيجة إلى 2–0 وأسكت ملعب تورينو، فوقفت جماهير يوفنتوس تصفّق له، ثم أكمل ريال مدريد طريقه إلى اللقب." } },
+        { "video": "7H56QszsqsI", "start": null, "year": "2009", "title": { "en": "The 40-yard rocket", "ar": "صاروخية الـ40 ياردة" }, "match": { "en": "Porto 0–1 Man Utd", "ar": "بورتو 0–1 مانشستر يونايتد" }, "meta": { "en": "Champions League quarter-final · 15 Apr 2009 · Porto", "ar": "ربع نهائي دوري أبطال أوروبا · 15 أبريل 2009 · بورتو" }, "impact": { "en": "The only goal of the night, it sent United into the semi-finals and won the first ever Puskás Award.", "ar": "الهدف الوحيد في المباراة، أهّل مانشستر يونايتد إلى نصف النهائي، ونال أول جائزة بوشكاش في التاريخ." } },
+        { "video": "tyOAI39mnvg", "start": null, "year": "2018", "title": { "en": "Free kick vs Spain", "ar": "ركلة حرة في شباك إسبانيا" }, "match": { "en": "Portugal 3–3 Spain", "ar": "البرتغال 3–3 إسبانيا" }, "meta": { "en": "World Cup group stage · 15 Jun 2018 · Sochi", "ar": "دور المجموعات بكأس العالم · 15 يونيو 2018 · سوتشي" }, "impact": { "en": "An 88th-minute equaliser that completed his hat-trick and rescued a point against the 2010 champions.", "ar": "هدف التعادل في الدقيقة 88، أكمل به الهاتريك وانتزع نقطة من إسبانيا بطلة العالم 2010." } },
+        { "video": "khE3qBpFWEQ", "start": null, "year": "2016", "title": { "en": "Soaring over Wales", "ar": "طار فوق ويلز" }, "match": { "en": "Portugal 2–0 Wales", "ar": "البرتغال 2–0 ويلز" }, "meta": { "en": "Euro semi-final · 6 Jul 2016 · Lyon", "ar": "نصف نهائي كأس أمم أوروبا · 6 يوليو 2016 · ليون" }, "impact": { "en": "A towering header broke the deadlock, matched Platini's Euro record and took Portugal to the final they won.", "ar": "رأسية من علوٍّ شاهق افتتحت التسجيل، عادل بها رقم بلاتيني في اليورو، وقاد البرتغال إلى النهائي الذي توّجت بلقبه." } },
+        { "video": "fWiXrWh2eOI", "start": null, "year": "2008", "title": { "en": "Portsmouth free kick", "ar": "ركلة بورتسموث الحرة" }, "match": { "en": "Man Utd 2–0 Portsmouth", "ar": "مانشستر يونايتد 2–0 بورتسموث" }, "meta": { "en": "Premier League · 30 Jan 2008 · Old Trafford", "ar": "الدوري الإنجليزي · 30 يناير 2008 · أولد ترافورد" }, "impact": { "en": "His second of the night sealed the win and showed the world the knuckleball free kick.", "ar": "هدفه الثاني في المباراة حسم الفوز، وعرّف العالم بالركلة الحرة المتراقصة." } },
+        { "video": "MgMlnuWX794", "start": null, "year": "2019", "title": { "en": "Hat-trick vs Atlético", "ar": "هاتريك أتلتيكو" }, "match": { "en": "Juventus 3–0 Atlético", "ar": "يوفنتوس 3–0 أتلتيكو مدريد" }, "meta": { "en": "Champions League round of 16 · 12 Mar 2019 · Turin", "ar": "ثمن نهائي دوري أبطال أوروبا · 12 مارس 2019 · تورينو" }, "impact": { "en": "Juve trailed 2–0 from the first leg. His three goals turned the tie around on his own.", "ar": "خسر يوفنتوس الذهاب بهدفين دون رد، فسجّل رونالدو الأهداف الثلاثة وحده وقلب المواجهة." } },
+        { "video": "Rtsp6KrRE8I", "start": null, "year": "2017", "title": { "en": "Double in Cardiff", "ar": "ثنائية كارديف" }, "match": { "en": "Juventus 1–4 Real Madrid", "ar": "يوفنتوس 1–4 ريال مدريد" }, "meta": { "en": "Champions League final · 3 Jun 2017 · Cardiff", "ar": "نهائي دوري أبطال أوروبا · 3 يونيو 2017 · كارديف" }, "impact": { "en": "He opened the scoring and added the third, making Real the first club to retain the Champions League.", "ar": "افتتح التسجيل وأضاف الهدف الثالث، ليصبح ريال مدريد أول فريق يحتفظ بلقب دوري الأبطال." } },
+        { "video": "m47Wd-U4Br8", "start": null, "year": "2008", "title": { "en": "Header in Moscow", "ar": "رأسية موسكو" }, "match": { "en": "Man Utd 1–1 Chelsea", "ar": "مانشستر يونايتد 1–1 تشيلسي" }, "meta": { "en": "Champions League final · 21 May 2008 · Moscow", "ar": "نهائي دوري أبطال أوروبا · 21 مايو 2008 · موسكو" }, "impact": { "en": "The opening goal of the final. United went on to win on penalties and lift their third European Cup.", "ar": "افتتح التسجيل في النهائي، ثم فاز يونايتد بركلات الترجيح ورفع كأس أوروبا للمرة الثالثة." } },
+        { "video": "saf6aPhUMIk", "start": null, "year": "2024", "title": { "en": "Goal 900", "ar": "الهدف 900" }, "match": { "en": "Portugal 2–1 Croatia", "ar": "البرتغال 2–1 كرواتيا" }, "meta": { "en": "Nations League · 5 Sep 2024 · Lisbon", "ar": "دوري الأمم الأوروبية · 5 سبتمبر 2024 · لشبونة" }, "impact": { "en": "Made it 2–0 and proved the winner. He became the first man to reach 900 official goals.", "ar": "رفع النتيجة إلى 2–0 وكان هدف الفوز، وأصبح به أول لاعب في التاريخ يبلغ 900 هدف رسمي." } },
+        { "video": "Ji021RYgGXQ", "start": null, "year": "2014", "title": { "en": "La Décima", "ar": "العاشرة" }, "match": { "en": "Real Madrid 4–1 Atlético", "ar": "ريال مدريد 4–1 أتلتيكو مدريد" }, "meta": { "en": "Champions League final · 24 May 2014 · Lisbon", "ar": "نهائي دوري أبطال أوروبا · 24 مايو 2014 · لشبونة" }, "impact": { "en": "His extra-time penalty sealed Real's tenth European Cup and a record 17 goals in one Champions League season.", "ar": "ركلة جزاء في الوقت الإضافي ختمت لقب ريال مدريد العاشر، ورفعت رصيده إلى رقم قياسي: 17 هدفاً في نسخة واحدة." } }
+      ]
+    },
+    {
+      "id": "latest",
+      "type": "carousel",
+      "kind": "latest",
+      "visible": true,
+      "nav": { "en": "Last 10", "ar": "آخر 10" },
+      "eyebrow": { "en": "Latest goals", "ar": "آخر الأهداف" },
+      "title": { "en": "His last ten goals", "ar": "آخر عشرة أهداف" },
+      "lead": { "en": "The newest first, updated after every match. Tap a card to watch the goal.", "ar": "الأحدث أولاً، وتتحدث تلقائياً بعد كل مباراة. اضغط على البطاقة وشاهد الهدف." },
+      "badge": { "en": "Latest", "ar": "الأحدث" },
+      "count": 10,
+      "items": [
+        { "n": 991, "date": "2026-12-16", "team": "nas", "opp": { "en": "Al Fayha", "ar": "الفيحاء" }, "home": 0, "us": 4, "them": 2, "minute": 82, "how": "lf", "league": "ksa.1", "assist": { "en": "Samú Costa", "ar": "سامو كوستا" }, "video": "", "start": null },
+        { "n": 990, "date": "2026-12-16", "team": "nas", "opp": { "en": "Al Fayha", "ar": "الفيحاء" }, "home": 0, "us": 4, "them": 2, "minute": 66, "how": "hd", "league": "ksa.1", "assist": { "en": "Nawaf Boushal", "ar": "نواف بوشل" }, "video": "", "start": null },
+        { "n": 989, "date": "2026-12-12", "team": "nas", "opp": { "en": "Al Shabab", "ar": "الشباب" }, "home": 1, "us": 2, "them": 1, "minute": 58, "how": "rf", "league": "ksa.1", "assist": { "en": "João Félix", "ar": "جواو فيليكس" }, "video": "", "start": null },
+        { "n": 988, "date": "2026-12-04", "team": "nas", "opp": { "en": "Al Qadsiah", "ar": "القادسية" }, "home": 1, "us": 1, "them": 0, "minute": 61, "how": "hd", "league": "ksa.1", "assist": { "en": "João Félix", "ar": "جواو فيليكس" }, "video": "", "start": null },
+        { "n": 987, "date": "2026-11-24", "team": "nas", "opp": { "en": "Al Sadd", "ar": "السد" }, "home": 1, "us": 2, "them": 1, "minute": 13, "how": "pen", "league": "afc.champions", "assist": { "en": "", "ar": "" }, "video": "", "start": null },
+        { "n": 986, "date": "2026-11-20", "team": "nas", "opp": { "en": "Al Ahli", "ar": "الأهلي" }, "home": 0, "us": 1, "them": 3, "minute": 14, "how": "rf", "league": "ksa.1", "assist": { "en": "Samú Costa", "ar": "سامو كوستا" }, "video": "", "start": null },
+        { "n": 985, "date": "2026-10-29", "team": "nas", "opp": { "en": "Al Kholood", "ar": "الخلود" }, "home": 1, "us": 5, "them": 3, "minute": 81, "how": "rf", "league": "ksa.1", "assist": { "en": "Sadio Mané", "ar": "ساديو ماني" }, "video": "", "start": null },
+        { "n": 984, "date": "2026-10-29", "team": "nas", "opp": { "en": "Al Kholood", "ar": "الخلود" }, "home": 1, "us": 5, "them": 3, "minute": 72, "how": "hd", "league": "ksa.1", "assist": { "en": "João Félix", "ar": "جواو فيليكس" }, "video": "", "start": null },
+        { "n": 983, "date": "2026-10-29", "team": "nas", "opp": { "en": "Al Kholood", "ar": "الخلود" }, "home": 1, "us": 5, "them": 3, "minute": 66, "how": "lf", "league": "ksa.1", "assist": { "en": "João Félix", "ar": "جواو فيليكس" }, "video": "", "start": null },
+        { "n": 982, "date": "2026-10-23", "team": "nas", "opp": { "en": "Al Faisaly", "ar": "الفيصلي" }, "home": 0, "us": 3, "them": 1, "minute": 49, "how": "hd", "league": "ksa.1", "assist": { "en": "João Félix", "ar": "جواو فيليكس" }, "video": "", "start": null }
+      ]
+    },
+    {
+      "id": "trophies",
+      "type": "carousel",
+      "kind": "trophies",
+      "visible": true,
+      "nav": { "en": "Trophies", "ar": "البطولات" },
+      "eyebrow": { "en": "Trophy cabinet", "ar": "خزانة البطولات" },
+      "title": { "en": "The trophy cabinet", "ar": "خزانة البطولات" },
+      "lead": { "en": "36 official titles with five clubs and Portugal, plus five Ballon d'Ors. These are the ones that define him.", "ar": "36 لقباً رسمياً مع خمسة أندية والبرتغال، وخمس كرات ذهبية. وهذه أبرزها." },
+      "items": [
+        { "id": "ucl", "count": 5, "years": [2008, 2014, 2016, 2017, 2018], "emblem": "cup", "color1": "#0b1d5c", "color2": "#06102e", "name": { "en": "Champions League", "ar": "دوري أبطال أوروبا" }, "blurb": { "en": "The competition's all-time top scorer and a winner with two clubs, including three in a row with Real Madrid.", "ar": "الهداف التاريخي للبطولة، توّج بها مع ناديين، منها ثلاثة ألقاب متتالية مع ريال مدريد." }, "image": { "src": "/Assets/Images/Trophies/ChampionsLeague.webp", "width": 900, "height": 675, "credit": "Антон Зайцев · CC BY-SA 3.0", "creditUrl": "https://commons.wikimedia.org/wiki/File:Real_Madrid_C.F._the_Winner_Of_The_Champions_League_in_2018_(1).jpg" } },
+        { "id": "bdo", "count": 5, "years": [2008, 2013, 2014, 2016, 2017], "emblem": "ball", "color1": "#3a2a08", "color2": "#120c02", "name": { "en": "Ballon d'Or", "ar": "الكرة الذهبية" }, "blurb": { "en": "Football's highest individual prize. He first won it at Manchester United, then four more times in Madrid.", "ar": "أرفع جائزة فردية في كرة القدم. نالها أول مرة مع مانشستر يونايتد، ثم أربع مرات في مدريد." }, "image": { "src": "/Assets/Images/Trophies/BallonDor.webp", "width": 500, "height": 375, "credit": "Anish Morarji · CC BY 2.0", "creditUrl": "https://commons.wikimedia.org/wiki/File:C._Ronaldo_-_Ballon_d%27Or_2014.jpg" } },
+        { "id": "euro", "count": 1, "years": [2016], "emblem": "cup", "color1": "#046a38", "color2": "#b3201a", "name": { "en": "European Championship", "ar": "كأس أمم أوروبا" }, "blurb": { "en": "Portugal's first major title. He went off injured in the final and drove the team on from the touchline.", "ar": "أول لقب كبير في تاريخ البرتغال. خرج مصاباً في النهائي وظل يقود زملاءه من خط الملعب." }, "image": { "src": "", "credit": "", "creditUrl": "" } },
+        { "id": "unl", "count": 2, "years": [2019, 2025], "emblem": "cup", "color1": "#123d2a", "color2": "#071a12", "name": { "en": "Nations League", "ar": "دوري الأمم الأوروبية" }, "blurb": { "en": "Won at home in 2019, then again in 2025, when he scored the equaliser in the final against Spain.", "ar": "توّج به على أرضه عام 2019، ثم عاد في 2025 وسجّل هدف التعادل في النهائي أمام إسبانيا." }, "image": { "src": "", "credit": "", "creditUrl": "" } },
+        { "id": "cwc", "count": 4, "years": [2008, 2014, 2016, 2017], "emblem": "cup", "color1": "#5a4512", "color2": "#1a1405", "name": { "en": "Club World Cup", "ar": "كأس العالم للأندية" }, "blurb": { "en": "One with United and three with Real Madrid. He scored a hat-trick in the 2016 final.", "ar": "واحدة مع يونايتد وثلاث مع ريال مدريد، وسجّل هاتريك في نهائي 2016." }, "image": { "src": "", "credit": "", "creditUrl": "" } },
+        { "id": "epl", "count": 3, "years": [2007, 2008, 2009], "emblem": "cup", "color1": "#3d0d4a", "color2": "#170419", "name": { "en": "Premier League", "ar": "الدوري الإنجليزي" }, "blurb": { "en": "Three titles in a row at Old Trafford, including 31 league goals in 2007–08.", "ar": "ثلاثة ألقاب متتالية في أولد ترافورد، منها موسم 2007–08 الذي سجّل فيه 31 هدفاً في الدوري." }, "image": { "src": "", "credit": "", "creditUrl": "" } },
+        { "id": "liga", "count": 2, "years": [2012, 2017], "emblem": "cup", "color1": "#2b2b33", "color2": "#0d0d10", "name": { "en": "La Liga", "ar": "الدوري الإسباني" }, "blurb": { "en": "The 2012 title came with a record 100 points and 46 league goals from him.", "ar": "لقب 2012 جاء برقم قياسي بلغ 100 نقطة، وسجّل فيه 46 هدفاً في الدوري." }, "image": { "src": "", "credit": "", "creditUrl": "" } },
+        { "id": "sa", "count": 2, "years": [2019, 2020], "emblem": "cup", "color1": "#0d2f6b", "color2": "#05122b", "name": { "en": "Serie A", "ar": "الدوري الإيطالي" }, "blurb": { "en": "Champion in his first two seasons in Italy, with 31 league goals in 2019–20.", "ar": "بطل في أول موسمين له في إيطاليا، وسجّل 31 هدفاً في دوري 2019–20." }, "image": { "src": "", "credit": "", "creditUrl": "" } },
+        { "id": "spl", "count": 1, "years": [2026], "emblem": "cup", "color1": "#8a6a00", "color2": "#10246b", "name": { "en": "Saudi Pro League", "ar": "دوري روشن السعودي" }, "blurb": { "en": "His first league title with Al Nassr, won at the age of 41.", "ar": "أول لقب دوري له مع النصر، حققه وهو في الحادية والأربعين." }, "image": { "src": "", "credit": "", "creditUrl": "" } },
+        { "id": "usc", "count": 3, "years": [2014, 2016, 2017], "emblem": "cup", "color1": "#1d2a44", "color2": "#0a0f1a", "name": { "en": "UEFA Super Cup", "ar": "كأس السوبر الأوروبي" }, "blurb": { "en": "Three with Real Madrid, including both goals against Sevilla in 2014.", "ar": "ثلاثة ألقاب مع ريال مدريد، منها ثنائيته أمام إشبيلية عام 2014." }, "image": { "src": "", "credit": "", "creditUrl": "" } }
+      ]
+    },
+    {
+      "id": "teams",
+      "type": "teams",
+      "visible": true,
+      "nav": { "en": "Clubs", "ar": "الأندية" },
+      "eyebrow": { "en": "Goals by team", "ar": "الأهداف حسب الفريق" },
+      "title": { "en": "Real Madrid wrote half the story", "ar": "ريال مدريد كتب نصف الحكاية" },
+      "lead": { "en": "450 goals in white alone come close to half his total. Each card shows a team's goals and its share of all {total}.", "ar": "450 هدفاً بالقميص الأبيض وحده، أي قرابة نصف رصيده. كل بطاقة توضّح أهدافه مع الفريق ونسبتها من الـ{total}." },
+      "items": [
+        { "id": "real", "name": { "en": "Real Madrid", "ar": "ريال مدريد" }, "years": { "en": "2009 – 2018", "ar": "2009 – 2018" }, "goals": 450, "auto": "", "color1": "#ffffff", "color2": "#e7e1d2", "ink": "#121418", "stripes": false },
+        { "id": "por", "name": { "en": "Portugal", "ar": "البرتغال" }, "years": { "en": "National team · 2003 – present", "ar": "المنتخب الوطني · 2003 – الآن" }, "goals": 146, "auto": "por", "color1": "#046a38", "color2": "#da291c", "ink": "#ffffff", "stripes": false },
+        { "id": "mu", "name": { "en": "Manchester United", "ar": "مانشستر يونايتد" }, "years": { "en": "2003 – 2009 · 2021 – 2022", "ar": "2003 – 2009 · 2021 – 2022" }, "goals": 145, "auto": "", "color1": "#e0262b", "color2": "#a4141a", "ink": "#ffffff", "stripes": false },
+        { "id": "nas", "name": { "en": "Al Nassr", "ar": "النصر" }, "years": { "en": "2023 – present", "ar": "2023 – الآن" }, "goals": 144, "auto": "nas", "color1": "#fcd116", "color2": "#f0b400", "ink": "#10246b", "stripes": false },
+        { "id": "juve", "name": { "en": "Juventus", "ar": "يوفنتوس" }, "years": { "en": "2018 – 2021", "ar": "2018 – 2021" }, "goals": 101, "auto": "", "color1": "#141414", "color2": "#1f1f1f", "ink": "#ffffff", "stripes": true },
+        { "id": "scp", "name": { "en": "Sporting CP", "ar": "سبورتينغ لشبونة" }, "years": { "en": "2002 – 2003", "ar": "2002 – 2003" }, "goals": 5, "auto": "", "color1": "#0a8a5e", "color2": "#00593c", "ink": "#ffffff", "stripes": false }
+      ],
+      "sources": "Club totals: Daily Jagran club breakdown (Dec 2026) and ESPN's road to 1000 tracker. Portugal and Al Nassr: live count."
+    },
+    {
+      "id": "results",
+      "type": "results",
+      "visible": true,
+      "nav": { "en": "Results", "ar": "النتائج" },
+      "eyebrow": { "en": "Latest goal", "ar": "آخر هدف" },
+      "title": { "en": "His most recent goals and results", "ar": "آخر أهدافه ونتائجه" },
+      "lead": { "en": "Al Nassr and Portugal's latest results, with the number of every goal he scored.", "ar": "آخر نتائج النصر والبرتغال، مع رقم كل هدف سجّله." },
+      "auto": {
+        "titleDerby": { "en": "{goals} came in the {derby}", "ar": "{goals} {came} في {derby}" },
+        "titleVs": { "en": "{goals} came against {opp}", "ar": "{goals} {came} أمام {opp}" },
+        "win": { "en": "{me} beat {opp} {score} in the {league} on {date}", "ar": "فاز {me} على {opp} {score} في {league} يوم {date}" },
+        "loss": { "en": "{me} lost to {opp} {score} in the {league} on {date}", "ar": "خسر {me} أمام {opp} {score} في {league} يوم {date}" },
+        "draw": { "en": "{me} drew with {opp} {score} in the {league} on {date}", "ar": "تعادل {me} مع {opp} {score} في {league} يوم {date}" },
+        "scoredMany": { "en": ", with Ronaldo scoring {n} goals.", "ar": "، وسجّل رونالدو {n} أهداف." },
+        "scoredTwo": { "en": ", with Ronaldo scoring twice.", "ar": "، وسجّل رونالدو هدفين." },
+        "scoredOne": { "en": ".", "ar": "." }
+      },
+      "note": { "en": "Results update automatically from ESPN.", "ar": "النتائج تتحدث تلقائياً من ESPN." },
+      "empty": { "en": "Recent results will show here.", "ar": "آخر النتائج بتظهر هنا." },
+      "count": 5
+    },
+    {
+      "id": "faq",
+      "type": "faq",
+      "visible": true,
+      "nav": { "en": "FAQ", "ar": "أسئلة" },
+      "eyebrow": { "en": "Questions", "ar": "أسئلة شائعة" },
+      "title": { "en": "Ronaldo goals: questions fans ask", "ar": "أسئلة شائعة عن أهداف رونالدو" },
+      "lead": { "en": "Quick answers, updated live with every goal.", "ar": "إجابات سريعة تتحدث تلقائياً مع كل هدف." },
+      "items": [
+        { "q": { "en": "How many goals has Ronaldo scored so far?", "ar": "كم هدف سجل رونالدو حتى الآن؟" }, "a": { "en": "Cristiano Ronaldo has scored **{total}** official career goals: {clubs} for his clubs and {por} for Portugal. That goal tally leaves him {left} {left~goal} short of 1,000. Figures as of {asof}.", "ar": "عدد أهداف كريستيانو رونالدو الرسمية اليوم **{total}** هدفاً، منها {clubs} مع الأندية و{por} مع منتخب البرتغال. يعني باقي له {left} {left~goal} عشان يوصل 1000 جول. الأرقام محدثة حتى {asof}." } },
+        { "q": { "en": "How many goals does Ronaldo need to reach 1000?", "ar": "كم هدف باقي لرونالدو عشان يوصل 1000 هدف؟" }, "a": { "en": "He needs **{left}** more official {left~goal} to reach 1,000. He has already covered {pct}% of the road, and the counter on this page moves the moment he scores.", "ar": "باقي لرونالدو **{left}** {left~goal} رسمية ليصل إلى الهدف رقم 1000. قطع حتى الآن {pct}% من الطريق، والعداد في هذه الصفحة يتحرك لحظة تسجيله." } },
+        { "q": { "en": "When will Ronaldo score his 1000th goal?", "ar": "متى يسجل رونالدو الهدف رقم 1000؟" }, "a": { "en": "Nobody can name an exact date, because it depends on how fast he scores the last {left}. His next Al Nassr and Portugal matches are listed in the Matches section. To hear about goal 1000 the second it happens, turn on the free [Telegram goal alerts](https://t.me/CR7roadto1000Bot?start=site).", "ar": "لا أحد يقدر يحدد تاريخاً بالضبط، لأن ذلك يعتمد على سرعة تسجيله لآخر {left} {left~goal}. مباريات النصر والبرتغال القادمة موجودة في قسم «المباريات». وعشان يوصلك خبر الهدف الألف في نفس اللحظة، فعّل [تنبيهات الأهداف على تيليجرام](https://t.me/CR7roadto1000Bot?start=site) مجاناً." } },
+        { "q": { "en": "How many goals did Ronaldo score for Real Madrid?", "ar": "كم هدف سجل رونالدو مع ريال مدريد؟" }, "a": { "en": "Ronaldo scored 450 goals in 438 official matches for Real Madrid between 2009 and 2018, which makes him the club's all-time top scorer. That is close to half of his career goals.", "ar": "سجّل رونالدو 450 هدفاً في 438 مباراة رسمية مع ريال مدريد بين 2009 و2018، وهو الهداف التاريخي للنادي. هذه الأهداف تقارب نصف أهدافه في مسيرته." } },
+        { "q": { "en": "How many goals has Ronaldo scored for Al Nassr?", "ar": "كم هدف سجل رونالدو مع النصر؟" }, "a": { "en": "Since joining Al Nassr in January 2023, Ronaldo has scored **{nas}** official goals for the club, and the number updates here after every goal.", "ar": "منذ انضمامه إلى النصر في يناير 2023 سجّل رونالدو **{nas}** هدفاً رسمياً مع النادي، والرقم هنا يتحدث بعد كل هدف." } },
+        { "q": { "en": "How many goals has Ronaldo scored for Portugal?", "ar": "كم هدف سجل رونالدو مع منتخب البرتغال؟" }, "a": { "en": "Ronaldo has scored **{por}** goals for Portugal, the most international goals by any player in men's football history.", "ar": "سجّل رونالدو **{por}** هدفاً مع منتخب البرتغال، وهو أكثر لاعب تسجيلاً للأهداف الدولية في تاريخ كرة القدم للرجال." } },
+        { "q": { "en": "Has any player ever scored 1000 official goals?", "ar": "هل وصل أي لاعب إلى 1000 هدف رسمي قبل رونالدو؟" }, "a": { "en": "No. Pelé and Romário claimed more than 1,000 goals, but those totals include friendlies and unofficial matches. Ronaldo is already the top scorer in official matches, and goal 1000 would make him the first player to reach 1,000 official goals.", "ar": "لا. بيليه وروماريو أعلنا تسجيل أكثر من 1000 هدف، لكن أرقامهما تشمل مباريات ودية وغير رسمية. رونالدو هو الهداف التاريخي في المباريات الرسمية، والهدف 1000 سيجعله أول لاعب يصل إلى 1000 هدف رسمي." } },
+        { "q": { "en": "How many trophies and Ballon d'Ors has Ronaldo won?", "ar": "كم بطولة وكرة ذهبية فاز بها رونالدو؟" }, "a": { "en": "Ronaldo has won 36 official titles with five clubs and Portugal, including five Champions Leagues, Euro 2016 and two Nations Leagues, plus five Ballon d'Or awards.", "ar": "فاز رونالدو بـ36 بطولة رسمية مع خمسة أندية ومنتخب البرتغال، منها خمسة ألقاب دوري أبطال أوروبا ويورو 2016 ولقبان في دوري الأمم الأوروبية، إضافة إلى خمس كرات ذهبية." } }
+      ]
+    }
+  ],
+  "footer": {
+    "disclaimer": { "en": "Unofficial fan page. Figures as of {asof}.", "ar": "صفحة جماهيرية غير رسمية. الأرقام حتى {asof}." },
+    "showVisits": true,
+    "visits": { "en": "{today} today · {all} {all~visitor} in total", "ar": "{today} اليوم · {all} {all~visitor} إجمالاً" },
+    "sourcesTitle": { "en": "Sources", "ar": "المصادر" },
+    "sources": [
+      { "label": { "en": "Daily Waadaa: goal 989", "ar": "الهدف 989 – Daily Waadaa" }, "href": "https://www.dailywaadaa.com/football/2026/12/12/ronaldo-scores-989th-career-goal-and-sets-up-winner-to-put-al-nassr-level-at-the-top" },
+      { "label": { "en": "Daily Jagran: goals by club", "ar": "الأهداف حسب النادي – Daily Jagran" }, "href": "https://www.thedailyjagran.com/sports/news/cristiano-ronaldo-al-nassr-portugal-12-goals-away-from-1000-clubwise-breakdown-of-his-988-goals-10338796" },
+      { "label": { "en": "ESPN: road to 1000", "ar": "الطريق إلى الألف – ESPN" }, "href": "https://www.espn.com/soccer/story/_/id/46751020/cristiano-ronaldo-goal-tracker-road-1000-career-goals" },
+      { "label": { "en": "Sports Mole: Al Nassr matches", "ar": "مباريات النصر – Sports Mole" }, "href": "https://www.sportsmole.co.uk/football/al-nassr/fixtures-and-results.html" }
+    ],
+    "creditLabel": { "en": "Made by", "ar": "صُنع بواسطة" },
+    "creditName": "Ucf_SM",
+    "links": [
+      { "icon": "x", "label": { "en": "Twitter", "ar": "تويتر" }, "href": "https://x.com/Ucf_SM" },
+      { "icon": "telegram", "label": { "en": "Telegram", "ar": "تيليجرام" }, "href": "https://t.me/Ucf_SM" },
+      { "icon": "whatsapp", "label": { "en": "WhatsApp", "ar": "واتساب" }, "href": "https://wa.me/966544009070" }
+    ]
+  },
+  "notFound": {
+    "title": { "en": "Page not found | CR7 Goals", "ar": "الصفحة غير موجودة | CR7 Goals" },
+    "code": "404",
+    "text": { "en": "This page doesn't exist.", "ar": "الصفحة اللي تدورها مو موجودة." },
+    "home": { "en": "Ronaldo goal counter", "ar": "عدّاد أهداف رونالدو" }
+  },
+  "ui": {
+    "prev": { "en": "Previous", "ar": "السابق" },
+    "next": { "en": "Next", "ar": "التالي" },
+    "close": { "en": "Close", "ar": "إغلاق" },
+    "watch": { "en": "Watch {title}", "ar": "شاهد {title}" },
+    "watchOn": { "en": "Watch on YouTube", "ar": "شاهد على يوتيوب" },
+    "find": { "en": "Find goal {n} on YouTube", "ar": "ابحث عن الهدف {n} في يوتيوب" },
+    "search": { "en": "Cristiano Ronaldo goal {me} vs {opp} {date}", "ar": "هدف رونالدو {me} {opp} {date}" },
+    "videoTitle": { "en": "Goal video", "ar": "فيديو الهدف" },
+    "live": { "en": "Live", "ar": "مباشر" },
+    "final": { "en": "Final score", "ar": "النتيجة النهائية" },
+    "fullTime": { "en": "Full time", "ar": "انتهت" },
+    "halfTime": { "en": "Half time", "ar": "استراحة" },
+    "soon": { "en": "Starting soon", "ar": "تبدأ قريباً" },
+    "noGoals": { "en": "No goals yet", "ar": "ما فيه أهداف للحين" },
+    "ronaldo": { "en": "Ronaldo", "ar": "رونالدو" },
+    "yellow": { "en": "Yellow card", "ar": "بطاقة صفراء" },
+    "red": { "en": "Red card", "ar": "بطاقة حمراء" },
+    "goal": { "en": "Goal", "ar": "هدف" },
+    "pen": { "en": "(pen)", "ar": "(ركلة جزاء)" },
+    "og": { "en": "(OG)", "ar": "(عكسي)" },
+    "vs": { "en": "vs {opp}", "ar": "ضد {opp}" },
+    "home": { "en": "Home", "ar": "على أرضه" },
+    "away": { "en": "Away", "ar": "خارج أرضه" },
+    "neutral": { "en": "Neutral", "ar": "أرض محايدة" },
+    "win": { "en": "Win", "ar": "فوز" },
+    "loss": { "en": "Loss", "ar": "خسارة" },
+    "draw": { "en": "Draw", "ar": "تعادل" },
+    "goalN": { "en": "Goal {n}", "ar": "الهدف {n}" },
+    "goalsNM": { "en": "Goals {a}–{b}", "ar": "الأهداف {a}–{b}" },
+    "goalsTwo": { "en": "Goals {a}–{b}", "ar": "الهدفان {a}–{b}" },
+    "came": { "en": "came", "ar": "جاء" },
+    "cameTwo": { "en": "came", "ar": "جاءا" },
+    "cameMany": { "en": "came", "ar": "جاءت" },
+    "assist": { "en": "Assist", "ar": "الصناعة" },
+    "unassisted": { "en": "Unassisted", "ar": "مجهود فردي" },
+    "fromSpot": { "en": "From the spot", "ar": "من نقطة الجزاء" },
+    "result": { "en": "Result", "ar": "النتيجة" },
+    "minute": { "en": "{m}'", "ar": "الدقيقة {m}" },
+    "titleCount": { "en": "{n~title}", "ar": "{n~title}" },
+    "rf": { "en": "Right-foot finish", "ar": "تسديدة بالقدم اليمنى" },
+    "lf": { "en": "Left-foot finish", "ar": "تسديدة بالقدم اليسرى" },
+    "hd": { "en": "Header", "ar": "ضربة رأس" },
+    "penalty": { "en": "Penalty", "ar": "ركلة جزاء" },
+    "fk": { "en": "Free kick", "ar": "ركلة حرة" },
+    "nas": { "en": "Al Nassr", "ar": "النصر" },
+    "por": { "en": "Portugal", "ar": "البرتغال" },
+    "loading": { "en": "Loading the latest figures…", "ar": "جاري تحميل آخر الأرقام…" },
+    "stale": { "en": "Couldn't reach the live data. Showing the last known figures.", "ar": "ما قدرنا نوصل للبيانات المباشرة، وهذه آخر أرقام معروفة." },
+    "dataError": { "en": "The site's content couldn't load, so the default content is shown.", "ar": "ما تحمّل محتوى الموقع، فهذا المحتوى الافتراضي." },
+    "imageMissing": { "en": "Image unavailable", "ar": "الصورة غير متاحة" },
+    "newWindow": { "en": "(opens in a new tab)", "ar": "(يفتح في تبويب جديد)" }
+  },
+  "dict": {
+    "nouns": {
+      "goal": { "en": ["goal", "goals"], "ar": ["هدف", "هدفان", "أهداف", "هدفاً"] },
+      "visitor": { "en": ["visitor", "visitors"], "ar": ["زائر", "زائران", "زوار", "زائراً"] },
+      "title": { "en": ["title", "titles"], "ar": ["لقب", "لقبان", "ألقاب", "لقباً"] }
+    },
+    "months": {
+      "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      "ar": ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+    },
+    "monthsShort": {
+      "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      "ar": ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+    },
+    "weekdays": {
+      "en": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+      "ar": ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
+    },
+    "leagues": {
+      "ksa.1": { "en": "Saudi Pro League", "ar": "دوري روشن السعودي" },
+      "afc.champions": { "en": "AFC Champions League Elite", "ar": "دوري أبطال آسيا للنخبة" },
+      "afc.cl": { "en": "AFC Champions League Elite", "ar": "دوري أبطال آسيا للنخبة" },
+      "ksa.kings.cup": { "en": "King's Cup", "ar": "كأس خادم الحرمين الشريفين" },
+      "ksa.super_cup": { "en": "Saudi Super Cup", "ar": "كأس السوبر السعودي" },
+      "uefa.nations": { "en": "UEFA Nations League", "ar": "دوري الأمم الأوروبية" },
+      "fifa.worldq.uefa": { "en": "World Cup qualifier", "ar": "تصفيات كأس العالم" },
+      "fifa.world": { "en": "World Cup", "ar": "كأس العالم" },
+      "uefa.euroq": { "en": "Euro qualifier", "ar": "تصفيات كأس أمم أوروبا" },
+      "uefa.euro": { "en": "Euro", "ar": "كأس أمم أوروبا" },
+      "fifa.friendly": { "en": "International friendly", "ar": "مباراة دولية ودية" },
+      "club.friendly": { "en": "Friendly", "ar": "مباراة ودية" }
+    },
+    "derby": { "teams": ["hilal", "shabab"], "label": { "en": "Riyadh derby", "ar": "ديربي الرياض" } },
+    "teams": {
+      "hilal": "الهلال", "nassr": "النصر", "ittihad": "الاتحاد", "ahli": "الأهلي", "shabab": "الشباب", "ettifaq": "الاتفاق", "taawoun": "التعاون", "taawon": "التعاون", "fateh": "الفتح", "fayha": "الفيحاء", "khaleej": "الخليج", "riyadh": "الرياض", "okhdood": "الأخدود", "akhdoud": "الأخدود", "qadsiah": "القادسية", "qadisiyah": "القادسية", "kholood": "الخلود", "hazem": "الحزم", "hazm": "الحزم", "damac": "ضمك", "najma": "النجمة", "neom": "نيوم", "orobah": "العروبة", "wehda": "الوحدة", "raed": "الرائد", "abha": "أبها", "tai": "الطائي", "faisaly": "الفيصلي", "wasl": "الوصل", "gharafa": "الغرافة", "sadd": "السد", "duhail": "الدحيل", "rayyan": "الريان", "ain": "العين", "sharjah": "الشارقة", "shababalahli": "شباب الأهلي", "wahda": "الوحدة", "esteghlal": "استقلال طهران", "persepolis": "بيرسبوليس", "tractor": "تراكتور", "sepahan": "سباهان", "pakhtakor": "باختاكور", "goa": "غوا", "istiklol": "استقلول",
+      "portugal": "البرتغال", "spain": "إسبانيا", "france": "فرنسا", "germany": "ألمانيا", "italy": "إيطاليا", "england": "إنجلترا", "netherlands": "هولندا", "belgium": "بلجيكا", "croatia": "كرواتيا", "denmark": "الدنمارك", "poland": "بولندا", "scotland": "اسكتلندا", "ireland": "أيرلندا", "republicofireland": "أيرلندا", "hungary": "المجر", "armenia": "أرمينيا", "slovakia": "سلوفاكيا", "slovenia": "سلوفينيا", "sweden": "السويد", "norway": "النرويج", "switzerland": "سويسرا", "austria": "النمسا", "czechia": "التشيك", "czechrepublic": "التشيك", "turkey": "تركيا", "turkiye": "تركيا", "greece": "اليونان", "serbia": "صربيا", "georgia": "جورجيا", "luxembourg": "لوكسمبورغ", "iceland": "آيسلندا", "finland": "فنلندا", "wales": "ويلز", "ukraine": "أوكرانيا", "romania": "رومانيا", "bosniaandherzegovina": "البوسنة والهرسك", "liechtenstein": "ليختنشتاين", "brazil": "البرازيل", "argentina": "الأرجنتين", "mexico": "المكسيك", "usa": "أمريكا", "unitedstates": "أمريكا", "uruguay": "الأوروغواي", "colombia": "كولومبيا", "morocco": "المغرب", "saudiarabia": "السعودية", "japan": "اليابان", "southkorea": "كوريا الجنوبية", "ghana": "غانا", "nigeria": "نيجيريا"
+    }
+  }
+}

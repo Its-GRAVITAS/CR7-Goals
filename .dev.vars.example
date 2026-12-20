@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local runs (wrangler dev). Never commit .dev.vars.
+# In Cloudflare these are Worker secrets: wrangler secret put NAME
+ADMIN_PASSWORD=
+# Only after the move to cr7-goals.com (MODE=production):
+Telegram_Bot_Token=
+ADMIN_IDS=
