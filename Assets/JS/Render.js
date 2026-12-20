@@ -461,11 +461,28 @@ export function renderNotFound(site, lang, paths) {
 /* ===== Head: SEO, sharing and structured data ===== */
 
 /** Google Fonts address for the families of one language. */
+/** The four fonts that come with the site (Assets/Fonts, described in Fonts.css). */
+export const LOCAL_FONTS = ["Big Shoulders Display", "Inter", "Noto Kufi Arabic", "Noto Sans Arabic"];
+export const LOCAL_FONTS_CSS = "/Assets/CSS/Fonts.css";
+
+/** The stylesheet with a language's two fonts: this site's own file, or Google Fonts for a font the admin picked. */
 export function fontsUrl(site, lang) {
   const f = site.theme?.fonts || {};
   const fam = lang === "ar" ? [[f.displayAr, "600;800;900"], [f.bodyAr, "400;500;600"]] : [[f.display, "500;800;900"], [f.body, "400;500;600"]];
-  const q = fam.filter(([n]) => n && /^[\w \-]+$/.test(n)).map(([n, w]) => `family=${encodeURIComponent(n).replace(/%20/g, "+")}:wght@${w}`).join("&");
-  return q ? `https://fonts.googleapis.com/css2?${q}&display=swap` : "";
+  const named = fam.filter(([n]) => n && /^[\w \-]+$/.test(n));
+  if (named.every(([n]) => LOCAL_FONTS.includes(n))) return LOCAL_FONTS_CSS;
+  const q = named.map(([n, w]) => `family=${encodeURIComponent(n).replace(/%20/g, "+")}:wght@${w}`).join("&");
+  return `https://fonts.googleapis.com/css2?${q}&display=swap`;
+}
+
+/** The <link> tags that load the fonts. */
+export function fontLinks(href) {
+  if (!href) return "";
+  if (!/^https:/.test(href)) return `<link rel="stylesheet" href="${esc(href)}">\n`;
+  return `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="${esc(href)}">
+<link rel="stylesheet" href="${esc(href)}">\n`;
 }
 
 /** JSON-LD graph: website, page, Ronaldo, FAQ and the upcoming matches. Matches what the page shows. */
@@ -534,10 +551,7 @@ ${opts.noindex ? '<meta name="robots" content="noindex, nofollow">\n' : ""}<link
 ${seo.twitter ? `<meta name="twitter:site" content="${esc(seo.twitter)}">\n` : ""}<meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(img)}">
-${v.google ? `<meta name="google-site-verification" content="${esc(v.google)}">\n` : ""}${v.bing ? `<meta name="msvalidate.01" content="${esc(v.bing)}">\n` : ""}${fonts ? `<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="${esc(fonts)}">
-<link rel="stylesheet" href="${esc(fonts)}">\n` : ""}<link rel="stylesheet" href="${esc(opts.themeHref || "/theme.css")}">
+${v.google ? `<meta name="google-site-verification" content="${esc(v.google)}">\n` : ""}${v.bing ? `<meta name="msvalidate.01" content="${esc(v.bing)}">\n` : ""}${fontLinks(fonts)}<link rel="stylesheet" href="${esc(opts.themeHref || "/theme.css")}">
 ${preloadImage(opts.preloadImage)}<script type="application/ld+json">${structuredData(ctx, url)}</script>`;
 }
 

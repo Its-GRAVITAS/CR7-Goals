@@ -3,14 +3,14 @@
 // and search engines get the full content without waiting for scripts.
 // Also /theme.css, /robots.txt, /sitemap.xml, /site.webmanifest and 404.
 // =====================================================================
-import { context, renderBody, renderHead, renderNotFound, fontsUrl, themeCss, hash, pick, esc } from "../Assets/JS/Render.js";
+import { context, renderBody, renderHead, renderNotFound, fontsUrl, fontLinks, themeCss, hash, pick, esc } from "../Assets/JS/Render.js";
 
 export const PATHS = { en: "/", ar: "/ar" };
 const SECURITY = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-  "Content-Security-Policy": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
 };
 
 /** Only cr7-goals.com is the real site; every other address is hidden from search engines. */
@@ -57,7 +57,7 @@ export async function notFound(env, url, site) {
   html = html
     .replace(/<html lang="\w+" dir="\w+">/, `<html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">`)
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(pick(nf.title, lang))}</title>`)
-    .replace("<!--HEAD-->", `<meta name="robots" content="noindex"><link rel="icon" href="${esc(site.site?.icons?.favicon || "/favicon.ico")}">${fonts ? `<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="${esc(fonts)}">` : ""}<link rel="stylesheet" href="/theme.css?v=${themeVersion(site, null)}">`)
+    .replace("<!--HEAD-->", `<meta name="robots" content="noindex"><link rel="icon" href="${esc(site.site?.icons?.favicon || "/favicon.ico")}">${fontLinks(fonts)}<link rel="stylesheet" href="/theme.css?v=${themeVersion(site, null)}">`)
     .replace("<!--BODY-->", renderNotFound(site, lang, PATHS));
   return new Response(html, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "X-Robots-Tag": "noindex", ...SECURITY } });
 }

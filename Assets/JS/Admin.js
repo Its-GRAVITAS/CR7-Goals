@@ -648,7 +648,7 @@ const VIEWS = {
     const wrap = h("div", { class: "fields" }, p("جاري تحميل القائمة…", "muted"));
     tokenGroups().then((groups) => {
       wrap.replaceChildren(
-        box("الخطوط", p("اسم الخط من Google Fonts بالضبط (مثل Inter). خطين بالكثير لكل لغة: واحد للعناوين وواحد للنص. التغيير يبان بعد الحفظ والمعاينة."),
+        box("الخطوط", p("الخطوط الأربعة الحالية محفوظة في الموقع نفسه (أسرع وبدون طلبات لقوقل). لو كتبت اسم خط ثاني من Google Fonts بالضبط (مثل Cairo) ينحمّل من قوقل لهاللغة. خطين بالكثير لكل لغة: واحد للعناوين وواحد للنص. التغيير يبان بعد الحفظ والمعاينة."),
           fieldsOf([["display", "خط العناوين (إنجليزي)"], ["body", "خط النص (إنجليزي)"], ["displayAr", "خط العناوين (عربي)"], ["bodyAr", "خط النص (عربي)"]].map(([k, label]) => ({ k, t: "text", label })), S.doc.theme.fonts, "theme.fonts")),
         ...groups.map((g) => h("details", { class: "row", open: g.open },
           h("summary", { class: "row__head" }, h("span", { class: "row__title", text: g.label }), h("span", { class: "muted small", text: `${g.items.length}` })),

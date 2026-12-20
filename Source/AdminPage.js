@@ -12,9 +12,7 @@ export const ADMIN_PAGE = `<!DOCTYPE html>
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم · CR7 Goals v2</title>
 <link rel="icon" href="/Assets/Icons/Favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@600;800&family=Noto+Sans+Arabic:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/Assets/CSS/Fonts.css">
 <link rel="stylesheet" href="/Assets/CSS/Admin.css">
 <script type="module" src="/Assets/JS/Admin.js"></script>
 </head>
