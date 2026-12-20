@@ -95,7 +95,7 @@ export async function onUpdate(g, u) {
   const s = g.status();
   const reply = (text) => g.reply(chat, text);
   const now = ar
-    ? `حالياً: ${fmt(s.total)} هدف${s.left ? `، باقي ${s.left} ${arNoun(s.left)} على الألفية` : ""}.`
+    ? `حالياً: ${fmt(s.total)} ${arNoun(s.total)}${s.left ? `، باقي ${s.left} ${arNoun(s.left)} على الألفية` : ""}.`
     : `Right now: ${fmt(s.total)} goals${s.left ? `, ${s.left} to go to 1,000` : ""}.`;
 
   if (cmd === "/start") {

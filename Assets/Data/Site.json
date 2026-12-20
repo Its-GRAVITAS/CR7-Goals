@@ -23,11 +23,11 @@
   "seo": {
     "title": {
       "en": "Ronaldo Goals: {total} | How Many Goals Has Ronaldo Scored? Live Counter to 1000",
-      "ar": "أهداف رونالدو: {total} هدف الآن | كم هدف سجل كريستيانو؟ الطريق إلى 1000"
+      "ar": "أهداف رونالدو: {total} {total~goal} الآن | كم هدف سجل كريستيانو؟ الطريق إلى 1000"
     },
     "description": {
       "en": "How many goals has Cristiano Ronaldo scored? {total} official career goals and counting: a live CR7 goal counter on the road to 1,000, with goals by club, iconic goals and trophies.",
-      "ar": "كم هدف سجل رونالدو؟ {total} هدفاً رسمياً حتى الآن: عداد مباشر لأهداف كريستيانو رونالدو في الطريق إلى 1000 هدف، مع أهدافه مع كل نادٍ وأشهر أهدافه وبطولاته."
+      "ar": "كم هدف سجل رونالدو؟ {total} {total~officialGoal} حتى الآن: عداد مباشر لأهداف كريستيانو رونالدو في الطريق إلى 1000 هدف، مع أهدافه مع كل نادٍ وأشهر أهدافه وبطولاته."
     },
     "h1": {
       "en": "Cristiano Ronaldo goals: live counter on the road to 1000",
@@ -230,7 +230,7 @@
         "win": { "en": "{me} beat {opp} {score} in the {league} on {date}", "ar": "فاز {me} على {opp} {score} في {league} يوم {date}" },
         "loss": { "en": "{me} lost to {opp} {score} in the {league} on {date}", "ar": "خسر {me} أمام {opp} {score} في {league} يوم {date}" },
         "draw": { "en": "{me} drew with {opp} {score} in the {league} on {date}", "ar": "تعادل {me} مع {opp} {score} في {league} يوم {date}" },
-        "scoredMany": { "en": ", with Ronaldo scoring {n} goals.", "ar": "، وسجّل رونالدو {n} أهداف." },
+        "scoredMany": { "en": ", with Ronaldo scoring {n} goals.", "ar": "، وسجّل رونالدو {n} {n~goal}." },
         "scoredTwo": { "en": ", with Ronaldo scoring twice.", "ar": "، وسجّل رونالدو هدفين." },
         "scoredOne": { "en": ".", "ar": "." }
       },
@@ -247,8 +247,8 @@
       "title": { "en": "Ronaldo goals: questions fans ask", "ar": "أسئلة شائعة عن أهداف رونالدو" },
       "lead": { "en": "Quick answers, updated live with every goal.", "ar": "إجابات سريعة تتحدث تلقائياً مع كل هدف." },
       "items": [
-        { "q": { "en": "How many goals has Ronaldo scored so far?", "ar": "كم هدف سجل رونالدو حتى الآن؟" }, "a": { "en": "Cristiano Ronaldo has scored **{total}** official career goals: {clubs} for his clubs and {por} for Portugal. That goal tally leaves him {left} {left~goal} short of 1,000. Figures as of {asof}.", "ar": "عدد أهداف كريستيانو رونالدو الرسمية اليوم **{total}** هدفاً، منها {clubs} مع الأندية و{por} مع منتخب البرتغال. يعني باقي له {left} {left~goal} عشان يوصل 1000 جول. الأرقام محدثة حتى {asof}." } },
-        { "q": { "en": "How many goals does Ronaldo need to reach 1000?", "ar": "كم هدف باقي لرونالدو عشان يوصل 1000 هدف؟" }, "a": { "en": "He needs **{left}** more official {left~goal} to reach 1,000. He has already covered {pct}% of the road, and the counter on this page moves the moment he scores.", "ar": "باقي لرونالدو **{left}** {left~goal} رسمية ليصل إلى الهدف رقم 1000. قطع حتى الآن {pct}% من الطريق، والعداد في هذه الصفحة يتحرك لحظة تسجيله." } },
+        { "q": { "en": "How many goals has Ronaldo scored so far?", "ar": "كم هدف سجل رونالدو حتى الآن؟" }, "a": { "en": "Cristiano Ronaldo has scored **{total}** official career goals: {clubs} for his clubs and {por} for Portugal. That goal tally leaves him {left} {left~goal} short of 1,000. Figures as of {asof}.", "ar": "عدد أهداف كريستيانو رونالدو الرسمية اليوم **{total}** {total~goal}، منها {clubs} مع الأندية و{por} مع منتخب البرتغال. يعني باقي له {left} {left~goal} عشان يوصل 1000 جول. الأرقام محدثة حتى {asof}." } },
+        { "q": { "en": "How many goals does Ronaldo need to reach 1000?", "ar": "كم هدف باقي لرونالدو عشان يوصل 1000 هدف؟" }, "a": { "en": "He needs **{left}** more official {left~goal} to reach 1,000. He has already covered {pct}% of the road, and the counter on this page moves the moment he scores.", "ar": "باقي لرونالدو **{left}** {left~officialGoal} ليصل إلى الهدف رقم 1000. قطع حتى الآن {pct}% من الطريق، والعداد في هذه الصفحة يتحرك لحظة تسجيله." } },
         { "q": { "en": "When will Ronaldo score his 1000th goal?", "ar": "متى يسجل رونالدو الهدف رقم 1000؟" }, "a": { "en": "Nobody can name an exact date, because it depends on how fast he scores the last {left}. His next Al Nassr and Portugal matches are listed in the Matches section. To hear about goal 1000 the second it happens, turn on the free [Telegram goal alerts](https://t.me/CR7roadto1000Bot?start=site).", "ar": "لا أحد يقدر يحدد تاريخاً بالضبط، لأن ذلك يعتمد على سرعة تسجيله لآخر {left} {left~goal}. مباريات النصر والبرتغال القادمة موجودة في قسم «المباريات». وعشان يوصلك خبر الهدف الألف في نفس اللحظة، فعّل [تنبيهات الأهداف على تيليجرام](https://t.me/CR7roadto1000Bot?start=site) مجاناً." } },
         { "q": { "en": "How many goals did Ronaldo score for Real Madrid?", "ar": "كم هدف سجل رونالدو مع ريال مدريد؟" }, "a": { "en": "Ronaldo scored 450 goals in 438 official matches for Real Madrid between 2009 and 2018, which makes him the club's all-time top scorer. That is close to half of his career goals.", "ar": "سجّل رونالدو 450 هدفاً في 438 مباراة رسمية مع ريال مدريد بين 2009 و2018، وهو الهداف التاريخي للنادي. هذه الأهداف تقارب نصف أهدافه في مسيرته." } },
         { "q": { "en": "How many goals has Ronaldo scored for Al Nassr?", "ar": "كم هدف سجل رونالدو مع النصر؟" }, "a": { "en": "Since joining Al Nassr in January 2023, Ronaldo has scored **{nas}** official goals for the club, and the number updates here after every goal.", "ar": "منذ انضمامه إلى النصر في يناير 2023 سجّل رونالدو **{nas}** هدفاً رسمياً مع النادي، والرقم هنا يتحدث بعد كل هدف." } },
@@ -339,6 +339,7 @@
   "dict": {
     "nouns": {
       "goal": { "en": ["goal", "goals"], "ar": ["هدف", "هدفان", "أهداف", "هدفاً"] },
+      "officialGoal": { "en": ["official goal", "official goals"], "ar": ["هدف رسمي", "هدفان رسميان", "أهداف رسمية", "هدفاً رسمياً"] },
       "visitor": { "en": ["visitor", "visitors"], "ar": ["زائر", "زائران", "زوار", "زائراً"] },
       "title": { "en": ["title", "titles"], "ar": ["لقب", "لقبان", "ألقاب", "لقباً"] }
     },
