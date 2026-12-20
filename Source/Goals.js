@@ -190,7 +190,11 @@ export class Goals extends DurableObject {
       if (res && res.ok) return this.sql.exec("DELETE FROM outbox WHERE id = ?", r.id);
       const code = res?.error_code;
       if (code === 429) { wait = Math.max(wait, (res.parameters?.retry_after || 3) * 1000); return; }
-      if (code === 403 || code === 400) this.sql.exec("DELETE FROM subs WHERE chat = ?", r.chat); // blocked the bot / chat gone
+      // Only a chat that blocked the bot or no longer exists leaves the list. Any other error
+      // (e.g. a bad message text) must never remove subscribers: it is only logged.
+      const why = String(res?.description || "");
+      if (code === 403 || (code === 400 && /chat not found|user is deactivated|PEER_ID_INVALID|bot was blocked/i.test(why))) this.sql.exec("DELETE FROM subs WHERE chat = ?", r.chat);
+      else this.log(`send to ${r.chat} failed: ${code || "no answer"} ${why}`.slice(0, 200));
       this.sql.exec("DELETE FROM outbox WHERE id = ?", r.id);
     }));
     if (this.sql.exec("SELECT COUNT(*) AS n FROM outbox").one().n > 0) this.ctx.storage.setAlarm(Date.now() + wait);
