@@ -114,10 +114,14 @@ export const Highlightly = {
     this.setKv("hlFindAt", now);
     const list = this.kv("hlMatches", []).filter((m) => Date.parse(m.date) > now - 30 * 86400e3);
     const sc = this.kv("schedule", {});
-    const today = riyadhDay(now), daily = this.kv("hlDay") !== today;
-    if (daily) this.setKv("hlDay", today);
-    // once a day: yesterday (a match missed while it was played) up to 3 days ahead; else only today
-    const days = daily ? [-1, 0, 1, 2, 3].map((d) => riyadhDay(now + d * 86400e3)) : [today];
+    const today = riyadhDay(now), daily = this.kv("hlWeek") !== today;
+    if (daily) this.setKv("hlWeek", today);
+    // once a day: a week back up to a week ahead (15 requests). On a day with a match today or
+    // tomorrow only yesterday..+3 days (5 requests), so the match itself keeps enough of the 100 a day.
+    const tomorrow = riyadhDay(now + 86400e3);
+    const busy = [...(sc.next || []), ...list].some((m) => { const d = riyadhDay(Date.parse(m.date)); return d === today || d === tomorrow; });
+    const span = busy ? [-1, 3] : [-7, 7];
+    const days = daily ? Array.from({ length: span[1] - span[0] + 1 }, (_, i) => riyadhDay(now + (span[0] + i) * 86400e3)) : [today];
     const ended = [];
     for (const day of days) {
       const asks = [`/matches?date=${day}&countryCode=SA&timezone=Asia/Riyadh&limit=100`];
