@@ -34,7 +34,8 @@ const GOAL = new Set(["Goal", "Penalty"]);
 const CANCEL = new Set(["VAR Goal Cancelled", "VAR Goal Cancelled - Offside"]);
 
 const teamOf = (t) => { const n = String(t?.name || ""); return /nass?r/i.test(n) ? "nas" : /^portugal$/i.test(n.trim()) ? "por" : null; };
-const cleanName = (s) => String(s || "").replace(/^Al-/, "Al ").trim();
+// "Al-Nassr" -> "Al Nassr"; Highlightly adds " Saudi" to tell Al Ahli from other Al Ahlis ("Al Ahli Saudi" -> "Al Ahli", so the Arabic name is found)
+const cleanName = (s) => String(s || "").replace(/^Al-/, "Al ").replace(/\s+Saudi$/i, "").trim();
 const near = (a, b) => Math.abs(a - b) < SAME_MATCH;
 const isCr7 = (e) => e.mine && /ronaldo/i.test(e.who);
 /** One Highlightly event, kept short; mine = by Ronaldo's team in this match. */
