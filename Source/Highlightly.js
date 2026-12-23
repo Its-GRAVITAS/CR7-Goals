@@ -25,7 +25,7 @@
 // A hard daily cap keeps some requests free for the admin's test button.
 // Mixed into the Goals Durable Object. Key: the HIGHLIGHTLY_KEY secret.
 // =====================================================================
-import { riyadhDay } from "./Util.js";
+import { riyadhDay, FETCH_WAIT } from "./Util.js";
 
 export const HL = "https://soccer.highlightly.net";
 const ESPN_ID = { nas: "817", por: "482" }; // goals carry ESPN's team id, so the watch code maps them like ESPN's
@@ -83,7 +83,7 @@ export const Highlightly = {
     if (use.n >= cap) { this.alert("matches", `Highlightly: reached ${cap} requests today, waiting for tomorrow`); return null; }
     use.n += 1;
     this.setKv("hlUse", use);
-    const r = await fetch((this.env.HL_BASE || HL) + path, { headers: { "x-rapidapi-key": this.env.HIGHLIGHTLY_KEY } }).catch(() => null);
+    const r = await fetch((this.env.HL_BASE || HL) + path, { headers: { "x-rapidapi-key": this.env.HIGHLIGHTLY_KEY }, signal: AbortSignal.timeout(FETCH_WAIT) }).catch(() => null);
     if (!r || !r.ok) { this.log(`highlightly ${path} HTTP ${r?.status ?? 0}`); return null; }
     return r.json().catch(() => null);
   },
@@ -184,7 +184,7 @@ export const Highlightly = {
     for (const m of list) {
       if (this.hlPair(m) || m.over) continue;
       // a match ESPN doesn't have: watched from Highlightly alone
-      this.sql.exec("INSERT INTO matches (event, league, kickoff) VALUES (?, 'hl', ?) ON CONFLICT(event) DO UPDATE SET kickoff = excluded.kickoff", m.id, Date.parse(m.date));
+      this.trackMatch(m.id, "hl", Date.parse(m.date));
     }
     this.setKv("hlMatches", list.sort((a, b) => Date.parse(a.date) - Date.parse(b.date)));
     const keep = new Set(list.map((m) => "hlc:" + m.id));
@@ -257,12 +257,12 @@ export const Highlightly = {
     const over = c.state === "post";
     const score = c.score ? (myHome ? `${me} ${us}–${them} ${m.opp}` : `${m.opp} ${them}–${us} ${me}`) : "";
     const kind = (e) => (GOAL.has(e.type) ? (e.type === "Penalty" ? "pen" : "goal") : e.type === "Own Goal" ? "og" : e.type === "Yellow Card" ? "yellow" : e.type === "Red Card" ? "red" : "");
-    const live = (c.state === "pre" && !c.events.length) || (tooLong && !over) ? null : {
+    const live = (c.state === "pre" && !c.events.length) || (!over && (tooLong || now - c.at > 20 * MIN)) ? null : { // (nothing new for 20 minutes: no live card rather than an old score)
       id: m.espn || m.id, date: m.date, team: m.team, league: m.league, leagueName: m.leagueName, opp: m.opp, home: m.home, us, them,
       state: over ? "post" : c.state, clock: /half time/i.test(c.desc || "") ? "HT" : c.clock != null ? `${c.clock}'` : "",
       events: c.events.filter((e) => kind(e)).map((e) => ({ min: e.t ? e.t + "'" : "", kind: kind(e), side: e.mine ? "us" : "them", who: e.who, cr7: isCr7(e) })),
     };
-    return { goals, over, score, live, src: "highlightly" };
+    return { goals, over, score, live, team: m.team, src: "highlightly" };
   },
 
   /** Time between two reads of a match's events, by how long ago it kicked off. */

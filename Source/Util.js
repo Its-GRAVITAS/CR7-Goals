@@ -14,6 +14,9 @@ export function randomId(bytes = 24) {
   return [...a].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+/** A source that doesn't answer in this time is treated as down, so one slow site can't hold up the minute cron. */
+export const FETCH_WAIT = 10e3;
+
 /** Today's date in Riyadh (UTC+3) as YYYY-MM-DD. */
 export const riyadhDay = (t = Date.now()) => new Date(t + 3 * 3600e3).toISOString().slice(0, 10);
 

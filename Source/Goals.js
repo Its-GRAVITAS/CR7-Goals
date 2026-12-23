@@ -8,13 +8,14 @@
 import { DurableObject } from "cloudflare:workers";
 import SITE from "../Assets/Data/Site.json";
 import { riyadhDay, botOn, sha } from "./Util.js";
-import { BATCH, HOOK_VERSION, DEFAULT_TPL, TPL_KEYS, LG_EN, alertText, cancelText, tg, hookSecret, adminIds, onUpdate } from "./Bot.js";
+import { BATCH, HOOK_VERSION, COMMANDS, CMDS_VERSION, DEFAULT_TPL, TPL_KEYS, LG_EN, alertText, cancelText, tg, hookSecret, adminIds, onUpdate } from "./Bot.js";
 import { Watch } from "./Watch.js";
 import { Highlightly } from "./Highlightly.js";
 import { Automation, SCOPES } from "./Automation.js";
 
 // Figures used only the very first time (an empty Durable Object): the ones in Site.json.
 const START = { total: SITE.facts.total, por: SITE.facts.por, nas: SITE.facts.nas, asof: SITE.facts.asof };
+const RETRY = [5, 15, 60, 300, 300]; // seconds before each new try of a message
 const VAR_WAIT = 180e3; // a goal must stand this long before it counts
 
 export class Goals extends DurableObject {
@@ -27,6 +28,10 @@ export class Goals extends DurableObject {
     sql.exec("CREATE TABLE IF NOT EXISTS matches (event TEXT PRIMARY KEY, league TEXT NOT NULL, kickoff INTEGER NOT NULL, counted INTEGER NOT NULL DEFAULT 0, pending_n INTEGER, pending_since INTEGER, done INTEGER NOT NULL DEFAULT 0)");
     sql.exec("CREATE TABLE IF NOT EXISTS log (t INTEGER NOT NULL, msg TEXT NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS alerts (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, kind TEXT NOT NULL, msg TEXT NOT NULL, open INTEGER NOT NULL DEFAULT 1)");
+    // Retries: how many times a message was tried, when to try it next, and when it is too old to send
+    try { sql.exec("SELECT tries, next_at, exp FROM outbox LIMIT 1").toArray(); } catch {
+      for (const c of ["tries", "next_at", "exp"]) sql.exec(`ALTER TABLE outbox ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`);
+    }
     if (!this.kv("bootAt")) this.setKv("bootAt", Date.now());
   }
 
@@ -43,13 +48,13 @@ export class Goals extends DurableObject {
   /* ===== The count ===== */
 
   /** The counted state (what ESPN and the admin actions built). */
-  state() { return this.kv("state", START); }
+  state() { return this.kv("state") || { ...START }; }
 
   /** Saves the counted state and remembers why it changed (the checks use the reason). */
   setState(st, kind) {
     this.setKv("state", st);
     this.setKv("lastChange", { kind, at: Date.now() });
-    if (kind === "admin" || kind === "undo") this.verify(Date.now(), true);
+    if (kind === "admin" || kind === "undo") { this.setKv("handAt", Date.now()); this.verify(Date.now(), true); }
   }
 
   /** What the public APIs return: the shown figures and the latest goal. */
@@ -64,16 +69,11 @@ export class Goals extends DurableObject {
 
   /** Registers the bot's webhook once per address. Never runs in preview mode. */
   async ensureWebhook(origin) {
-    if (!botOn(this.env) || this.kv("hook") === HOOK_VERSION + origin) return;
+    if (!botOn(this.env)) return;
+    if (this.kv("cmds") !== CMDS_VERSION && (await tg(this.env, "setMyCommands", { commands: COMMANDS })).ok) this.setKv("cmds", CMDS_VERSION);
+    if (this.kv("hook") === HOOK_VERSION + origin) return;
     const res = await tg(this.env, "setWebhook", { url: origin + "/api/telegram", secret_token: await hookSecret(this.env), allowed_updates: ["message"], drop_pending_updates: false });
-    if (res.ok) {
-      this.setKv("hook", HOOK_VERSION + origin);
-      await tg(this.env, "setMyCommands", { commands: [
-        { command: "start", description: "تفعيل تنبيهات الأهداف · Turn on goal alerts" },
-        { command: "status", description: "كم سجّل الدون؟ · Current count" },
-        { command: "stop", description: "إيقاف التنبيهات · Stop alerts" },
-      ] });
-    }
+    if (res.ok) this.setKv("hook", HOOK_VERSION + origin);
     this.log("setWebhook " + JSON.stringify(res));
   }
 
@@ -121,18 +121,19 @@ export class Goals extends DurableObject {
     return { sent: ids.length };
   }
 
-  /** Tells the admins on Telegram (production only), e.g. when the admin login gets locked. */
+  /** Tells the admins on Telegram (production only), e.g. when the admin login gets locked. Tried again for a day if Telegram is down. */
   async notifyAdmins(text) {
     if (!botOn(this.env)) return;
-    for (const id of adminIds(this.env)) await this.reply(id, text).catch(() => null);
+    for (const id of adminIds(this.env)) this.sql.exec("INSERT INTO outbox (chat, text, exp) VALUES (?, ?, ?)", id, text, Date.now() + 86400e3);
+    this.ctx.storage.setAlarm(Date.now() + 50);
   }
 
   /* ===== Counting goals ===== */
 
-  /** Queues one message per subscriber (only in production). */
-  queue(ar, en) {
+  /** Queues one message per subscriber (only in production). until = when it is too old to send (2 hours by default). */
+  queue(ar, en, until = Date.now() + 2 * 3600e3) {
     if (!botOn(this.env)) { this.log("message not sent: bot is off in preview mode"); return 0; }
-    const n = this.sql.exec("INSERT INTO outbox (chat, text) SELECT chat, CASE lang WHEN 'ar' THEN ? ELSE ? END FROM subs", ar, en).rowsWritten;
+    const n = this.sql.exec("INSERT INTO outbox (chat, text, exp) SELECT chat, CASE lang WHEN 'ar' THEN ? ELSE ? END, ? FROM subs", ar, en, until).rowsWritten;
     this.ctx.storage.setAlarm(Date.now() + 50);
     return n;
   }
@@ -143,7 +144,7 @@ export class Goals extends DurableObject {
     const st = this.state();
     st.total += 1;
     if (g.team && st[g.team] != null) st[g.team] += 1;
-    st.asof = riyadhDay();
+    st.asof = g.day && g.day > st.asof ? g.day : g.day ? st.asof : riyadhDay(); // g.day: a goal counted days after its match
     this.setState(st, kind);
     const last = { total: st.total, score: g.score || "", minute: g.minute || "", at: Date.now() };
     this.setKv("last", last);
@@ -173,7 +174,9 @@ export class Goals extends DurableObject {
   cancelGoal(g, silent) {
     const before = this.state().total, last = this.kv("last");
     const st = this.undoGoal(g.team, "cancel");
-    const info = { total: st.total, score: g.score ?? last?.score ?? "", minute: last && last.total === before ? last.minute : "" };
+    const info = { total: st.total, score: g.score ?? last?.score ?? "", minute: g.minute ?? (last && last.total === before ? last.minute : "") };
+    // an earlier goal of the match was taken back: the latest goal stays the latest, one number lower
+    if (g.minute && last && last.total === before && last.minute !== g.minute) this.setKv("last", { ...last, total: st.total });
     this.log(`goal cancelled -> ${st.total} ${info.score} ${info.minute}`);
     if (silent || (silent == null && this.kv("settings", {}).paused)) return st;
     const tpl = this.settings().tpl;
@@ -181,24 +184,31 @@ export class Goals extends DurableObject {
     return st;
   }
 
-  /** Sends queued messages in batches, respecting Telegram's limits. */
+  /**
+   * Sends queued messages in batches, respecting Telegram's limits. A message Telegram couldn't take
+   * (no answer, or an error on its side) is tried again later, up to 6 times, unless it got too old.
+   */
   async alarm() {
     if (!botOn(this.env)) { this.sql.exec("DELETE FROM outbox"); return; }
-    const rows = this.sql.exec("SELECT id, chat, text FROM outbox ORDER BY id LIMIT ?", BATCH).toArray();
-    let wait = 1100;
+    const now = Date.now();
+    const old = this.sql.exec("DELETE FROM outbox WHERE exp > 0 AND exp < ?", now).rowsWritten;
+    if (old) this.log(`${old} message(s) not sent: too old`);
+    const rows = this.sql.exec("SELECT id, chat, text, tries FROM outbox WHERE next_at <= ? ORDER BY id LIMIT ?", now, BATCH).toArray();
     await Promise.all(rows.map(async (r) => {
       const res = await tg(this.env, "sendMessage", { chat_id: r.chat, text: r.text, disable_web_page_preview: true }).catch(() => null);
       if (res && res.ok) return this.sql.exec("DELETE FROM outbox WHERE id = ?", r.id);
-      const code = res?.error_code;
-      if (code === 429) { wait = Math.max(wait, (res.parameters?.retry_after || 3) * 1000); return; }
+      const code = res?.error_code || res?.status || 0, why = String(res?.description || "");
+      const later = (sec, tries) => this.sql.exec("UPDATE outbox SET next_at = ?, tries = ? WHERE id = ?", Date.now() + sec * 1000, tries, r.id);
+      if (code === 429) return later(res.parameters?.retry_after || 3, r.tries);
+      if ((!code || code >= 500) && r.tries + 1 < 6) return later(RETRY[r.tries], r.tries + 1);
       // Only a chat that blocked the bot or no longer exists leaves the list. Any other error
       // (e.g. a bad message text) must never remove subscribers: it is only logged.
-      const why = String(res?.description || "");
       if (code === 403 || (code === 400 && /chat not found|user is deactivated|PEER_ID_INVALID|bot was blocked/i.test(why))) this.sql.exec("DELETE FROM subs WHERE chat = ?", r.chat);
       else this.log(`send to ${r.chat} failed: ${code || "no answer"} ${why}`.slice(0, 200));
       this.sql.exec("DELETE FROM outbox WHERE id = ?", r.id);
     }));
-    if (this.sql.exec("SELECT COUNT(*) AS n FROM outbox").one().n > 0) this.ctx.storage.setAlarm(Date.now() + wait);
+    const next = this.sql.exec("SELECT MIN(next_at) AS t FROM outbox").one().t;
+    if (next != null) this.ctx.storage.setAlarm(Math.max(Date.now() + 1100, next));
   }
 
   /* ===== The minute cron ===== */
@@ -211,6 +221,12 @@ export class Goals extends DurableObject {
     const now = Date.now();
     if (Number.isInteger(opts.fixedClubs)) this.setKv("fixedClubs", opts.fixedClubs);
     if (opts.teamsAr) this.setKv("teamsAr", opts.teamsAr);
+    if (now - (this.ticking || 0) < 55e3) return; // the last run is still waiting for a slow source
+    this.ticking = now;
+    try { await this.run(now, origin, opts); } finally { this.ticking = 0; }
+  }
+  async run(now, origin, opts) {
+    if (this.sql.exec("SELECT COUNT(*) AS n FROM outbox").one().n > 0 && (await this.ctx.storage.getAlarm()) == null) this.ctx.storage.setAlarm(now + 50);
     await this.ensureWebhook(origin).catch((e) => this.log("hook " + e));
     if (!this.autoState().global?.paused) {
       await this.watch(now);

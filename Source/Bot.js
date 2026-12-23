@@ -3,9 +3,17 @@
 // commands are the same as main. Nothing reaches Telegram unless
 // MODE is "production" and the bot token is set (see botOn).
 // =====================================================================
-import { fmt, arNoun, enNoun, fillTpl, botOn, sha, siteOrigin } from "./Util.js";
+import { fmt, arNoun, enNoun, fillTpl, botOn, sha, siteOrigin, FETCH_WAIT } from "./Util.js";
 
 export const HOOK_VERSION = "1";
+export const CMDS_VERSION = "2";
+export const COMMANDS = [
+  { command: "start", description: "تفعيل تنبيهات الأهداف · Turn on goal alerts" },
+  { command: "status", description: "كم سجّل الدون؟ · Current count" },
+  { command: "arabic", description: "التنبيهات بالعربي · Alerts in Arabic" },
+  { command: "english", description: "التنبيهات بالإنجليزي · Alerts in English" },
+  { command: "stop", description: "إيقاف التنبيهات · Stop alerts" },
+];
 export const BATCH = 25; // Telegram messages per alarm run (limit is ~30/s)
 export const PRE_MATCH = 2 * 3600e3; // reminder this long before kick-off
 
@@ -54,8 +62,15 @@ export function cancelText(env, g, ar, tpl) {
   });
 }
 
-/** Reminder two hours before a match. teamAr names the opponent in Arabic. */
-export function preMatchText(env, m, ar, teamAr) {
+/** Time left until a match, to the nearest 5 minutes ("ساعتين", "1 hour 20 minutes"). */
+function leftText(ms, ar) {
+  const min = Math.max(5, Math.round(ms / 300e3) * 5), h = Math.floor(min / 60), r = min % 60;
+  if (ar) return [h === 2 ? "ساعتين" : h === 1 ? "ساعة" : "", r ? `${r} ${r <= 10 ? "دقائق" : "دقيقة"}` : ""].filter(Boolean).join(" و");
+  return [h ? `${h} hour${h > 1 ? "s" : ""}` : "", r ? `${r} minutes` : ""].filter(Boolean).join(" ");
+}
+
+/** What the reminder and the new-time message share: the teams, the competition and the time in Riyadh. */
+function matchLines(m, ar, teamAr) {
   const me = m.team === "por" ? (ar ? "البرتغال" : "Portugal") : (ar ? "النصر" : "Al Nassr");
   const opp = ar ? m.oppAr || teamAr(m.opp) : m.opp;
   const [h, a] = m.home === 0 ? [opp, me] : [me, opp];
@@ -63,16 +78,34 @@ export function preMatchText(env, m, ar, teamAr) {
   const hh = t.getUTCHours(), mm = String(t.getUTCMinutes()).padStart(2, "0"), h12 = hh % 12 || 12;
   const lg = String(m.league || "").toLowerCase();
   const comp = ar ? (AR_LG[lg] || m.leagueNameAr || m.leagueName || "") : (m.leagueName || LG_EN[lg] || "");
+  return {
+    teams: `🆚 ${h} ${ar ? "ضد" : "vs"} ${a}${comp ? `\n🏆 ${comp}` : ""}`,
+    time: `${h12}:${mm} ${ar ? (hh < 12 ? "ص" : "م") : hh < 12 ? "AM" : "PM"}`,
+    day: `${t.getUTCDate()}/${t.getUTCMonth() + 1}`,
+  };
+}
+
+/** Reminder before a match (2 hours, or less if the match was found late). teamAr names the opponent in Arabic. */
+export function preMatchText(env, m, ar, teamAr) {
+  const x = matchLines(m, ar, teamAr), left = leftText(Date.parse(m.date) - Date.now(), ar);
   return ar
-    ? `⏰ باقي ساعتين على مباراة الدون!\n\n🆚 ${h} ضد ${a}${comp ? `\n🏆 ${comp}` : ""}\n🕗 الساعة ${h12}:${mm} ${hh < 12 ? "ص" : "م"} بتوقيت السعودية\n\nتابع العداد مباشر 👇\n${link(env, true)}`
-    : `⏰ Ronaldo plays in 2 hours!\n\n🆚 ${h} vs ${a}${comp ? `\n🏆 ${comp}` : ""}\n🕗 Kick-off ${h12}:${mm} ${hh < 12 ? "AM" : "PM"} (Saudi time)\n\nFollow the live count 👇\n${link(env, false)}`;
+    ? `⏰ باقي ${left} على مباراة الدون!\n\n${x.teams}\n🕗 الساعة ${x.time} بتوقيت السعودية\n\nتابع العداد مباشر 👇\n${link(env, true)}`
+    : `⏰ Ronaldo plays in ${left}!\n\n${x.teams}\n🕗 Kick-off ${x.time} (Saudi time)\n\nFollow the live count 👇\n${link(env, false)}`;
+}
+
+/** Sent when a match changes its time after the reminder went out. */
+export function movedText(env, m, ar, teamAr) {
+  const x = matchLines(m, ar, teamAr);
+  return ar
+    ? `🔁 تغيّر موعد مباراة الدون\n\n${x.teams}\n🕗 الموعد الجديد: ${x.day} الساعة ${x.time} بتوقيت السعودية\n\n${link(env, true)}`
+    : `🔁 Ronaldo's match has a new time\n\n${x.teams}\n🕗 New kick-off: ${x.day}, ${x.time} (Saudi time)\n\n${link(env, false)}`;
 }
 
 /** Calls the Telegram API. In preview mode it never leaves the Worker. */
 export async function tg(env, method, body) {
   if (!botOn(env)) return { ok: false, description: env.MODE === "production" ? "no token" : "preview mode: bot is off" };
   const r = await fetch(`${env.TG_BASE || "https://api.telegram.org"}/bot${env.Telegram_Bot_Token}/${method}`, {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(FETCH_WAIT),
   });
   return r.json().catch(() => ({ ok: false, status: r.status }));
 }
@@ -92,7 +125,7 @@ export async function onUpdate(g, u) {
   const [cmd0, ...args] = m.text.trim().split(/\s+/);
   const cmd = cmd0.toLowerCase().replace(/@.*$/, "");
   const sub = g.sql.exec("SELECT lang FROM subs WHERE chat = ?", chat).toArray()[0];
-  const ar = sub ? sub.lang === "ar" : !/^en/i.test(m.from?.language_code || "");
+  const ar = sub ? sub.lang === "ar" : /^ar/i.test(m.from?.language_code || "ar");
   const s = g.status();
   const reply = (text) => g.reply(chat, text);
   const now = ar

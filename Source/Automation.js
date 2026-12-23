@@ -11,6 +11,7 @@
 // - YouTube videos and outside links are checked once a day.
 // Mixed into the Goals Durable Object.
 // =====================================================================
+import { FETCH_WAIT } from "./Util.js";
 
 export const SCOPES = ["goals", "matches", "live", "links"];
 const MAX_JUMP = 5;                 // more new goals than this between two checks is not believed
@@ -202,7 +203,7 @@ export const Automation = {
     const v = this.kv("verify", {}) || {};
     const pending = v.total != null && v.total !== this.state().total;
     if (!pending && now - (v.at || 0) < VERIFY_EVERY) return;
-    const r = await fetch(this.env.VERIFY_URL, { headers: { accept: "application/json" } }).catch(() => null);
+    const r = await fetch(this.env.VERIFY_URL, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(FETCH_WAIT) }).catch(() => null);
     const j = r && r.ok ? await r.json().catch(() => null) : null;
     if (j && Number.isInteger(j.total)) {
       this.setKv("verify", { at: now, okAt: now, total: j.total, por: j.por, nas: j.nas });
@@ -223,7 +224,7 @@ export const Automation = {
       const url = item.video ? `https://www.youtube.com/oembed?format=json&url=${encodeURIComponent("https://www.youtube.com/watch?v=" + item.video)}` : item.url;
       let status = 0;
       try {
-        const r = await fetch(url, { method: item.video ? "GET" : "HEAD", redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (link check)" } });
+        const r = await fetch(url, { method: item.video ? "GET" : "HEAD", redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (link check)" }, signal: AbortSignal.timeout(FETCH_WAIT) });
         status = r.status;
       } catch { status = 0; }
       // 404/410 means gone. 401/403 from YouTube means embedding is off or the video is private.

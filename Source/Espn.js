@@ -4,17 +4,22 @@
 // kicks left out.
 // =====================================================================
 
+import { FETCH_WAIT } from "./Util.js";
+
 export const RONALDO = "22774"; // ESPN athlete id
 export const TEAMS = { "817": "nas", "482": "por" }; // ESPN team ids: Al Nassr, Portugal
 export const ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer";
 
 /** GET one ESPN address as JSON, or null. */
 export async function espn(env, path) {
-  const r = await fetch(`${env.ESPN_BASE || ESPN}${path}`, { headers: { "user-agent": "Mozilla/5.0" } }).catch(() => null);
+  const r = await fetch(`${env.ESPN_BASE || ESPN}${path}`, { headers: { "user-agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(FETCH_WAIT) }).catch(() => null);
   if (!r || !r.ok) return { ok: false, status: r?.status ?? 0 };
   const j = await r.json().catch(() => null);
   return j ? { ok: true, data: j } : { ok: false, status: r.status };
 }
+
+/** A match that was called off or stopped: ESPN closes it with a 0-0, which is not a result. */
+const isOff = (st) => /POSTPONED|CANCELED|CANCELLED|ABANDONED|SUSPENDED/i.test(String(st?.name || ""));
 
 const scoreOf = (t) => {
   const v = t.score && typeof t.score === "object" ? (t.score.displayValue ?? t.score.value) : t.score;
@@ -35,7 +40,7 @@ export function eventInfo(e, teamId) {
     leagueName: e.league?.name || c.league?.name || "",
     opp: (them.team?.shortDisplayName || them.team?.displayName || them.team?.name || "").replace(/^Al-/, "Al "),
     home: c.neutralSite ? 2 : us.homeAway === "home" ? 1 : 0,
-    state: st.state || (st.completed ? "post" : ""), us: scoreOf(us), them: scoreOf(them),
+    state: isOff(st) ? "off" : st.state || (st.completed ? "post" : ""), us: scoreOf(us), them: scoreOf(them),
     venue: String(c.venue?.fullName || "").slice(0, 80), country: String(c.venue?.address?.country || "").slice(0, 60),
   };
 }
@@ -51,6 +56,7 @@ export function parseLive(board, eventId, league) {
   if (!us || !them) return null;
   const usId = String(us.team?.id ?? us.id);
   const st = c.status?.type || e.status?.type || {};
+  if (isOff(st)) return null;
   const events = (c.details || []).filter((d) => !d.shootout).map((d) => {
     const a = (d.athletesInvolved || [])[0] || {};
     return {
@@ -83,9 +89,11 @@ export function parseMatch(board, eventId) {
   const goals = (c.details || [])
     .filter((d) => d.scoringPlay && !d.ownGoal && !d.shootout && (d.athletesInvolved || [])[0]?.id === RONALDO)
     .map((d) => ({ minute: d.clock?.displayValue || "", team: d.team?.id || teams.find((t) => TEAMS[t.team?.id])?.team?.id || "" }));
+  const st = e.status?.type || c.status?.type || {}, off = isOff(st);
   return {
-    goals,
-    over: e.status?.type?.state === "post",
+    goals, off,
+    team: TEAMS[teams.find((t) => TEAMS[String(t.team?.id ?? t.id)])?.team?.id] || null,
+    over: !off && st.state === "post",
     score: home && away ? `${name(home)} ${home.score ?? ""}–${away.score ?? ""} ${name(away)}` : "",
   };
 }

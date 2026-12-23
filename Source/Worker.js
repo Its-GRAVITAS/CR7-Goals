@@ -53,9 +53,14 @@ export default {
     if (p === "/admin" || p.startsWith("/admin/")) return admin(request, env, url);
 
     if (p === "/api/visits") return visitsApi(request, env, url, await isAdmin(request, env));
-    if (p === "/api/goals") return Response.json(await goals(env).status(), { headers: { "Cache-Control": "no-store", ...CORS } });
+    const down = () => Response.json({ error: "unavailable" }, { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "60", ...CORS } });
+    if (p === "/api/goals") {
+      const st = await goals(env).status().catch(() => null);
+      return st ? Response.json(st, { headers: { "Cache-Control": "no-store", ...CORS } }) : down();
+    }
     if (p === "/api/matches") {
-      const md = await goals(env).matchesData();
+      const md = await goals(env).matchesData().catch(() => null);
+      if (!md) return down();
       return Response.json(md, { headers: { "Cache-Control": md?.live?.length ? "no-store" : "public, max-age=60", ...CORS } });
     }
     if (p === "/api/live") {
