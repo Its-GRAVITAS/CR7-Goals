@@ -267,7 +267,7 @@ function shell() {
   bar.tabs = TABS.map(([id, label]) => h("button", { type: "button", class: "tabs__btn", onclick: () => { location.hash = id; } }, h("span", { text: label })));
   app.replaceChildren(
     h("header", { class: "bar" }, h("a", { class: "logo", href: "/ar", target: "_blank", rel: "noopener", "aria-label": "CR7 فتح الموقع" }, "CR", h("b", { text: "7" })),
-      h("span", { class: "bar__title", text: "لوحة التحكم" }), h("span", { class: "chip chip--neutral", text: S.mode === "production" ? "الموقع الأساسي" : "نسخة v2 (معاينة)" }), bar.status,
+      h("span", { class: "bar__title", text: "لوحة التحكم" }), h("span", { class: "chip chip--neutral", text: S.mode === "production" ? "الموقع الأساسي" : "نسخة معاينة" }), bar.status,
       h("div", { class: "bar__actions" }, bar.save, bar.preview, bar.publish, bar.discard, logout)),
     h("nav", { class: "tabs", "aria-label": "أقسام لوحة التحكم" }, bar.tabs),
     h("main", { class: "panel", id: "panel", tabindex: "-1" }),

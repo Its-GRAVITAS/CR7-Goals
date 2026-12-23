@@ -1,6 +1,8 @@
 # Copy to .dev.vars for local runs (wrangler dev). Never commit .dev.vars.
 # In Cloudflare these are Worker secrets: wrangler secret put NAME
 ADMIN_PASSWORD=
-# Only after the move to cr7-goals.com (MODE=production):
+# Second match source (soccer.highlightly.net, free: 100 requests a day). Empty = ESPN only:
+HIGHLIGHTLY_KEY=
+# Used only when MODE=production; leave empty for local runs:
 Telegram_Bot_Token=
 ADMIN_IDS=
