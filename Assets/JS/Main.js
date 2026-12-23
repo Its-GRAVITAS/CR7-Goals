@@ -64,19 +64,19 @@ function fitHero() {
   }
 }
 
-/** Counts the hero number up from zero once, unless the visitor prefers less motion. */
+/** Runs the hero number up through its last nine goals once, unless the visitor prefers less motion. */
 function countUp() {
   const el = document.querySelector("[data-count] [data-k]");
   if (!el || reduced.matches) return;
-  const to = parseInt(el.textContent, 10);
-  if (!(to > 0)) return;
+  const to = parseInt(el.textContent, 10), from = to - 9;
+  if (!(from > 0)) return;
   el.dataset.final = String(to);
-  const dur = parseFloat(getComputedStyle(root).getPropertyValue("--duration-count")) || 2000;
+  const dur = parseFloat(getComputedStyle(root).getPropertyValue("--duration-count")) || 700;
   const t0 = performance.now();
   const line = el.closest("[data-fit]");
   const step = (t) => {
-    const p = Math.min(1, (t - t0) / dur);
-    el.textContent = String(Math.round(+el.dataset.final * (1 - (1 - p) ** 4)));
+    const p = Math.max(0, Math.min(1, (t - t0) / dur)); // (a frame can carry a time just before t0)
+    el.textContent = String(Math.round(from + (+el.dataset.final - from) * (1 - (1 - p) ** 4)));
     // some digits are wider than the final ones: shrink for a moment rather than spill over the photo
     if (line) {
       line.style.scale = "";

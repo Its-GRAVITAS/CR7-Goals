@@ -287,11 +287,11 @@ function videoCard(it, ctx, i, sec) {
   const thumb = it.video ? ytThumb(it.video) : "";
   // a video its owner doesn't let other sites play opens on YouTube instead
   const media = it.video && it.outside
-    ? `<a class="card__media" href="https://www.youtube.com/watch?v=${attrId(it.video)}${+it.start ? `&amp;t=${+it.start}s` : ""}" target="_blank" rel="noopener"><span class="visually-hidden">${esc(ui(ctx, "watch", { title: it.title }))}</span>${newTab(ctx)}${thumb}${head}</a>`
+    ? `<a class="card__media" href="https://www.youtube.com/watch?v=${attrId(it.video)}${+it.start ? `&amp;t=${+it.start}s` : ""}" target="_blank" rel="noopener"><span class="visually-hidden">${esc(ui(ctx, "watch", { title: it.prefix ? `${it.prefix}: ${it.title}` : it.title }))}</span>${newTab(ctx)}${thumb}${head}</a>`
     : it.video
-    ? `<button class="card__media" type="button" data-video="${attrId(it.video)}" data-start="${+it.start || 0}" data-title="${esc(it.title)}" data-meta="${esc(it.match + " · " + it.meta)}"><span class="visually-hidden">${esc(ui(ctx, "watch", { title: it.title }))}</span>${thumb}${head}</button>`
+    ? `<button class="card__media" type="button" data-video="${attrId(it.video)}" data-start="${+it.start || 0}" data-title="${esc(it.title)}" data-meta="${esc(it.match + " · " + it.meta)}"><span class="visually-hidden">${esc(ui(ctx, "watch", { title: it.prefix ? `${it.prefix}: ${it.title}` : it.title }))}</span>${thumb}${head}</button>`
     : `<a class="card__media" href="${esc(it.href)}" target="_blank" rel="noopener"><span class="visually-hidden">${esc(it.aria)}</span>${head}</a>`;
-  return `<li class="card card--video">${media}<div class="card__body"><h3 class="card__title">${esc(it.title)}</h3><p class="card__strong">${esc(it.match)}</p><p class="card__meta">${esc(it.meta)}</p>${it.text ? `<p class="card__text"><span class="card__label">${esc(it.label)}</span>${esc(it.text)}</p>` : ""}</div></li>`;
+  return `<li class="card card--video">${media}<div class="card__body"><h3 class="card__title">${it.prefix ? `<span class="visually-hidden">${esc(it.prefix)}: </span>` : ""}${esc(it.title)}</h3><p class="card__strong">${esc(it.match)}</p><p class="card__meta">${esc(it.meta)}</p>${it.text ? `<p class="card__text"><span class="card__label">${esc(it.label)}</span>${esc(it.text)}</p>` : ""}</div></li>`;
 }
 
 /** The latest goals: the ones written in the data, then the Worker's record of counted goals, then goals only seen in the results. */
@@ -327,7 +327,7 @@ function latestFields(g, ctx, i, sec) {
   const q = ui(ctx, "search", { me, opp: L === "ar" ? opp : pick(g.opp, "en") || opp, date: d ? d.long : "" });
   return {
     video: g.video, start: g.start, outside: g.outside, badge: i ? (d ? d.short : "") : plain(sec.badge, ctx), tag: String(g.n),
-    title: how ? ui(ctx, how) : ui(ctx, "goalN", { n: g.n }), match: score,
+    prefix: how ? ui(ctx, "goalN", { n: g.n }) : "", title: how ? ui(ctx, how) : ui(ctx, "goalN", { n: g.n }), match: score,
     meta: [lg ? pick(lg, L) : g.leagueName || g.league, d ? d.long : "", g.minute ? ui(ctx, "minute", { m: g.minute }) : ""].filter(Boolean).join(" · "),
     label, text, href: `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, aria: ui(ctx, "find", { n: g.n }),
   };
@@ -399,8 +399,11 @@ function results(sec, ctx) {
     const pending = m.us == null || m.them == null;
     const res = pending ? "" : +m.us > +m.them ? "win" : +m.us < +m.them ? "loss" : "draw";
     const ha = m.home === 2 ? "neutral" : m.home ? "home" : "away";
+    // home team first, and the score in the same order, like the goal cards
+    const me = ourName(m.team, ctx), opp = oppOf(m, ctx);
+    const [a, b, sa, sb] = m.home === 0 ? [opp, me, m.them, m.us] : [me, opp, m.us, m.them];
     const tag = pending ? ui(ctx, "resultSoon") : goalTag(m.nums, ctx);
-    return `<li class="card card--match card--result${i === 0 ? " card--highlight" : ""}"><div class="match__date"><b class="match__day">${esc(d.day)}</b><span class="match__month">${esc(d.month)}</span></div><div class="match__info"><span class="match__vs">${esc(ui(ctx, "vs", { opp: oppOf(m, ctx) }))}</span><small class="match__comp">${esc([c.name, c.derby, ui(ctx, ha), res && ui(ctx, res)].filter(Boolean).join(" · "))}</small></div><div class="match__score"><b>${pending ? "–" : `${+m.us}–${+m.them}`}</b>${tag ? `<span class="chip chip--goal">${esc(tag)}</span>` : ""}</div></li>`;
+    return `<li class="card card--match card--result${i === 0 ? " card--highlight" : ""}"><div class="match__date"><b class="match__day">${esc(d.day)}</b><span class="match__month">${esc(d.month)}</span></div><div class="match__info"><span class="match__vs">${esc(a)} – ${esc(b)}</span><small class="match__comp">${esc([c.name, c.derby, ui(ctx, ha), res && ui(ctx, res)].filter(Boolean).join(" · "))}</small></div><div class="match__score"><b>${pending ? "–" : `${+sa}–${+sb}`}</b>${tag ? `<span class="chip chip--goal">${esc(tag)}</span>` : ""}</div></li>`;
   }).join("");
   const head = sectionHead(sec, ctx, "", auto || {});
   const note = pick(sec.note, ctx.lang);

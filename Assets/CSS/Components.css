@@ -48,6 +48,10 @@
   line-height: var(--leading-none);
   letter-spacing: var(--tracking-normal);
   direction: ltr;
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
 }
 .logo b { color: var(--color-primary); font-weight: inherit; }
 
@@ -393,6 +397,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  line-height: var(--tap-min);
 }
 .card__credit:hover { opacity: 1; color: var(--color-text); }
 
@@ -531,6 +536,7 @@
   position: absolute;
   top: 0;
   inset-inline-start: var(--progress);
+  width: max-content;
   translate: calc(var(--dir-sign) * -1 * var(--progress)) 0; /* slides along so it never leaves the bar */
   display: grid;
   justify-items: center;
@@ -618,7 +624,6 @@
   font-size: var(--text-xl);
   font-weight: var(--weight-black);
   line-height: var(--leading-none);
-  direction: ltr;
 }
 .card--highlight { border-color: var(--color-primary); background: linear-gradient(90deg, var(--color-primary-deep), var(--color-surface) 45%); }
 [dir="rtl"] .card--highlight { background: linear-gradient(270deg, var(--color-primary-deep), var(--color-surface) 45%); }
@@ -844,7 +849,8 @@
 .footer__brand .logo { color: var(--color-text); }
 .footer__visits { font-variant-numeric: tabular-nums; min-height: 1lh; }
 .footer__title { font-family: var(--font-body); font-size: var(--text-sm); font-weight: var(--weight-semibold); color: var(--color-text); margin-block-end: var(--space-2); }
-.footer__sources ul { display: grid; gap: var(--space-2); }
+.footer__sources ul { display: grid; gap: var(--space-1); }
+.site-footer .link { display: inline-flex; align-items: center; min-height: var(--tap-min); }
 .footer__links { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .footer__social {
   display: inline-flex;

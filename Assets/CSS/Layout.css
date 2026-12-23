@@ -71,6 +71,17 @@
   .site-header__inner .nav-toggle { display: none; }
 }
 
+/* Without JavaScript the menu button can't open anything: the links show as a row that scrolls sideways */
+@media (max-width: 1099px) and (scripting: none) {
+  .site-header { height: auto; }
+  .site-header__inner { flex-wrap: wrap; row-gap: 0; padding-block-start: var(--space-2); }
+  .site-header__inner .nav-toggle { display: none; }
+  .nav { display: block; position: static; order: 4; width: 100%; padding: 0; border: 0; box-shadow: none; background: none; overflow-x: auto; }
+  .nav__list { flex-direction: row; gap: var(--space-4); }
+  .nav__list > li { flex: none; }
+  .nav .nav__link { border: 0; }
+}
+
 /* ===== Sections ===== */
 .section {
   position: relative;

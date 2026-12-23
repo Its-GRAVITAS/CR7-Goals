@@ -81,6 +81,7 @@
   /* ===== Sizes ===== */
   --container: min(100% - 2 * var(--gutter), max(1240px, 150vh));
   --measure: 62ch;                /* longest readable line */
+  --tap-min: 24px;                /* smallest height of anything to tap */
   --header-h: 64px;
   --section-height: calc(100vh - var(--header-h));
   --control-h: 44px;              /* buttons and inputs: thumb-sized */
@@ -145,7 +146,7 @@
   --duration-fast: 160ms;
   --duration-base: 260ms;
   --duration-slow: 900ms;
-  --duration-count: 2000ms;       /* hero counter */
+  --duration-count: 700ms;       /* hero counter */
   --hover-lift: -3px;
   --zoom-img: 1.04;
   --zoom-icon: 1.08;
@@ -204,6 +205,8 @@
   --font-body: var(--font-body-ar);
   --tracking-wide: 0;
   --dir-sign: -1;
+  --leading-tight: 1.2;            /* Arabic letters have dots above and below: lines need more room */
+  --leading-snug: 1.4;
 }
 
 /* Phones: smaller header */
