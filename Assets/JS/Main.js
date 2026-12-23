@@ -5,7 +5,7 @@
    Event handlers are delegated from the document, so sections that are
    rebuilt with new data keep working without binding again.
    ===================================================================== */
-import { context, renderBody, renderSection, renderNotFound, plain, pick, plural } from "./Render.js";
+import { context, renderBody, renderSection, renderNotFound, plain, pick, phrase } from "./Render.js";
 import { startLive, fetchLive } from "./Live.js";
 
 const root = document.documentElement;
@@ -200,7 +200,7 @@ async function visits() {
     el.textContent = String(el.dataset.format || "").replace(/\{(\w+)(?:~(\w+))?\}/g, (m, k, noun) => {
       const v = k === "today" ? j.today : k === "all" ? j.total : null;
       if (v == null) return m;
-      return noun ? plural(nouns[noun], v, LANG) : fmt(v);
+      return noun ? phrase(nouns[noun], v, LANG) : fmt(v);
     });
   } catch { /* the counter just stays empty */ }
 }
@@ -219,7 +219,7 @@ function applyLive(live) {
     if (el.dataset.final) { el.dataset.final = String(ctx.vals.total); continue; }
     const [k, noun] = el.dataset.k.split("~");
     if (!(k in ctx.vals)) continue;
-    el.textContent = noun ? plural(ctx.nouns[noun], ctx.vals[k], LANG) : String(ctx.vals[k]);
+    el.textContent = noun ? phrase(ctx.nouns[noun], ctx.vals[k], LANG) : String(ctx.vals[k]);
   }
   root.style.setProperty("--progress", `${ctx.vals.pct}%`);
   for (const el of document.querySelectorAll("[data-share]")) {

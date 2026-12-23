@@ -3,7 +3,7 @@
 // commands are the same as main. Nothing reaches Telegram unless
 // MODE is "production" and the bot token is set (see botOn).
 // =====================================================================
-import { fmt, arNoun, enNoun, fillTpl, botOn, sha, siteOrigin, FETCH_WAIT } from "./Util.js";
+import { fmt, arNoun, arCount, enNoun, fillTpl, botOn, sha, siteOrigin, FETCH_WAIT } from "./Util.js";
 
 export const HOOK_VERSION = "1";
 export const CMDS_VERSION = "2";
@@ -32,6 +32,9 @@ export const TPL_KEYS = ["ar", "en", "car", "cen", "par", "pen", "sar", "sen"];
 
 const link = (env, ar) => siteOrigin(env) + (ar ? "/ar" : "");
 
+/** A template with "{left} {goals_word}" written as one phrase in Arabic, so 1 and 2 read right ("باقي هدفين", not "باقي 2 هدفان"). */
+const withCount = (t, left, ar) => (ar ? String(t).replace(/\{left\} \{goals_word\}/g, arCount(left)) : t);
+
 /** The goal message, in Arabic or English. Goal 1000 has its own fixed text. */
 export function alertText(env, g, ar, tpl) {
   const left = 1000 - g.total;
@@ -44,7 +47,7 @@ export function alertText(env, g, ar, tpl) {
   }
   if (left > 0) {
     const t = (tpl && tpl[ar ? "ar" : "en"]) || DEFAULT_TPL[ar ? "ar" : "en"];
-    return fillTpl(t, { total: fmt(g.total), left: String(left), goals_word: ar ? arNoun(left) : enNoun(left), match: line, score: g.score || "", minute: g.minute || "", link: site });
+    return fillTpl(withCount(t, left, ar), { total: fmt(g.total), left: String(left), goals_word: ar ? arNoun(left) : enNoun(left), match: line, score: g.score || "", minute: g.minute || "", link: site });
   }
   const tail = ar ? "👑 ما زال يكتب التاريخ بعد الألف" : "👑 Still counting after 1,000";
   return ar
@@ -56,7 +59,7 @@ export function alertText(env, g, ar, tpl) {
 export function cancelText(env, g, ar, tpl) {
   const left = Math.max(0, 1000 - g.total);
   const k = ar ? "car" : "cen";
-  return fillTpl((tpl && tpl[k]) || DEFAULT_TPL[k], {
+  return fillTpl(withCount((tpl && tpl[k]) || DEFAULT_TPL[k], left, ar), {
     total: fmt(g.total), left: String(left), goals_word: ar ? arNoun(left) : enNoun(left),
     match: g.score ? `\n🆚 ${g.score}${g.minute ? " · " + g.minute : ""}` : "",
     score: g.score || "", minute: g.minute || "", link: link(env, ar),
@@ -127,7 +130,7 @@ export async function onUpdate(g, u) {
   const s = g.status();
   const reply = (text) => g.reply(chat, text);
   const now = ar
-    ? `حالياً: ${fmt(s.total)} ${arNoun(s.total)}${s.left ? `، باقي ${s.left} ${arNoun(s.left)} على الألفية` : ""}.`
+    ? `حالياً: ${fmt(s.total)} ${arNoun(s.total)}${s.left ? `، باقي ${arCount(s.left)} على الألفية` : ""}.`
     : `Right now: ${fmt(s.total)} goals${s.left ? `, ${s.left} to go to 1,000` : ""}.`;
 
   if (cmd === "/start") {

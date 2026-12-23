@@ -25,6 +25,8 @@ export const fmt = (n) => Number(n).toLocaleString("en");
 
 /** Arabic and English word for "goal" after a number (same rules as main). */
 export const arNoun = (n) => { const r = n % 100; return n === 2 ? "هدفان" : r >= 3 && r <= 10 ? "أهداف" : r <= 2 ? "هدف" : "هدفاً"; };
+/** "هدف واحد", "هدفين", "9 أهداف": a number with its word, for the middle of a sentence. */
+export const arCount = (n) => (n === 1 ? "هدف واحد" : n === 2 ? "هدفين" : `${n} ${arNoun(n)}`);
 export const enNoun = (n) => (n === 1 ? "goal" : "goals");
 
 /** Fills {placeholders} in a message template. */

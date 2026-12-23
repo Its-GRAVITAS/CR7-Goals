@@ -29,6 +29,9 @@ export function plural(forms, n, lang) {
   return forms[3] ?? forms[0];
 }
 
+/** The word form for a number, with the number itself where the form has {n} ("هدفان يفصلانه", "9 أهداف تفصله"). */
+export const phrase = (forms, n, lang) => plural(forms, n, lang).replace("{n}", String(n));
+
 /** Keeps only links that are safe to put in an href (https, mailto-free, same-site paths and anchors). */
 export const safeUrl = (u) => {
   const s = String(u ?? "").trim();
@@ -43,7 +46,7 @@ export const safeUrl = (u) => {
 function fillTokens(str, ctx, mark) {
   return String(str ?? "").replace(/\{(\w+)(?:~(\w+))?\}/g, (m, key, noun) => {
     if (!(key in ctx.vals)) return m;
-    const val = noun ? plural(ctx.nouns[noun], ctx.vals[key], ctx.lang) : String(ctx.vals[key]);
+    const val = noun ? phrase(ctx.nouns[noun], ctx.vals[key], ctx.lang) : String(ctx.vals[key]);
     const out = mark ? esc(val) : val;
     return mark && ctx.liveKeys.has(key) ? `<span data-k="${key}${noun ? "~" + noun : ""}">${out}</span>` : out;
   });
@@ -338,7 +341,7 @@ function trophyCard(t, ctx) {
     : (EMBLEMS[t.emblem] || EMBLEMS.cup)(`emblem-${attrId(t.id)}`);
   const n = Math.max(0, +t.count || 0);
   const years = (t.years || []).map((y) => `<li class="chip">${esc(y)}</li>`).join("");
-  return `<li class="card card--trophy" data-trophy="${attrId(t.id)}"><div class="card__media">${pic}<p class="trophy__count"><b>${n}</b><span>${esc(plural(ctx.nouns.title, n, L))}</span></p></div><div class="card__body"><h3 class="card__title">${esc(name)}</h3>${years ? `<ul class="chips" role="list">${years}</ul>` : ""}<p class="card__text">${rich(t.blurb, ctx)}</p></div></li>`;
+  return `<li class="card card--trophy" data-trophy="${attrId(t.id)}"><div class="card__media">${pic}<p class="trophy__count"><b>${n}</b><span>${esc(phrase(ctx.nouns.title, n, L))}</span></p></div><div class="card__body"><h3 class="card__title">${esc(name)}</h3>${years ? `<ul class="chips" role="list">${years}</ul>` : ""}<p class="card__text">${rich(t.blurb, ctx)}</p></div></li>`;
 }
 
 /** Horizontal list of cards. The kind decides the card: iconic, latest or trophies. */
@@ -362,7 +365,7 @@ function teams(sec, ctx) {
     const goals = t.auto && ctx.vals[t.auto] != null ? ctx.vals[t.auto] : Math.max(0, +t.goals || 0);
     const share = ctx.vals.total ? ((goals / ctx.vals.total) * 100).toFixed(1) : "0.0";
     const val = t.auto ? `<span data-k="${attrId(t.auto)}">${goals}</span>` : String(goals);
-    return `<li class="card card--team${t.stripes ? " card--stripes" : ""}" data-team="${attrId(t.id)}"><p class="team__name">${esc(pick(t.name, L))}<small>${esc(pick(t.years, L))}</small></p><p class="team__goals"><b>${val}</b><span>${esc(plural(ctx.nouns.goal, goals, L))} · <span data-share="${attrId(t.id)}">${share}</span>%</span></p><span class="team__track"><span class="team__fill"></span></span></li>`;
+    return `<li class="card card--team${t.stripes ? " card--stripes" : ""}" data-team="${attrId(t.id)}"><p class="team__name">${esc(pick(t.name, L))}<small>${esc(pick(t.years, L))}</small></p><p class="team__goals"><b>${val}</b><span>${esc(phrase(ctx.nouns.goal, goals, L))} · <span data-share="${attrId(t.id)}">${share}</span>%</span></p><span class="team__track"><span class="team__fill"></span></span></li>`;
   }).join("");
   return sectionWrap(sec, `${sectionHead(sec, ctx)}<div class="section__body">${cards ? `<ul class="teams" role="list">${cards}</ul>` : empty(sec.empty, ctx)}</div>`);
 }

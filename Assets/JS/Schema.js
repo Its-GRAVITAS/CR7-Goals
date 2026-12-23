@@ -19,7 +19,7 @@ const f = (k, t, label, more = {}) => ({ k, t, label, ...more });
 const HEAD = [
   f("nav", "i18n", "اسم الرابط في القائمة العلوية", { max: 24, help: "اتركه فاضي إذا ما تبي القسم يظهر في القائمة" }),
   f("eyebrow", "i18n", "العنوان الصغير فوق العنوان", { max: 32 }),
-  f("title", "i18n", "العنوان", { req: true, max: 60, help: "تقدر تكتب {total} {left} {por} {nas} {clubs} {pct} {asof}، و{left~goal} لكلمة هدف/أهداف" }),
+  f("title", "i18n", "العنوان", { req: true, max: 60, help: "تقدر تكتب {total} {left} {por} {nas} {clubs} {pct} {asof}، و{left~goal} لكلمة هدف/أهداف، و{left~goalCount} للعدد مع كلمته" }),
   f("lead", "long", "الوصف تحت العنوان", { max: 180 }),
 ];
 
