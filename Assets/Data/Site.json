@@ -259,7 +259,7 @@
     }
   ],
   "footer": {
-    "disclaimer": { "en": "Unofficial fan page. Figures as of {asof}.", "ar": "صفحة جماهيرية غير رسمية. الأرقام حتى {asof}." },
+    "disclaimer": { "en": "Unofficial fan page. Latest goal {asof}. Last checked {checked}.", "ar": "صفحة جماهيرية غير رسمية. آخر هدف {asof}. آخر تحقق {checked}." },
     "showVisits": true,
     "visits": { "en": "{today} today · {all} {all~visitor} in total", "ar": "{today} اليوم · {all} {all~visitor} إجمالاً" },
     "sourcesTitle": { "en": "Sources", "ar": "المصادر" },

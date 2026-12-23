@@ -32,6 +32,8 @@ export class Goals extends DurableObject {
     try { sql.exec("SELECT tries, next_at, exp FROM outbox LIMIT 1").toArray(); } catch {
       for (const c of ["tries", "next_at", "exp"]) sql.exec(`ALTER TABLE outbox ADD COLUMN ${c} INTEGER NOT NULL DEFAULT 0`);
     }
+    // Every goal counted from here on, with its match: the last goals and their numbers don't depend on ESPN's short results list
+    sql.exec("CREATE TABLE IF NOT EXISTS goals (n INTEGER PRIMARY KEY, event TEXT NOT NULL, v TEXT NOT NULL)");
     if (!this.kv("bootAt")) this.setKv("bootAt", Date.now());
   }
 
@@ -148,13 +150,53 @@ export class Goals extends DurableObject {
     this.setState(st, kind);
     const last = { total: st.total, score: g.score || "", minute: g.minute || "", at: Date.now() };
     this.setKv("last", last);
+    this.record(st.total, g);
     this.log(`goal ${st.total} ${g.score || ""} ${g.minute || ""}`);
     if (silent || (silent == null && this.kv("settings", {}).paused)) return;
     this.queue(alertText(this.env, last, true, this.settings().tpl), alertText(this.env, last, false, this.settings().tpl));
   }
 
+  /** Keeps a counted goal with its match. One added by hand takes the match of its team played in the last day and a half, if there is one. */
+  record(n, g) {
+    let m = g.match;
+    if (!m) {
+      const md = this.matchesData(), now = Date.now();
+      m = [...(md.live || []), ...(md.past || [])].find((x) => x.team === g.team && now - Date.parse(x.date) < 36 * 3600e3 && Date.parse(x.date) <= now);
+    }
+    if (!m) return;
+    const { date, team, opp, oppAr, home, us, them, league, leagueName, leagueNameAr } = m;
+    this.sql.exec("INSERT OR REPLACE INTO goals (n, event, v) VALUES (?, ?, ?)", n, String(g.event || m.id || ""),
+      JSON.stringify({ date, team, opp, oppAr, home, us, them, league, leagueName, leagueNameAr, minute: g.minute || "", how: g.how || "" }));
+  }
+  /** Drops a goal that was taken back (the one of this minute, or the latest); later goals move one number down. */
+  unrecord(total, minute) {
+    const rows = this.sql.exec("SELECT n, v FROM goals ORDER BY n DESC LIMIT 12").toArray();
+    const hit = minute ? rows.find((r) => JSON.parse(r.v).minute === minute) : null;
+    const n = hit ? hit.n : total;
+    this.sql.exec("DELETE FROM goals WHERE n = ?", n);
+    for (const r of rows.filter((x) => x.n > n).reverse()) this.sql.exec("UPDATE goals SET n = ? WHERE n = ?", r.n - 1, r.n);
+  }
+  /** The final score of a match, on its goals. */
+  recordScore(l) {
+    for (const r of this.sql.exec("SELECT n, v FROM goals WHERE event = ?", String(l.id)).toArray()) this.sql.exec("UPDATE goals SET v = ? WHERE n = ?", JSON.stringify({ ...JSON.parse(r.v), us: l.us, them: l.them }), r.n);
+  }
+  /** The latest recorded goals, newest first. */
+  recorded(limit = 15) {
+    return this.sql.exec("SELECT n, event, v FROM goals WHERE n <= ? ORDER BY n DESC LIMIT ?", this.facts().total, limit).toArray().map((r) => ({ n: r.n, event: r.event, ...JSON.parse(r.v) }));
+  }
+  /** Returns match -> its goal numbers, ascending, as far as they are known. */
+  goalNumbers() {
+    const rec = this.recorded(40), hand = SITE.sections.find((s) => s.kind === "latest")?.items || [];
+    return (m) => {
+      const own = rec.filter((g) => g.event === String(m.id));
+      const day = riyadhDay(Date.parse(m.date));
+      return (own.length ? own : hand.filter((g) => g.date === day && g.team === m.team)).map((g) => g.n).sort((a, b) => a - b);
+    };
+  }
+
   /** Puts back the count, the "as of" date and the latest goal as they were before the last goal. */
-  undoGoal(teamArg, kind = "undo") {
+  undoGoal(teamArg, kind = "undo", minute = null) {
+    this.unrecord(this.state().total, minute);
     const prev = this.kv("prev");
     if (prev && prev.state && prev.state.total === this.state().total - 1) {
       this.setState(prev.state, kind);
@@ -173,7 +215,7 @@ export class Goals extends DurableObject {
   /** Takes back the latest goal and tells subscribers it was ruled out (unless silent or alerts are paused). */
   cancelGoal(g, silent) {
     const before = this.state().total, last = this.kv("last");
-    const st = this.undoGoal(g.team, "cancel");
+    const st = this.undoGoal(g.team, "cancel", g.minute);
     const info = { total: st.total, score: g.score ?? last?.score ?? "", minute: g.minute ?? (last && last.total === before ? last.minute : "") };
     // an earlier goal of the match was taken back: the latest goal stays the latest, one number lower
     if (g.minute && last && last.total === before && last.minute !== g.minute) this.setKv("last", { ...last, total: st.total });
@@ -273,6 +315,7 @@ export class Goals extends DurableObject {
       if (st.por + st.nas > st.total) return { ok: false, msg: "أهداف البرتغال + النصر أكثر من المجموع" };
       if (fixed != null && st.por + st.nas + fixed !== st.total) return { ok: false, msg: `الأرقام ما تتطابق: البرتغال ${st.por} + النصر ${st.nas} + باقي الأندية ${fixed} = ${st.por + st.nas + fixed}، مو ${st.total}` };
       this.setState(st, "admin");
+      this.sql.exec("DELETE FROM goals WHERE n > ?", st.total);
       const last = this.kv("last");
       if (last && last.total > st.total) this.del("last");
       this.log(`admin set total ${st.total} por ${st.por} nas ${st.nas} asof ${st.asof}`);

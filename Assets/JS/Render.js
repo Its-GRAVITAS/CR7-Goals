@@ -97,7 +97,7 @@ function matchDate(iso, ctx) {
 
 /* ===== Live context ===== */
 
-const LIVE_KEYS = ["total", "left", "por", "nas", "clubs", "pct", "asof"];
+const LIVE_KEYS = ["total", "left", "por", "nas", "clubs", "pct", "asof", "checked"];
 
 /** Everything a template needs: data, language and the live numbers. */
 export function context(site, live, lang) {
@@ -117,6 +117,7 @@ export function context(site, live, lang) {
     pct: (Math.min(1000, total) / 10).toFixed(1),
   };
   ctx.vals.asof = dateLong(f.asof, ctx);
+  ctx.vals.checked = dateLong(f.checked || f.asof, ctx);
   return ctx;
 }
 
@@ -290,17 +291,18 @@ function videoCard(it, ctx, i, sec) {
   return `<li class="card card--video">${media}<div class="card__body"><h3 class="card__title">${esc(it.title)}</h3><p class="card__strong">${esc(it.match)}</p><p class="card__meta">${esc(it.meta)}</p>${it.text ? `<p class="card__text"><span class="card__label">${esc(it.label)}</span>${esc(it.text)}</p>` : ""}</div></li>`;
 }
 
-/** The latest goals: the list in the data plus newer goals found in ESPN results. */
+/** The latest goals: the ones written in the data, then the Worker's record of counted goals, then goals only seen in the results. */
 export function latestGoals(sec, ctx) {
   const items = (sec.items || []).filter((g) => Number.isFinite(+g.n));
   const known = new Set(items.map((g) => +g.n));
   const top = items.reduce((a, g) => Math.max(a, +g.n), 0);
   const add = [];
+  const auto = (n, m, minute, how) => { known.add(n); add.push({ n, date: riyadh(m.date).toISOString().slice(0, 10), team: m.team, opp: { en: m.opp, ar: oppOf(m, { ...ctx, lang: "ar" }) }, home: m.home, us: m.us, them: m.them, minute: parseInt(minute, 10) || null, how: how || "", league: m.league, leagueName: competition(m, ctx).name, assist: null, video: "", start: null, auto: true }); };
+  for (const g of ctx.live.matches?.goals || []) if (!known.has(g.n) && validDate(g.date)) auto(g.n, g, g.minute, g.how);
   for (const m of ctx.live.matches?.past || []) {
     (m.nums || []).forEach((n, k) => {
       if (known.has(n) || n <= top) return;
-      known.add(n);
-      add.push({ n, date: String(m.date).slice(0, 10), team: m.team, opp: { en: m.opp, ar: oppOf(m, { ...ctx, lang: "ar" }) }, home: m.home, us: m.us, them: m.them, minute: parseInt((m.mins || [])[k], 10) || null, how: "", league: m.league, assist: null, video: "", start: null, auto: true });
+      auto(n, m, (m.mins || [])[k]);
     });
   }
   // A goal can only be in the list if it is not above the live total.
@@ -323,7 +325,7 @@ function latestFields(g, ctx, i, sec) {
   return {
     video: g.video, start: g.start, outside: g.outside, badge: i ? (d ? d.short : "") : plain(sec.badge, ctx), tag: String(g.n),
     title: how ? ui(ctx, how) : ui(ctx, "goalN", { n: g.n }), match: score,
-    meta: [lg ? pick(lg, L) : g.league, d ? d.long : "", g.minute ? ui(ctx, "minute", { m: g.minute }) : ""].filter(Boolean).join(" · "),
+    meta: [lg ? pick(lg, L) : g.leagueName || g.league, d ? d.long : "", g.minute ? ui(ctx, "minute", { m: g.minute }) : ""].filter(Boolean).join(" · "),
     label, text, href: `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, aria: ui(ctx, "find", { n: g.n }),
   };
 }
@@ -503,7 +505,7 @@ export function structuredData(ctx, url) {
   const s = ctx.site, seo = s.seo || {}, origin = s.site?.origin || "", L = ctx.lang;
   const graph = [
     { "@type": "WebSite", "@id": `${origin}/#site`, url: `${origin}/`, name: pick(s.site?.name, "en"), alternateName: seo.alternateNames || [], inLanguage: ["en", "ar"] },
-    { "@type": "WebPage", "@id": `${url}#page`, url, name: plain(seo.title, ctx), description: plain(seo.description, ctx), inLanguage: L, isPartOf: { "@id": `${origin}/#site` }, primaryImageOfPage: origin + (seo.shareImage || ""), about: { "@id": `${origin}/#cr7` }, dateModified: ctx.live.facts?.asof || s.facts?.asof },
+    { "@type": "WebPage", "@id": `${url}#page`, url, name: plain(seo.title, ctx), description: plain(seo.description, ctx), inLanguage: L, isPartOf: { "@id": `${origin}/#site` }, primaryImageOfPage: origin + (seo.shareImage || ""), about: { "@id": `${origin}/#cr7` }, dateModified: ctx.live.modified || ctx.live.facts?.asof || s.facts?.asof },
     { "@type": "Person", "@id": `${origin}/#cr7`, name: seo.person?.name, alternateName: seo.person?.alternateNames || [], sameAs: seo.person?.sameAs || [] },
   ];
   const faqSec = (s.sections || []).find((x) => x.type === "faq" && x.visible !== false);

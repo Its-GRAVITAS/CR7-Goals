@@ -104,6 +104,12 @@ export const SECTION_TYPES = {
   },
 };
 
+/** Names of the alerts the automation raises (admin page and Telegram). */
+export const ALERT_KINDS = {
+  conflict: "اختلاف المصادر", check: "فحص الأرقام", verify: "المصدر الثاني", links: "رابط أو فيديو خربان", goals: "عدّ الأهداف",
+  matches: "قوائم المباريات (ESPN)", source2: "مصدر Highlightly", pins: "رقم مثبّت يدوي", names: "اسم عربي ناقص",
+};
+
 /** Fields of a section's items, by its type (and kind for carousels). */
 export function itemSchema(sec) {
   const T = SECTION_TYPES[sec?.type];
@@ -208,7 +214,7 @@ const byKey = (list) => {
   return m.size === list.length && !m.has(undefined) ? m : null;
 };
 
-function mergeList(base, stored, now, keepAll) {
+function mergeList(base, stored, now) {
   const b = byKey(base), s = byKey(stored), n = byKey(now);
   if (!b || !s || !n) return stored;
   const keys = [...s.keys()].filter((k) => n.has(k) || !b.has(k) || !same(b.get(k), s.get(k))); // gone from Site.json and never edited: gone here too
@@ -217,7 +223,7 @@ function mergeList(base, stored, now, keepAll) {
   // new in Site.json: placed after the item it follows there (an item the admin deleted stays deleted)
   const list = [...n.keys()];
   list.forEach((k, i) => {
-    if (keys.includes(k) || (b.has(k) && !keepAll)) return;
+    if (keys.includes(k) || b.has(k)) return;
     const prev = list.slice(0, i).reverse().find((x) => keys.includes(x));
     keys.splice(prev === undefined ? 0 : keys.indexOf(prev) + 1, 0, k);
   });
@@ -247,7 +253,7 @@ export function mergeOver(base, stored, now) {
   const { sections, ...rest } = stored;
   const { sections: bs, ...b } = base, { sections: ns, ...n } = now;
   const out = merge3(b, rest, n);
-  out.sections = Array.isArray(sections) ? mergeList(bs || [], sections, ns || [], true) : ns; // (sections are hidden, never deleted)
+  out.sections = Array.isArray(sections) ? mergeList(bs || [], sections, ns || []) : ns;
   return structuredClone(out);
 }
 

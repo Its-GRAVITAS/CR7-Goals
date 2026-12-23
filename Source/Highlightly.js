@@ -55,7 +55,7 @@ const isCr7 = (e) => e.mine && /ronaldo/i.test(e.who);
 const normEvent = (e, team) => ({ t: String(e.time || ""), type: String(e.type || ""), who: String(e.player || ""), mine: teamOf(e.team) === team });
 /** Ronaldo's goals and penalties, minus the ones VAR took back. */
 const cr7Goals = (events, team) => {
-  const goals = events.filter((e) => isCr7(e) && GOAL.has(e.type)).map((e) => ({ minute: e.t ? e.t + "'" : "", team: ESPN_ID[team] }));
+  const goals = events.filter((e) => isCr7(e) && GOAL.has(e.type)).map((e) => ({ how: e.type === "Penalty" ? "pen" : "", minute: e.t ? e.t + "'" : "", team: ESPN_ID[team] }));
   const cancelled = events.filter((e) => isCr7(e) && CANCEL.has(e.type)).length;
   if (cancelled) goals.splice(goals.length - Math.min(cancelled, goals.length));
   return goals;
@@ -80,12 +80,22 @@ export const Highlightly = {
   async hl(path, cap = DAY_CAP) {
     const day = riyadhDay(), use = this.kv("hlUse", { d: day, n: 0 });
     if (use.d !== day) { use.d = day; use.n = 0; }
-    if (use.n >= cap) { this.alert("matches", `Highlightly: reached ${cap} requests today, waiting for tomorrow`); return null; }
+    if (use.n >= cap) { this.alert("source2", `خلصت طلبات Highlightly اليوم (${cap})، ويرجع يقرأ بكرة`, true); return null; }
     use.n += 1;
     this.setKv("hlUse", use);
     const r = await fetch((this.env.HL_BASE || HL) + path, { headers: { "x-rapidapi-key": this.env.HIGHLIGHTLY_KEY }, signal: AbortSignal.timeout(FETCH_WAIT) }).catch(() => null);
-    if (!r || !r.ok) { this.log(`highlightly ${path} HTTP ${r?.status ?? 0}`); return null; }
-    return r.json().catch(() => null);
+    const j = r?.ok ? await r.json().catch(() => null) : null;
+    if (!j) {
+      this.log(`highlightly ${path} HTTP ${r?.status ?? 0}`);
+      const bad = this.kv("hlBad", 0) + 1;
+      this.setKv("hlBad", bad);
+      if (bad >= 5) this.alert("source2", `Highlightly ما يرد (آخر رد: ${r?.status || "انقطاع"}). مباريات السوبر السعودي ما تنقرأ لين يرجع`);
+      return null;
+    }
+    if (this.kv("hlBad", 0)) this.setKv("hlBad", 0);
+    this.setKv("hlOkAt", Date.now());
+    this.resolveAlerts("source2");
+    return j;
   },
 
   /** Requests still free today, up to this cap. */

@@ -88,7 +88,7 @@ export function parseMatch(board, eventId) {
   const name = (t) => t?.team?.shortDisplayName || t?.team?.displayName || "";
   const goals = (c.details || [])
     .filter((d) => d.scoringPlay && !d.ownGoal && !d.shootout && (d.athletesInvolved || [])[0]?.id === RONALDO)
-    .map((d) => ({ minute: d.clock?.displayValue || "", team: d.team?.id || teams.find((t) => TEAMS[t.team?.id])?.team?.id || "" }));
+    .map((d) => ({ how: d.penaltyKick ? "pen" : "", minute: d.clock?.displayValue || "", team: d.team?.id || teams.find((t) => TEAMS[t.team?.id])?.team?.id || "" }));
   const st = e.status?.type || c.status?.type || {}, off = isOff(st);
   return {
     goals, off,

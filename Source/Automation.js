@@ -11,9 +11,11 @@
 // - YouTube videos and outside links are checked once a day.
 // Mixed into the Goals Durable Object.
 // =====================================================================
-import { FETCH_WAIT } from "./Util.js";
+import { FETCH_WAIT, siteOrigin, riyadhDay } from "./Util.js";
+import { ALERT_KINDS } from "../Assets/JS/Schema.js";
 
 export const SCOPES = ["goals", "matches", "live", "links"];
+const TELL_AGAIN = 12 * 3600e3;     // the same alert is sent on Telegram at most this often
 const MAX_JUMP = 5;                 // more new goals than this between two checks is not believed
 const CONFLICT_AFTER = 15 * 60e3;   // a disagreement shorter than this is just one source being faster
 const VERIFY_EVERY = 5 * 60e3;      // second-source check on a quiet day
@@ -152,7 +154,7 @@ export const Automation = {
   facts() {
     const f = { ...this.confirmed(), ...this.pins() };
     delete f.at;
-    return { total: f.total, por: f.por, nas: f.nas, asof: f.asof, left: Math.max(0, 1000 - f.total) };
+    return { total: f.total, por: f.por, nas: f.nas, asof: f.asof, left: Math.max(0, 1000 - f.total), checked: riyadhDay(this.kv("okAt", 0) || Date.now()) };
   },
 
   /** Saves the time and source of an automatic update. */
@@ -187,6 +189,9 @@ export const Automation = {
       if (v && now - (v.okAt || 0) > UNREACHABLE_AFTER && now - (this.kv("bootAt") || now) > UNREACHABLE_AFTER) this.alert("verify", "المصدر الثاني ما يرد من أكثر من ساعة");
     }
     if (agree) { this.del("diffSince"); this.resolveAlerts("conflict"); }
+    const pin = this.pins().total;
+    if (pin != null && s.total > pin) this.alert("pins", `العدد المحسوب ${s.total}، والموقع يعرض ${pin} لأن الرقم مثبّت يدوي. لو المحسوب صحيح شيل التثبيت`);
+    else this.resolveAlerts("pins");
     if (problems.length) { for (const p of problems) this.alert("check", p + ". الموقع باقي على آخر رقم مؤكد"); return false; }
     this.resolveAlerts("check");
     if (!agree && !force) return false;
@@ -234,23 +239,46 @@ export const Automation = {
     }
     this.setKv("links", { at: now, results });
     const bad = Object.entries(results).filter(([, r]) => r.broken);
-    this.resolveAlerts("links");
-    for (const [k, r] of bad) this.alert("links", `رابط خربان (${r.status}) في ${r.where}: ${k}`);
+    const msgs = bad.map(([k, r]) => `رابط خربان (${r.status}) في ${r.where}: ${k}`);
+    this.resolveAlerts("links", msgs);
+    for (const m of msgs) this.alert("links", m);
     this.touch("links", "YouTube oEmbed + HEAD requests");
   },
 
   /* ===== Alerts shown in the admin page ===== */
 
-  /** Adds an alert, or refreshes the time of the same open alert. */
-  alert(kind, msg) {
+  /**
+   * Adds an alert, or refreshes the time of the same open alert. A new one is also sent to the admins
+   * on Telegram, the same text at most once every 12 hours (quiet: only shown in the admin page).
+   */
+  alert(kind, msg, quiet = false) {
     const open = this.sql.exec("SELECT id FROM alerts WHERE kind = ? AND msg = ? AND open = 1", kind, msg).toArray()[0];
     if (open) this.sql.exec("UPDATE alerts SET t = ? WHERE id = ?", Date.now(), open.id);
-    else { this.sql.exec("INSERT INTO alerts (t, kind, msg, open) VALUES (?, ?, ?, 1)", Date.now(), kind, String(msg).slice(0, 400)); this.log(`alert ${kind}: ${msg}`); }
+    else { this.sql.exec("INSERT INTO alerts (t, kind, msg, open) VALUES (?, ?, ?, 1)", Date.now(), kind, String(msg).slice(0, 400)); this.log(`alert ${kind}: ${msg}`); if (!quiet) this.tellAlert(kind, msg); }
     this.sql.exec("DELETE FROM alerts WHERE t < ?", Date.now() - 60 * 86400e3);
   },
 
-  /** Closes the open alerts of one kind (the problem went away). */
-  resolveAlerts(kind) { this.sql.exec("UPDATE alerts SET open = 0 WHERE kind = ? AND open = 1", kind); },
+  tellAlert(kind, msg) {
+    const now = Date.now(), told = Object.fromEntries(Object.entries(this.kv("alertTold", {})).filter(([, t]) => now - t < TELL_AGAIN));
+    const key = `${kind}: ${msg}`.slice(0, 200);
+    if (told[key]) return;
+    told[key] = now;
+    this.setKv("alertTold", told);
+    this.setKv("alertOpen", { ...this.kv("alertOpen", {}), [kind]: now });
+    this.notifyAdmins(`⚠️ ${ALERT_KINDS[kind] || kind}\n${msg}\n\nالتفاصيل: ${siteOrigin(this.env)}/admin#auto`);
+  },
+
+  /** Closes the open alerts of one kind (the problem went away), except the ones still true. The admins who heard about it hear it is over. */
+  resolveAlerts(kind, still = []) {
+    const gone = this.sql.exec("SELECT id, msg FROM alerts WHERE kind = ? AND open = 1", kind).toArray().filter((a) => !still.includes(a.msg));
+    if (!gone.length) return;
+    for (const a of gone) this.sql.exec("UPDATE alerts SET open = 0 WHERE id = ?", a.id);
+    const open = this.kv("alertOpen", {});
+    if (!open[kind] || still.length) return;
+    delete open[kind];
+    this.setKv("alertOpen", open);
+    this.notifyAdmins(`✅ رجع تمام: ${ALERT_KINDS[kind] || kind}`);
+  },
 
   alerts() { return this.sql.exec("SELECT id, t, kind, msg, open FROM alerts ORDER BY open DESC, t DESC LIMIT 60").toArray(); },
 };

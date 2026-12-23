@@ -92,6 +92,15 @@ ${origin}/admin
     this.log(`match ${event} moved to ${new Date(ko).toISOString().slice(0, 16)}`);
   },
 
+  /** Tells the admins about opponents without an Arabic name: the Arabic page and messages show the English one. */
+  missingNames(list) {
+    if (!Object.keys(this.kv("teamsAr", {})).length) return;
+    const msgs = [...new Set(list.filter((m) => !m.oppAr && this.teamAr(m.opp) === m.opp).map((m) => m.opp))]
+      .map((o) => `«${o}» ما له اسم عربي، ويطلع بالإنجليزي. ضيفه من لوحة التحكم ← الأسماء`);
+    this.resolveAlerts("names", msgs);
+    for (const x of msgs) this.alert("names", x);
+  },
+
   /** Puts Ronaldo's upcoming matches in the watch list. */
   async refreshFixtures() {
     const seen = new Set();
@@ -125,7 +134,7 @@ ${origin}/admin
         }
       }
     }
-    if (!up.length && !done.length) { this.alert("matches", "ESPN returned no matches: the last good lists are kept"); return null; }
+    if (!up.length && !done.length) { this.alert("matches", "ESPN ما رجّع مباريات، وباقي آخر قوائم سليمة"); return null; }
     const uniq = (a) => [...new Map(a.map((m) => [m.id, m])).values()];
     const next = uniq(up).sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 5);
     const past = uniq(done).sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 5);
@@ -145,6 +154,8 @@ ${origin}/admin
     const keep = new Set(past.map((m) => "goals:" + m.id));
     for (const { k } of this.sql.exec("SELECT k FROM kv WHERE k LIKE 'goals:%'").toArray()) if (!keep.has(k)) this.del(k);
     this.setKv("schedule", sc);
+    this.setKv("okAt", now);
+    this.missingNames([...next, ...past]);
     this.resolveAlerts("matches");
     this.touch("matches", "ESPN team schedules (Al Nassr 817, Portugal 482)");
     return sc;
@@ -159,10 +170,14 @@ ${origin}/admin
     const past = [...sc.past.map((m) => ({ ...m })), ...this.manualPast(), ...this.hlPast()].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
     // goals already counted in matches newer than the latest result (a match being played now)
     const newest = past[0] ? Date.parse(past[0].date) : 0;
-    const ids = past.map((m) => m.id);
+    const ids = past.map((m) => m.id), kept = this.goalNumbers();
     let n = this.facts().total - this.sql.exec("SELECT event, counted FROM matches WHERE kickoff > ?", newest + 60e3).toArray()
       .filter((r) => !ids.includes(r.event)).reduce((a, r) => a + r.counted, 0);
     for (const m of past) {
+      // numbers already known (the goal record, or the goals written in Site.json) win over counting back,
+      // so one match without its result doesn't lose the numbers of the older ones
+      const known = kept(m);
+      if (m.goals && known.length && known.length === m.goals.length) n = known[known.length - 1];
       if (!m.goals || n == null) { m.nums = null; n = null; continue; }
       m.nums = m.goals.map((_, i) => n - m.goals.length + 1 + i);
       m.mins = m.goals;
@@ -176,7 +191,7 @@ ${origin}/admin
     const liveIds = new Set(live.map((l) => l.id));
     const playing = live.filter((l) => l.state !== "post");
     const playingIds = new Set(playing.map((l) => l.id));
-    return { at: sc.at, live: playing, next: next.filter((m) => !liveIds.has(m.id)), past: past.filter((m) => !playingIds.has(m.id)) };
+    return { at: sc.at, live: playing, goals: this.recorded(), next: next.filter((m) => !liveIds.has(m.id)), past: past.filter((m) => !playingIds.has(m.id)) };
   },
 
   /** Reads one match from the league scoreboard: Ronaldo's goals so far and whether it is over. */
@@ -186,8 +201,15 @@ ${origin}/admin
     const r = await espn(this.env, `/${m.league}/scoreboard?dates=${day}`);
     if (!r.ok) { this.log(`scoreboard ${m.league} HTTP ${r.status}`); return this.hlJoin(m, null); }
     const info = parseMatch(r.data, m.event);
-    if (info) info.live = parseLive(r.data, m.event, m.league);
+    if (info) { info.live = parseLive(r.data, m.event, m.league); this.setKv("okAt", Date.now()); }
     return this.hlJoin(m, info);
+  },
+
+  /** After a match he scored in: asks the admins for what no source gives (how, assist, video), with a link to fill it in. */
+  async askGoalDetails(event) {
+    const list = this.recorded().filter((g) => g.event === String(event)).map((g) => g.n).sort((a, b) => a - b);
+    if (!list.length) return;
+    await this.notifyAdmins(`📝 ${list.length === 1 ? `الهدف ${list[0]} ينقصه` : `الأهداف ${list.join("، ")} تنقصها`} تفاصيل: طريقة التسجيل وصانع الهدف والفيديو.\nأكملها من هنا (زر «أكمل بياناته»):\n${siteOrigin(this.env)}/admin#goals`);
   },
 
   /** Every minute: refresh lists when due, send reminders, and watch the matches being played. */
@@ -210,7 +232,7 @@ ${origin}/admin
       if (!goalsOn) continue;
       if (info.off) continue; // postponed or stopped: nothing to count, and not over
       const n = info.goals.length;
-      if (n > m.counted + 5) { this.alert("goals", `ESPN shows ${n} goals by Ronaldo in match ${m.event}: not counted (too many to be real)`); continue; }
+      if (n > m.counted + 5) { this.alert("goals", `المصدر يقول الدون سجّل ${n} في المباراة ${m.event}، وما انحسبت لأن العدد غريب`); continue; }
       if (n < m.counted) {
         // a goal we already counted is gone from ESPN (VAR): wait so a glitch doesn't undo it, then take it back
         const since = this.kv("drop:" + m.event);
@@ -229,11 +251,12 @@ ${origin}/admin
       // stop watching 20 minutes after full time, once nothing is pending
       if (info.over && m.pending_since == null && n <= m.counted) {
         const endSeen = this.kv("end:" + m.event);
-        if (!endSeen) { this.setKv("end:" + m.event, now); this.setKv("schedAt", 0); } // put the result in the recent matches right away
+        if (!endSeen) { if (info.live) this.recordScore(info.live); this.setKv("end:" + m.event, now); this.setKv("schedAt", 0); } // put the result in the recent matches right away
         else if (now - endSeen > 20 * 60e3) {
           this.sql.exec("UPDATE matches SET done = 1 WHERE event = ?", m.event);
           this.del("live:" + m.event);
           this.setKv("schedAt", 0); // refresh the match lists on the next tick
+          await this.askGoalDetails(m.event);
           this.del("end:" + m.event);
           this.del("cg:" + m.event);
           this.del("hlAhead:" + m.event);
@@ -270,7 +293,7 @@ ${origin}/admin
     const cg = this.kv("cg:" + m.event, []);
     for (const g of goals) {
       const team = TEAMS[g.team] || info.team || null;
-      this.addGoal({ team, score: info.score, minute: g.minute, day }, silent, info.src || "espn");
+      this.addGoal({ team, score: info.score, minute: g.minute, day, how: g.how, match: info.live || null, event: m.event }, silent, info.src || "espn");
       cg.push({ t: team, m: g.minute });
     }
     this.setKv("cg:" + m.event, cg);
@@ -315,7 +338,7 @@ ${origin}/admin
         this.countGoals(m, info, info.goals.slice(m.counted), now - m.kickoff > 12 * 3600e3 ? true : undefined, riyadhDay(m.kickoff));
         await this.notifyAdmins(`✅ انحسب ${missed === 1 ? "هدف فايت" : `أهداف فايتة (${missed})`} من مباراة ${info.score}. العدد الحين ${this.state().total}.`);
       } else if (missed) {
-        this.alert("goals", `مباراة ${info.score}: المصدر يقول الدون سجّل ${n}، والمحسوب منها ${m.counted}`);
+        this.alert("goals", `مباراة ${info.score}: المصدر يقول الدون سجّل ${n}، والمحسوب منها ${m.counted}`, true);
         await this.notifyAdmins(`⚠️ راجع مباراة ${info.score}: المصدر يقول الدون سجّل ${n}، والمحسوب تلقائياً منها ${m.counted}${by ? "، والعدد تغيّر يدوي بعد بدايتها" : ""}. العدد الحين ${this.state().total}، وما غيّرته.`);
       }
       this.sql.exec("UPDATE matches SET done = 1, pending_n = NULL, pending_since = NULL WHERE event = ?", m.event);
