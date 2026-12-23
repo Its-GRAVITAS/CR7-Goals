@@ -310,8 +310,8 @@
           "ar": "باختصار"
         },
         "text": {
-          "en": "This is a fan site. There are no accounts, and the site sets no cookies for visitors. It doesn't sell or share visitor data.",
-          "ar": "هذا موقع جماهيري بلا حسابات ولا ملفات تعريف ارتباط (كوكيز) للزوار، ولا يبيع بيانات الزوار ولا يشاركها."
+          "en": "This is a fan site with no accounts. The site's own counter sets no cookies, but Google Ads measurement (below) can. We don't sell visitor data.",
+          "ar": "هذا موقع جماهيري بلا حسابات. عداد الموقع نفسه لا يضع ملفات تعريف ارتباط (كوكيز)، لكن قياس إعلانات قوقل (في الأسفل) قد يضعها. ولا نبيع بيانات الزوار."
         }
       },
       {
@@ -332,6 +332,16 @@
         "text": {
           "en": "If you start the bot, we keep your Telegram chat number, your language and the date you joined, only to send you the alerts. Send /stop to the bot and they are deleted.",
           "ar": "إذا فعّلت البوت نحفظ رقم محادثتك في تيليجرام ولغتك وتاريخ اشتراكك، لإرسال التنبيهات فقط. أرسل ⁦/stop⁩ إلى البوت وتُحذف."
+        }
+      },
+      {
+        "title": {
+          "en": "Google Ads measurement",
+          "ar": "قياس إعلانات قوقل"
+        },
+        "text": {
+          "en": "We advertise the site on Google, so the pages load the Google tag to count visits that come from those ads. Google may set cookies and receive your IP address, browser details and the pages you view, under Google's own privacy policy. You can limit this in your Google ad settings (adssettings.google.com) or by blocking cookies in your browser.",
+          "ar": "نعلن عن الموقع في قوقل، لذلك تحمّل الصفحات علامة Google لحساب الزيارات القادمة من هذه الإعلانات. قد تضع قوقل ملفات تعريف ارتباط وتستقبل عنوان IP وبيانات المتصفح والصفحات التي تزورها، وفق سياسة الخصوصية الخاصة بها. يمكنك تقليل ذلك من إعدادات الإعلانات في حسابك على قوقل (adssettings.google.com) أو بمنع الكوكيز في متصفحك."
         }
       },
       {

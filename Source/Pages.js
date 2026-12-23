@@ -6,11 +6,18 @@
 import { context, renderBody, renderHead, renderNotFound, renderPrivacy, PRIVACY, fontsUrl, fontLinks, themeCss, hash, pick, esc } from "../Assets/JS/Render.js";
 
 export const PATHS = { en: "/", ar: "/ar" };
+// Google Ads measurement (Assets/JS/GoogleTag.js): hosts from Google's CSP guide for the Google tag with
+// Google Ads conversions and remarketing. Country Google domains must be listed one by one: the ad countries.
+const G_SCRIPT = "https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com";
+const G_HOSTS = "https://www.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.com.sa https://www.google.com.kw https://www.google.com.qa https://www.google.ae";
 const SECURITY = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-  "Content-Security-Policy": "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+  "Content-Security-Policy": "default-src 'self'; " +
+    `script-src 'self' https://static.cloudflareinsights.com ${G_SCRIPT}; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; ` +
+    `img-src 'self' data: blob: https://i.ytimg.com ${G_HOSTS}; frame-src https://www.youtube-nocookie.com https://www.googletagmanager.com https://td.doubleclick.net; ` +
+    `connect-src 'self' https://cloudflareinsights.com ${G_HOSTS} https://ad.doubleclick.net; frame-ancestors 'self'; base-uri 'self'; form-action 'self'`,
 };
 
 /** Only cr7-goals.com is the real site; every other address is hidden from search engines. */
