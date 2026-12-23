@@ -22,12 +22,12 @@
   },
   "seo": {
     "title": {
-      "en": "Ronaldo Goals: {total} | How Many Goals Has Ronaldo Scored? Live Counter to 1000",
-      "ar": "أهداف رونالدو: {total} {total~goal} الآن | كم هدف سجل كريستيانو؟ الطريق إلى 1000"
+      "en": "How Many Goals Has Ronaldo Scored? {total} | Live Counter",
+      "ar": "كم هدف سجل رونالدو؟ {total} | عداد مباشر إلى 1000"
     },
     "description": {
-      "en": "How many goals has Cristiano Ronaldo scored? {total} official career goals and counting: a live CR7 goal counter on the road to 1,000, with goals by club, iconic goals and trophies.",
-      "ar": "كم هدف سجل رونالدو؟ {total} {total~officialGoal} حتى الآن: عداد مباشر لأهداف كريستيانو رونالدو في الطريق إلى 1000 هدف، مع أهدافه مع كل نادٍ وأشهر أهدافه وبطولاته."
+      "en": "{total} official career goals and counting: a live Cristiano Ronaldo goal counter on the road to 1,000, with goals by club, matches and trophies.",
+      "ar": "{total} {total~officialGoal} حتى الآن. عداد أهداف رونالدو المباشر في الطريق إلى 1000، مع أهدافه مع كل نادٍ ومبارياته القادمة وأشهر أهدافه وبطولاته."
     },
     "h1": {
       "en": "Cristiano Ronaldo goals: live counter on the road to 1000",
@@ -104,7 +104,7 @@
       "title": { "en": "{left} {left~goal} from history", "ar": "{left} {left~goal} تفصله عن التاريخ" },
       "lead": {
         "en": "No player has ever reached 1,000 official goals. Ronaldo has covered {pct}% of the road.",
-        "ar": "لم يبلغ أي لاعب 1000 هدف رسمي من قبل، ورونالدو قطع {pct}% من الطريق."
+        "ar": "لم يبلغ أي لاعب 1000 هدف رسمي من قبل، وعداد أهداف رونالدو قطع {pct}% من الطريق."
       },
       "pin": { "en": "{left} to go", "ar": "باقي {left}" },
       "meterLabel": { "en": "{total} of 1000", "ar": "{total} من 1000" },
