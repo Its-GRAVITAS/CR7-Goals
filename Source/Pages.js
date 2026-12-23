@@ -20,7 +20,7 @@ export const isLive = (url) => url.hostname === "cr7-goals.com";
 export function hsts(res, url) {
   if (!isLive(url)) return res;
   const out = new Response(res.body, res);
-  out.headers.set("Strict-Transport-Security", "max-age=86400");
+  out.headers.set("Strict-Transport-Security", "max-age=31536000");
   return out;
 }
 

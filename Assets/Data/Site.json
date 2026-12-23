@@ -14,12 +14,12 @@
     }
   },
   "facts": {
-    "total": 991,
+    "total": 992,
     "por": 146,
-    "nas": 144,
-    "asof": "2026-12-16",
-    "titles": 35,
-    "source": "cr7-goals.com/api/goals (counted from ESPN match data), read 20 Dec 2026"
+    "nas": 145,
+    "asof": "2026-12-23",
+    "titles": 36,
+    "source": "cr7-goals.com/api/goals (counted from ESPN match data), read 23 Dec 2026"
   },
   "seo": {
     "title": {
@@ -196,6 +196,7 @@
         { "id": "liga", "count": 2, "years": [2012, 2017], "emblem": "cup", "color1": "#2b2b33", "color2": "#0d0d10", "name": { "en": "La Liga", "ar": "الدوري الإسباني" }, "blurb": { "en": "The 2012 title came with a record 100 points and 46 league goals from him.", "ar": "لقب 2012 جاء برقم قياسي بلغ 100 نقطة، وسجّل فيه 46 هدفاً في الدوري." }, "image": { "src": "", "credit": "", "creditUrl": "" } },
         { "id": "sa", "count": 2, "years": [2019, 2020], "emblem": "cup", "color1": "#0d2f6b", "color2": "#05122b", "name": { "en": "Serie A", "ar": "الدوري الإيطالي" }, "blurb": { "en": "Champion in his first two seasons in Italy, with 31 league goals in 2019–20.", "ar": "بطل في أول موسمين له في إيطاليا، وسجّل 31 هدفاً في دوري 2019–20." }, "image": { "src": "", "credit": "", "creditUrl": "" } },
         { "id": "spl", "count": 1, "years": [2026], "emblem": "cup", "color1": "#8a6a00", "color2": "#10246b", "name": { "en": "Saudi Pro League", "ar": "دوري روشن السعودي" }, "blurb": { "en": "His first league title with Al Nassr, won at the age of 41.", "ar": "أول لقب دوري له مع النصر، حققه وهو في الحادية والأربعين." }, "image": { "src": "", "credit": "", "creditUrl": "" } },
+        { "id": "ssc", "count": 1, "years": [2026], "emblem": "cup", "color1": "#10246b", "color2": "#0a0f1a", "name": { "en": "Saudi Super Cup", "ar": "كأس السوبر السعودي" }, "blurb": { "en": "His penalty put Al Nassr ahead in the 3–1 final against Al Ahli.", "ar": "منح النصر التقدم من ركلة جزاء في النهائي أمام الأهلي، الذي انتهى 3–1." }, "image": { "src": "", "credit": "", "creditUrl": "" } },
         { "id": "usc", "count": 2, "years": [2014, 2017], "emblem": "cup", "color1": "#1d2a44", "color2": "#0a0f1a", "name": { "en": "UEFA Super Cup", "ar": "كأس السوبر الأوروبي" }, "blurb": { "en": "Two with Real Madrid. He scored both goals against Sevilla in 2014.", "ar": "لقبان مع ريال مدريد، وسجّل هدفي الفوز أمام إشبيلية عام 2014." }, "image": { "src": "", "credit": "", "creditUrl": "" } }
       ]
     },
@@ -339,8 +340,8 @@
           "ar": "خدمات أخرى"
         },
         "text": {
-          "en": "The site runs on Cloudflare, which handles your connection, including your IP address, to deliver and protect the pages. Goal pictures come from YouTube, and a video loads from YouTube's privacy-enhanced player only when you open it. Links to other sites follow those sites' own policies.",
-          "ar": "يعمل الموقع على Cloudflare، وهي تعالج اتصالك وعنوان IP لتوصيل الصفحات وحمايتها. صور الأهداف تأتي من يوتيوب، والفيديو يُحمّل من مشغل يوتيوب المعزز للخصوصية عندما تفتحه فقط. والروابط إلى المواقع الأخرى تتبع سياسات تلك المواقع."
+          "en": "The site runs on Cloudflare, which handles your connection, including your IP address, to deliver and protect the pages, and measures visits and page speed. Goal pictures come from YouTube, and a video loads from YouTube's privacy-enhanced player only when you open it. Links to other sites follow those sites' own policies.",
+          "ar": "يعمل الموقع على Cloudflare، وهي تعالج اتصالك وعنوان IP لتوصيل الصفحات وحمايتها، وتقيس الزيارات وسرعة الصفحات. صور الأهداف تأتي من يوتيوب، والفيديو يُحمّل من مشغل يوتيوب المعزز للخصوصية عندما تفتحه فقط. والروابط إلى المواقع الأخرى تتبع سياسات تلك المواقع."
         }
       },
       {
