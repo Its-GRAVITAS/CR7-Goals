@@ -19,6 +19,7 @@ import SITE from "../Assets/Data/Site.json";
 
 export { Counter, Goals, Content };
 
+let liveNow = { at: 0, data: null }; // the last /api/live answer
 let backedUp = ""; // the day already backed up, remembered so the storage isn't asked every minute
 
 const goals = (env) => env.GOALS.get(env.GOALS.idFromName("site"));
@@ -69,8 +70,13 @@ export default {
       return Response.json(md, { headers: { "Cache-Control": md?.live?.length ? "no-store" : "public, max-age=60", ...CORS } });
     }
     if (p === "/api/live") {
-      const { site } = await siteData(env, false);
-      return Response.json(await liveData(env, site), { headers: { "Cache-Control": "no-store", ...CORS } });
+      // many open pages ask at once during a match: the same answer serves them for 10 seconds
+      if (Date.now() - liveNow.at > 10e3) {
+        const { site } = await siteData(env, false);
+        const data = await liveData(env, site);
+        liveNow = { at: data.stale ? 0 : Date.now(), data };
+      }
+      return Response.json(liveNow.data, { headers: { "Cache-Control": "no-store", ...CORS } });
     }
     if (p === "/api/site") {
       const { site } = await siteData(env, false);
@@ -99,11 +105,11 @@ export default {
       const preview = url.searchParams.has("preview") && (await isAdmin(request, env));
       const { site, stamp } = await siteData(env, preview);
       if (p === "/site.webmanifest") return manifest(site);
-      const liveNow = await liveData(env, site);
-      liveNow.modified = modified(liveNow, stamp);
-      if (p === "/theme.css") return theme(site, liveNow, url);
-      if (p === "/sitemap.xml") return sitemap(site, liveNow, url);
-      return page(env, request, url, { site, live: liveNow, lang: p === "/ar" ? "ar" : "en", preview });
+      const now = await liveData(env, site);
+      now.modified = modified(now, stamp);
+      if (p === "/theme.css") return theme(site, now, url);
+      if (p === "/sitemap.xml") return sitemap(site, now, url);
+      return page(env, request, url, { site, live: now, lang: p === "/ar" ? "ar" : "en", preview });
     }
 
     const res = await env.ASSETS.fetch(request);

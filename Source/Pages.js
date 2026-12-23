@@ -32,8 +32,8 @@ export function noindex(res, live) {
   return out;
 }
 
-/** Cache key of /theme.css: changes when the data or the live numbers change. */
-const themeVersion = (site, live) => hash(JSON.stringify([site.theme, (site.sections || []).filter((s) => s.type === "teams" || s.kind === "trophies"), live?.facts?.total, live?.facts?.por, live?.facts?.nas]));
+/** Cache key of /theme.css: made from the file itself, so any change in it (data, numbers or code) gets a new address. */
+const themeVersion = (site, live) => hash(themeCss(site, live));
 
 /** The English or Arabic page, complete, from the template file. */
 export async function page(env, request, url, { site, live, lang, preview }) {
