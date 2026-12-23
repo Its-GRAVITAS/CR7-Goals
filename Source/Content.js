@@ -8,9 +8,10 @@ import { DurableObject } from "cloudflare:workers";
 import SITE from "../Assets/Data/Site.json";
 import BASE from "./SiteBase.json"; // Site.json as it was at the 22 Dec 2026 publish, the last one saved without its own base
 import { mergeSite, mergeOver, validateSite } from "../Assets/JS/Schema.js";
-import { randomId, sha } from "./Util.js";
+import { randomId, sha, riyadhDay } from "./Util.js";
 
 const KEEP_VERSIONS = 30;
+const KEEP_BACKUPS = 14;
 const SESSION_DAYS = 7;
 /** Bytes to base64 and back, for images inside the backup file. */
 const toB64 = (buf) => {
@@ -45,6 +46,7 @@ export class Content extends DurableObject {
     sql.exec("CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, type TEXT NOT NULL, name TEXT NOT NULL, size INTEGER NOT NULL, t INTEGER NOT NULL, data BLOB NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, exp INTEGER NOT NULL)");
     sql.exec("CREATE TABLE IF NOT EXISTS locks (ip TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)");
+    sql.exec("CREATE TABLE IF NOT EXISTS backups (day TEXT PRIMARY KEY, t INTEGER NOT NULL, data TEXT NOT NULL)");
     // One-time repair: the old visitor switch saved a whole copy of the site as "live"
     // without publishing, which froze every text at that day's Site.json. Such a copy
     // (sections inside, never published) is kept in the history and cut down to the switch.
@@ -68,8 +70,8 @@ export class Content extends DurableObject {
   }
   draftSite(d) { return mergeOver(this.kv("draftBase") || BASE, d, SITE); }
 
-  /** When the published data last changed (for sitemap lastmod and cache keys). */
-  stamp() { return this.kv("publishedAt", 0); }
+  /** The site and when its published data last changed. */
+  page(draft = false) { return { site: this.site(draft), stamp: this.kv("publishedAt", 0) }; }
 
   /** Everything the admin editor needs. */
   editorState() {
@@ -78,6 +80,7 @@ export class Content extends DurableObject {
       defaults: SITE, live: this.site(false), draft: draft ? this.draftSite(draft) : null,
       publishedAt: this.kv("publishedAt", 0), draftAt: draft ? this.kv("draftAt", 0) : 0,
       versions: this.sql.exec("SELECT id, t, note FROM versions ORDER BY id DESC LIMIT ?", KEEP_VERSIONS).toArray(),
+      backups: this.listBackups(),
     };
   }
 
@@ -147,6 +150,20 @@ export class Content extends DurableObject {
     this.setKv("publishedAt", Date.now());
     return { ok: true };
   }
+
+  /* ===== Nightly backups (the last 14 days) ===== */
+
+  /** True when today (Riyadh) has no backup yet. */
+  backupDue() { return !this.sql.exec("SELECT day FROM backups WHERE day = ?", riyadhDay()).toArray().length; }
+
+  /** Stores today's copy: the content (published and draft) and the goals side. Images aren't repeated in it. */
+  saveBackup(goals) {
+    const data = { kind: "cr7-goals-v2-export", version: 1, exportedAt: new Date().toISOString(), site: this.site(false), draft: this.kv("draft"), goals };
+    this.sql.exec("INSERT OR REPLACE INTO backups (day, t, data) VALUES (?, ?, ?)", riyadhDay(), Date.now(), JSON.stringify(data));
+    this.sql.exec("DELETE FROM backups WHERE day NOT IN (SELECT day FROM backups ORDER BY day DESC LIMIT ?)", KEEP_BACKUPS);
+  }
+  listBackups() { return this.sql.exec("SELECT day, t, LENGTH(data) AS size FROM backups ORDER BY day DESC").toArray(); }
+  getBackup(day) { return this.sql.exec("SELECT data FROM backups WHERE day = ?", String(day)).toArray()[0]?.data || null; }
 
   /* ===== Uploaded images ===== */
 

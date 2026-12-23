@@ -12,12 +12,14 @@ import { Counter, visitsApi } from "./Visits.js";
 import { Goals } from "./Goals.js";
 import { Content } from "./Content.js";
 import { admin, isAdmin, goalsOpts } from "./Admin.js";
-import { page, notFound, theme, robots, sitemap, manifest, noindex, isLive, hsts } from "./Pages.js";
+import { page, notFound, theme, robots, sitemap, manifest, modified, noindex, isLive, hsts } from "./Pages.js";
 import { hookSecret } from "./Bot.js";
-import { botOn, siteOrigin } from "./Util.js";
+import { botOn, siteOrigin, riyadhDay } from "./Util.js";
 import SITE from "../Assets/Data/Site.json";
 
 export { Counter, Goals, Content };
+
+let backedUp = ""; // the day already backed up, remembered so the storage isn't asked every minute
 
 const goals = (env) => env.GOALS.get(env.GOALS.idFromName("site"));
 const content = (env) => env.CONTENT.get(env.CONTENT.idFromName("site"));
@@ -25,7 +27,7 @@ const CORS = { "Access-Control-Allow-Origin": "*" };
 
 /** The published site data, or Site.json if the Content object can't answer. */
 async function siteData(env, draft) {
-  try { return { site: await content(env).site(draft), ok: true }; } catch { return { site: SITE, ok: false }; }
+  try { return { ...(await content(env).page(draft)), ok: true }; } catch { return { site: SITE, stamp: 0, ok: false }; }
 }
 
 /** The live numbers and lists, or the last numbers in the data if the Goals object can't answer. */
@@ -89,11 +91,12 @@ export default {
 
     if (p === "/" || p === "/ar" || p === "/theme.css" || p === "/sitemap.xml" || p === "/site.webmanifest") {
       const preview = url.searchParams.has("preview") && (await isAdmin(request, env));
-      const { site } = await siteData(env, preview);
+      const { site, stamp } = await siteData(env, preview);
       if (p === "/site.webmanifest") return manifest(site);
       const liveNow = await liveData(env, site);
+      liveNow.modified = modified(liveNow, stamp);
       if (p === "/theme.css") return theme(site, liveNow, url);
-      if (p === "/sitemap.xml") return sitemap(site, liveNow, await content(env).stamp().catch(() => 0), url);
+      if (p === "/sitemap.xml") return sitemap(site, liveNow, url);
       return page(env, request, url, { site, live: liveNow, lang: p === "/ar" ? "ar" : "en", preview });
     }
 
@@ -106,6 +109,11 @@ export default {
     ctx.waitUntil((async () => {
       const { site } = await siteData(env, false);
       await goals(env).tick(siteOrigin(env), goalsOpts(site));
+      // once a day, just after midnight in Riyadh: a copy of everything the admin can lose
+      if (backedUp !== riyadhDay()) {
+        if (await content(env).backupDue()) await content(env).saveBackup(await goals(env).backupData());
+        backedUp = riyadhDay();
+      }
     })());
   },
 };

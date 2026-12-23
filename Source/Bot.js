@@ -17,17 +17,18 @@ export const COMMANDS = [
 export const BATCH = 25; // Telegram messages per alarm run (limit is ~30/s)
 export const PRE_MATCH = 2 * 3600e3; // reminder this long before kick-off
 
-// Default goal message; the admin page can change it. {placeholders} are filled in per goal.
+// Default messages (goal, cancelled goal, reminder, welcome); the admin page can change them. {placeholders} are filled in per goal.
 export const DEFAULT_TPL = {
   ar: "⚽️ الدون سجّـل!\n\nالهدف رقم {total} في مسيرته{match}\n\n🔥 باقي {left} {goals_word} على الألفية\n\n{link}",
   en: "⚽️ Ronaldo scores!\n\nCareer goal #{total}{match}\n\n🔥 {left} to go to 1,000\n\n{link}",
   car: "❌ الهدف انلغى\n\nالـ VAR ألغى هدف الدون{match}\n\nالعدد رجع {total}، وباقي {left} {goals_word} على الألفية\n\n{link}",
+  par: "⏰ باقي {in} على مباراة الدون!\n\n🆚 {match}{competition}\n🕗 الساعة {time} بتوقيت السعودية\n\nتابع العداد مباشر 👇\n{link}",
+  pen: "⏰ Ronaldo plays in {in}!\n\n🆚 {match}{competition}\n🕗 Kick-off {time} (Saudi time)\n\nFollow the live count 👇\n{link}",
+  sar: "أهلاً 👋 تم تفعيل التنبيهات ✅\nكل ما سجّل الدون بيوصلك تنبيه هنا.\n\n{now}\n\nللإيقاف أرسل /stop\nFor English send /english",
+  sen: "Hi 👋 Alerts are on ✅\nYou'll get a message here every time Ronaldo scores.\n\n{now}\n\nTo stop, send /stop\nللعربية أرسل /arabic",
   cen: "❌ Goal ruled out\n\nRonaldo's goal was disallowed{match}\n\nBack to {total}, {left} to go to 1,000\n\n{link}",
 };
-export const TPL_KEYS = ["ar", "en", "car", "cen"];
-
-const AR_LG = { "ksa.1": "دوري روشن السعودي", "afc.champions": "دوري أبطال آسيا للنخبة", "afc.cl": "دوري أبطال آسيا للنخبة", "ksa.kings.cup": "كأس خادم الحرمين الشريفين", "ksa.super_cup": "كأس السوبر السعودي", "uefa.nations": "دوري الأمم الأوروبية", "fifa.worldq.uefa": "تصفيات كأس العالم", "fifa.world": "كأس العالم", "uefa.euroq": "تصفيات كأس أمم أوروبا", "uefa.euro": "كأس أمم أوروبا", "fifa.friendly": "مباراة دولية ودية", "club.friendly": "مباراة ودية" };
-export const LG_EN = { "ksa.1": "Saudi Pro League", "afc.champions": "AFC Champions League Elite", "ksa.kings.cup": "Saudi King's Cup", "ksa.super_cup": "Saudi Super Cup", "uefa.nations": "UEFA Nations League", "fifa.worldq.uefa": "World Cup qualifiers", "fifa.world": "FIFA World Cup", "uefa.euro": "UEFA Euro", "fifa.friendly": "International friendly", "club.friendly": "Club friendly" };
+export const TPL_KEYS = ["ar", "en", "car", "cen", "par", "pen", "sar", "sen"];
 
 const link = (env, ar) => siteOrigin(env) + (ar ? "/ar" : "");
 
@@ -69,36 +70,33 @@ function leftText(ms, ar) {
   return [h ? `${h} hour${h > 1 ? "s" : ""}` : "", r ? `${r} minutes` : ""].filter(Boolean).join(" ");
 }
 
-/** What the reminder and the new-time message share: the teams, the competition and the time in Riyadh. */
-function matchLines(m, ar, teamAr) {
+/** What the reminder and the new-time message are filled with. names: the Arabic team names and the competitions of the site data. */
+function matchVals(env, m, ar, names) {
   const me = m.team === "por" ? (ar ? "البرتغال" : "Portugal") : (ar ? "النصر" : "Al Nassr");
-  const opp = ar ? m.oppAr || teamAr(m.opp) : m.opp;
+  const opp = ar ? m.oppAr || names.team(m.opp) : m.opp;
   const [h, a] = m.home === 0 ? [opp, me] : [me, opp];
   const t = new Date(Date.parse(m.date) + 3 * 3600e3);
   const hh = t.getUTCHours(), mm = String(t.getUTCMinutes()).padStart(2, "0"), h12 = hh % 12 || 12;
-  const lg = String(m.league || "").toLowerCase();
-  const comp = ar ? (AR_LG[lg] || m.leagueNameAr || m.leagueName || "") : (m.leagueName || LG_EN[lg] || "");
+  const lg = names.leagues[String(m.league || "").toLowerCase()];
+  const comp = ar ? lg?.ar || m.leagueNameAr || m.leagueName || "" : m.leagueName || lg?.en || "";
   return {
-    teams: `🆚 ${h} ${ar ? "ضد" : "vs"} ${a}${comp ? `\n🏆 ${comp}` : ""}`,
+    match: `${h} ${ar ? "ضد" : "vs"} ${a}`, competition: comp ? `\n🏆 ${comp}` : "",
     time: `${h12}:${mm} ${ar ? (hh < 12 ? "ص" : "م") : hh < 12 ? "AM" : "PM"}`,
-    day: `${t.getUTCDate()}/${t.getUTCMonth() + 1}`,
+    day: `${t.getUTCDate()}/${t.getUTCMonth() + 1}`, in: leftText(Date.parse(m.date) - Date.now(), ar), link: link(env, ar),
   };
 }
 
-/** Reminder before a match (2 hours, or less if the match was found late). teamAr names the opponent in Arabic. */
-export function preMatchText(env, m, ar, teamAr) {
-  const x = matchLines(m, ar, teamAr), left = leftText(Date.parse(m.date) - Date.now(), ar);
-  return ar
-    ? `⏰ باقي ${left} على مباراة الدون!\n\n${x.teams}\n🕗 الساعة ${x.time} بتوقيت السعودية\n\nتابع العداد مباشر 👇\n${link(env, true)}`
-    : `⏰ Ronaldo plays in ${left}!\n\n${x.teams}\n🕗 Kick-off ${x.time} (Saudi time)\n\nFollow the live count 👇\n${link(env, false)}`;
+/** Reminder before a match (2 hours, or less if the match was found late). */
+export function preMatchText(env, m, ar, names) {
+  const k = ar ? "par" : "pen";
+  return fillTpl(names.tpl?.[k] || DEFAULT_TPL[k], matchVals(env, m, ar, names));
 }
 
 /** Sent when a match changes its time after the reminder went out. */
-export function movedText(env, m, ar, teamAr) {
-  const x = matchLines(m, ar, teamAr);
-  return ar
-    ? `🔁 تغيّر موعد مباراة الدون\n\n${x.teams}\n🕗 الموعد الجديد: ${x.day} الساعة ${x.time} بتوقيت السعودية\n\n${link(env, true)}`
-    : `🔁 Ronaldo's match has a new time\n\n${x.teams}\n🕗 New kick-off: ${x.day}, ${x.time} (Saudi time)\n\n${link(env, false)}`;
+export function movedText(env, m, ar, names) {
+  return fillTpl(ar
+    ? "🔁 تغيّر موعد مباراة الدون\n\n🆚 {match}{competition}\n🕗 الموعد الجديد: {day} الساعة {time} بتوقيت السعودية\n\n{link}"
+    : "🔁 Ronaldo's match has a new time\n\n🆚 {match}{competition}\n🕗 New kick-off: {day}, {time} (Saudi time)\n\n{link}", matchVals(env, m, ar, names));
 }
 
 /** Calls the Telegram API. In preview mode it never leaves the Worker. */
@@ -134,9 +132,8 @@ export async function onUpdate(g, u) {
 
   if (cmd === "/start") {
     g.sql.exec("INSERT INTO subs (chat, lang, since) VALUES (?, ?, ?) ON CONFLICT(chat) DO NOTHING", chat, ar ? "ar" : "en", Date.now());
-    return reply(ar
-      ? `أهلاً 👋 تم تفعيل التنبيهات ✅\nكل ما سجّل الدون بيوصلك تنبيه هنا.\n\n${now}\n\nللإيقاف أرسل /stop\nFor English send /english`
-      : `Hi 👋 Alerts are on ✅\nYou'll get a message here every time Ronaldo scores.\n\n${now}\n\nTo stop, send /stop\nللعربية أرسل /arabic`);
+    const k = ar ? "sar" : "sen";
+    return reply(fillTpl(g.settings().tpl[k] || DEFAULT_TPL[k], { now, link: link(env, ar) }));
   }
   if (cmd === "/english" || cmd === "/arabic") {
     const lang = cmd === "/arabic" ? "ar" : "en";

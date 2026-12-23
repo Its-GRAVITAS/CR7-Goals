@@ -8,7 +8,7 @@
    - No password or secret is ever in this file: the session is an
      HttpOnly cookie set by the Worker.
    ===================================================================== */
-import { SECTION_TYPES, PARTS, itemSchema, getPath, setPath, validateSite, ytId, checkField } from "./Schema.js";
+import { SECTION_TYPES, PARTS, itemSchema, getPath, setPath, validateSite, ytId, checkField, ALERT_KINDS } from "./Schema.js";
 import { context, plain, pick, SMALL_W } from "./Render.js";
 
 /* ===== Small helpers ===== */
@@ -51,6 +51,8 @@ function ico(name) {
 const btn = (label, onclick, cls = "button button--ghost button--sm", more = {}) => h("button", { type: "button", class: cls, onclick, ...more }, label);
 const iconBtn = (name, label, onclick) => h("button", { type: "button", class: "button button--ghost button--sm button--icon", "aria-label": label, title: label, onclick }, ico(name));
 const box = (title, ...kids) => h("section", { class: "box" }, title ? h("div", { class: "box__head" }, h("h2", { class: "box__title", text: title })) : null, ...kids);
+/** Wrapper of a wide table: scrolls sideways, also from the keyboard. */
+const TABLE = (label) => ({ class: "table-wrap", tabindex: "0", role: "region", "aria-label": label });
 const p = (text, cls = "box__text") => h("p", { class: cls, text });
 
 const DT = new Intl.DateTimeFormat("ar-u-nu-latn-ca-gregory", { timeZone: "Asia/Riyadh", dateStyle: "medium", timeStyle: "short" });
@@ -149,6 +151,7 @@ function placeOf(path) {
   }
   const part = path.split(".")[0];
   if (PARTS[part]) return `${PARTS[part].label} · ${(PARTS[part].fields.find((f) => path.startsWith(`${part}.${f.k}`)) || {}).label || path}`;
+  if (part === "dict") return `الأسماء · ${path.slice(5)}`;
   if (part === "theme") return `التصميم · ${path.slice(6)}`;
   return path;
 }
@@ -165,6 +168,7 @@ function goTo(path) {
   if (m) { S.sel = +m[1]; location.hash = "content"; }
   else if (path.startsWith("seo")) location.hash = "seo";
   else if (path.startsWith("theme")) location.hash = "design";
+  else if (path.startsWith("dict")) location.hash = "names";
   else location.hash = "parts";
   modal.close();
   S.tab = tabFromHash();
@@ -236,7 +240,7 @@ async function publish() {
 
 async function discard() {
   if (!(await confirmBox("تجاهل التعديلات", "التعديلات اللي ما انشرت تنمسح، والموقع يبقى زي ما هو.", "تجاهلها", true))) return;
-  if (hasDraft()) await api("discard", "POST", {});
+  if (hasDraft()) { const r = await api("discard", "POST", {}); if (!r.ok) return toast(r.msg || "ما تم", true); }
   await load();
   render();
   toast("رجعت للنسخة المنشورة");
@@ -245,7 +249,7 @@ async function discard() {
 /* ===== Top bar and tabs ===== */
 
 const TABS = [
-  ["overview", "نظرة عامة"], ["content", "الأقسام"], ["parts", "أجزاء الصفحة"], ["design", "التصميم"], ["seo", "محركات البحث"],
+  ["overview", "نظرة عامة"], ["content", "الأقسام"], ["parts", "أجزاء الصفحة"], ["names", "الأسماء"], ["design", "التصميم"], ["seo", "محركات البحث"],
   ["auto", "الأتمتة والتحقق"], ["goals", "الأهداف والمباريات"], ["bot", "بوت تيليجرام"], ["visits", "الزوار"], ["backup", "النسخ والصور"],
 ];
 const bar = {};
@@ -262,7 +266,7 @@ function shell() {
   const logout = h("form", { method: "post", action: "/admin/logout" }, h("button", { class: "button button--ghost button--sm", type: "submit", text: "خروج" }));
   bar.tabs = TABS.map(([id, label]) => h("button", { type: "button", class: "tabs__btn", onclick: () => { location.hash = id; } }, h("span", { text: label })));
   app.replaceChildren(
-    h("header", { class: "bar" }, h("a", { class: "logo", href: "/ar", target: "_blank", rel: "noopener", "aria-label": "فتح الموقع" }, "CR", h("b", { text: "7" })),
+    h("header", { class: "bar" }, h("a", { class: "logo", href: "/ar", target: "_blank", rel: "noopener", "aria-label": "CR7 فتح الموقع" }, "CR", h("b", { text: "7" })),
       h("span", { class: "bar__title", text: "لوحة التحكم" }), h("span", { class: "chip chip--neutral", text: S.mode === "production" ? "الموقع الأساسي" : "نسخة v2 (معاينة)" }), bar.status,
       h("div", { class: "bar__actions" }, bar.save, bar.preview, bar.publish, bar.discard, logout)),
     h("nav", { class: "tabs", "aria-label": "أقسام لوحة التحكم" }, bar.tabs),
@@ -327,7 +331,11 @@ function markErrors(root) {
     el.classList.add("is-invalid");
     const msg = el.querySelector(":scope > .field__error");
     if (msg) msg.textContent = e.msg;
-    for (let d = el.closest("details"); d; d = d.parentElement?.closest("details")) { d.open = true; d.classList.add("is-invalid"); }
+    for (let d = el.closest("details, .row"); d; d = d.parentElement?.closest("details, .row")) {
+      if (d.tagName === "DETAILS") d.open = true;
+      else { const b = d.querySelector(":scope > .row__body"); if (b) { b.hidden = false; d.querySelector(".row__open")?.setAttribute("aria-expanded", "true"); } }
+      d.classList.add("is-invalid");
+    }
   }
 }
 
@@ -377,6 +385,9 @@ function field(fd, obj, base) {
     case "years":
       control = text((v || []).join("، "), { dir: "ltr", placeholder: "2008, 2014", oninput: (e) => set((e.target.value.match(/\d{4}/g) || []).map(Number)) });
       break;
+    case "lines":
+      control = h("textarea", { class: "input", rows: 4, dir: "auto", value: (v || []).join("\n"), oninput: (e) => set(e.target.value.split("\n").map((x) => x.trim()).filter(Boolean)) });
+      break;
     case "video": {
       const th = h("img", { class: "thumb", alt: "", hidden: !ytId(v) });
       if (ytId(v)) th.src = `https://i.ytimg.com/vi/${ytId(v)}/mqdefault.jpg`;
@@ -409,6 +420,13 @@ const fieldsOf = (fields, obj, base) => h("div", { class: "fields" }, fields.map
 function imageControl(fd, obj, v, set) {
   const th = h("img", { class: "thumb", alt: "", hidden: !v });
   if (v) th.src = v;
+  // a typed path or a library photo: its size is read from the picture, so the page keeps its place while it loads
+  th.addEventListener("load", () => {
+    const at = fd.k.replace(/\.src$/, ""), im = at !== fd.k && getPath(obj, at);
+    if (!im || !im.src || !th.naturalWidth || (im.width === th.naturalWidth && im.height === th.naturalHeight) || im.src === v) return;
+    im.width = th.naturalWidth; im.height = th.naturalHeight;
+    changed();
+  });
   // the hero photo keeps its width, height and phone copy in step with it
   const baseKey = fd.k.replace(/\.src$/, "");
   const twin = baseKey !== fd.k ? getPath(obj, baseKey) || {} : {};
@@ -467,13 +485,18 @@ function listEditor(arr, fields, base, titleOf) {
       const key = `${base}[${i}]`;
       const tool = (name, label, fn) => iconBtn(name, label, (e) => { e.preventDefault(); e.stopPropagation(); fn(); });
       const move = (to) => { if (to < 0 || to >= arr.length) return; arr.splice(to, 0, arr.splice(i, 1)[0]); changed(); draw(); };
-      const d = h("details", { class: "row", open: S.open.has(key), ontoggle: (e) => { if (e.target === d) (d.open ? S.open.add(key) : S.open.delete(key)); } },
-        h("summary", { class: "row__head" }, handle(), h("span", { class: "row__title", text: titleOf(it, i) || `عنصر ${i + 1}` }),
+      const body = h("div", { class: "row__body", hidden: !S.open.has(key) }, fieldsOf(fields, it, key));
+      const title = h("button", { type: "button", class: "row__title row__open", "aria-expanded": String(!body.hidden), text: titleOf(it, i) || `عنصر ${i + 1}`, onclick: () => {
+        body.hidden = !body.hidden;
+        title.setAttribute("aria-expanded", String(!body.hidden));
+        if (body.hidden) S.open.delete(key); else S.open.add(key);
+      } });
+      return h("div", { class: "row" },
+        h("div", { class: "row__head" }, handle(), title,
           h("span", { class: "row__tools" }, tool("up", "طلّعه فوق", () => move(i - 1)), tool("down", "نزّله تحت", () => move(i + 1)),
             tool("copy", "نسخة منه", () => { arr.splice(i + 1, 0, structuredClone(it)); changed(); draw(); }),
             tool("trash", "احذفه", async () => { if (await confirmBox("حذف", `ينحذف «${titleOf(it, i) || "العنصر"}». تقدر ترجعه بتجاهل التعديلات قبل النشر.`, "احذف", true)) { arr.splice(i, 1); changed(); draw(); } }))),
-        h("div", { class: "row__body" }, fieldsOf(fields, it, key)));
-      return d;
+        body);
     }));
     markErrors(list);
   };
@@ -541,13 +564,15 @@ async function mediaLibrary(use) {
       h("img", { src: `/Media/${m.id}`, alt: m.name, loading: "lazy" }), h("span", { class: "media-card__name", text: m.name, title: m.name }), h("span", { class: "muted", text: `${kb(m.size)} · ${when(m.t)}` }),
       h("div", { class: "actions" }, use ? btn("اختيار", () => { modal.close(); use({ url: `/Media/${m.id}` }); }, "button button--primary button--sm") : null,
         btn("نسخ المسار", () => navigator.clipboard?.writeText(`/Media/${m.id}`).then(() => toast("انتسخ المسار"))),
-        iconBtn("trash", "حذف", async () => { await api(`media?id=${encodeURIComponent(m.id)}`, "DELETE"); S.media = null; toast("انحذفت. إذا كانت مستخدمة بيطلع مكانها شكل بديل"); mediaLibrary(use); })))))
+        iconBtn("trash", "حذف", async () => { if (!(await api(`media?id=${encodeURIComponent(m.id)}`, "DELETE")).ok) return toast("ما انحذفت", true); S.media = null; toast("انحذفت. إذا كانت مستخدمة بيطلع مكانها شكل بديل"); mediaLibrary(use); })))))
       : p("ما فيه صور مرفوعة. الصور تنضغط وتتحول WebP تلقائي قبل الرفع (أقصى حجم 1.8 ميجا)."),
   ], [uploadButton((r) => { if (use) { modal.close(); use(r); } else mediaLibrary(); })], true);
 }
 
 /* ===== Views ===== */
 
+/** A team's key in the names list, made from its English name the same way the site does. */
+const teamKey = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
 const secName = (sec) => pick(sec.nav, "ar") || pick(sec.title, "ar") || SECTION_TYPES[sec.type]?.label.replace(/ *\(.*\)/, "") || sec.id;
 const typeLabel = (sec) => (sec.type === "carousel" ? SECTION_TYPES.carousel.kinds[sec.kind]?.label || "بطاقات" : SECTION_TYPES[sec.type]?.label || sec.type);
 
@@ -580,7 +605,7 @@ const VIEWS = {
     const drawList = () => {
       list.replaceChildren(...secs.map((sec, i) => h("div", { class: `row${i === S.sel ? " is-selected" : ""}${sec.visible === false ? " is-hidden-item" : ""}` },
         h("div", { class: "row__head", onclick: (e) => { if (e.target.closest("button, input, .row__handle")) return; S.sel = i; render(); } },
-          handle(), h("span", { class: "row__title" }, h("span", { text: secName(sec) }), h("span", { class: "row__sub", text: typeLabel(sec) })),
+          handle(), h("button", { type: "button", class: "row__title row__open", "aria-pressed": String(i === S.sel), onclick: () => { S.sel = i; render(); } }, h("span", { text: secName(sec) }), h("span", { class: "row__sub", text: typeLabel(sec) })),
           h("input", { class: "switch", type: "checkbox", checked: sec.visible !== false, "aria-label": `إظهار ${secName(sec)}`, title: "ظاهر في الموقع", onchange: (e) => { sec.visible = e.target.checked; changed(); drawList(); } }),
           h("span", { class: "row__tools" }, iconBtn("up", "طلّعه فوق", () => moveSec(i, i - 1)), iconBtn("down", "نزّله تحت", () => moveSec(i, i + 1)))))));
     };
@@ -625,6 +650,38 @@ const VIEWS = {
     return [head("أجزاء الصفحة", "الهيدر والإعلان والفوتر وصفحة 404 ومعلومات الموقع، باللغتين."),
       ...order.map((k) => { S.doc[k] ||= {}; return box(PARTS[k].label, PARTS[k].help ? p(PARTS[k].help) : null, fieldsOf(PARTS[k].fields, S.doc[k], k)); }),
       box("نصوص الواجهة العامة", p("رسائل التحميل والأخطاء والأزرار الصغيرة في كل الصفحات."), uiEditor())];
+  },
+
+  /* ----- Names: teams, competitions, months ----- */
+  names() {
+    const D = (S.doc.dict ||= {});
+    D.teams ||= {}; D.leagues ||= {};
+    const teams = h("div", { class: "cols" }), leagues = h("div", { class: "fields" });
+    const cell = (label, value, on, ltr) => h("label", { class: "field" }, h("span", { class: `field__label${ltr ? " ltr" : ""}`, text: label }), h("input", { class: "input", value, maxlength: 60, oninput: (e) => { on(e.target.value); changed(); } }));
+    const drawTeams = () => teams.replaceChildren(...Object.keys(D.teams).sort().map((k) => cell(k, D.teams[k], (x) => { D.teams[k] = x; }, true)));
+    const drawLeagues = () => leagues.replaceChildren(...Object.keys(D.leagues).map((k) => h("div", { class: "cols" },
+      cell(`${k} · عربي`, D.leagues[k].ar || "", (x) => { D.leagues[k].ar = x; }), cell(`${k} · English`, D.leagues[k].en || "", (x) => { D.leagues[k].en = x; }))));
+    drawTeams(); drawLeagues();
+    const missing = (S.goals.alerts || []).filter((a) => a.open && a.kind === "names").map((a) => (a.msg.match(/«(.+?)»/) || [])[1]).filter(Boolean);
+    const en = h("input", { class: "input", dir: "ltr", placeholder: "Al Wasl", value: missing[0] || "" }), ar = h("input", { class: "input", placeholder: "الوصل" });
+    const code = h("input", { class: "input", dir: "ltr", placeholder: "ksa.super_cup" });
+    const L = (label, el) => h("label", { class: "field" }, h("span", { class: "field__label", text: label }), el);
+    return [head("الأسماء", "أسماء الفرق والبطولات والأشهر في الموقع وفي رسائل البوت. احفظ وانشر بعد التعديل."),
+      missing.length ? h("p", { class: "notice", text: `ناقصها اسم عربي: ${missing.join("، ")}` }) : null,
+      box("أضف فريق", p("اكتب اسم الفريق بالإنجليزي زي ما يطلع في المصدر، واسمه بالعربي."), h("div", { class: "cols" }, L("بالإنجليزي", en), L("بالعربي", ar)),
+        h("div", { class: "actions" }, btn("أضف", () => {
+          const k = teamKey(en.value).replace(/^al(?=.{3})/, "");
+          if (!k || !ar.value.trim()) return toast("اكتب الاسمين", true);
+          D.teams[k] = ar.value.trim(); en.value = ar.value = ""; changed(); drawTeams(); toast("انضاف الفريق. احفظ وانشر عشان يظهر");
+        }, "button button--primary button--sm"))),
+      box("البطولات", leagues, h("div", { class: "field__row" }, code, btn("+ بطولة", () => {
+        const k = code.value.trim().toLowerCase();
+        if (!/^[a-z0-9._-]{2,40}$/.test(k)) return toast("اكتب رمز البطولة بالإنجليزي", true);
+        D.leagues[k] ||= { en: "", ar: "" }; code.value = ""; changed(); drawLeagues();
+      }))),
+      box("الفرق بالعربي", teams),
+      box("الأشهر والأيام", h("div", { class: "cols" }, [["months", "ar", "الأشهر"], ["months", "en", "Months"], ["monthsShort", "en", "Months (short)"], ["weekdays", "ar", "الأيام (من الأحد)"], ["weekdays", "en", "Weekdays (from Sunday)"]].map(([k, l, label]) =>
+        field({ k: `${k}.${l}`, t: "lines", label }, D, "dict"))))];
   },
 
   /* ----- Design tokens with a live preview ----- */
@@ -693,15 +750,16 @@ const VIEWS = {
     const rows = [["total", "المجموع"], ["por", "البرتغال"], ["nas", "النصر"], ["asof", "حتى تاريخ"]];
     const pinIn = Object.fromEntries(rows.map(([k]) => [k, h("input", { class: k === "asof" ? "input input--date" : "input input--num", type: k === "asof" ? "date" : "number", value: g.pins[k] ?? "", placeholder: String(g.facts[k] ?? "") })]));
     const scopes = ["global", "goals", "matches", "live", "links"];
-    return [head("الأتمتة والتحقق", "كل رقم يتحدث تلقائي، ويوصل للموقع بس بعد ما يعدّي الفحوصات: البرتغال + النصر + باقي الأندية = المجموع، وما فيه نزول بدون سبب أو قفزة غريبة، ونفس الرقم في مصدر ثاني. إذا اختلفت المصادر يبقى آخر رقم مؤكد ويطلع لك تنبيه."),
-      box("الأرقام ومصادرها", h("div", { class: "table-wrap" }, h("table", { class: "table" },
-        h("thead", {}, h("tr", {}, ["", "على الموقع", "آخر رقم مؤكد", "ESPN (العدّ)", "المصدر الثاني", "مثبّت يدوي"].map((x) => h("th", { scope: "col", text: x })))),
+    return [head("الأتمتة والتحقق", "كل رقم يتحدث تلقائي، ويوصل للموقع بس بعد ما يعدّي الفحوصات: البرتغال + النصر + باقي الأندية = المجموع، وما فيه نزول بدون سبب أو قفزة غريبة. إذا ما عدّى الفحص يبقى آخر رقم مؤكد، ويوصلك تنبيه هنا وفي تيليجرام."),
+      box("الأرقام ومصادرها", h("div", TABLE("الأرقام ومصادرها"), h("table", { class: "table" },
+        h("thead", {}, h("tr", {}, ["القيمة", "على الموقع", "آخر رقم مؤكد", "ESPN (العدّ)", "المصدر الثاني", "مثبّت يدوي"].map((x) => h("th", { scope: "col", text: x })))),
         h("tbody", {}, rows.map(([k, label]) => h("tr", {}, h("th", { scope: "row", text: label }),
           [g.facts[k], g.confirmed?.[k], g.state?.[k], g.verify?.[k], g.pins[k]].map((x) => h("td", { class: "num", text: x ?? "—" }))))))),
         h("dl", { class: "kv" },
           h("dt", { text: "المصدر الأول" }), h("dd", { text: "ESPN (مجاني بدون مفتاح): المباريات كل 3 ساعات، والأهداف كل دقيقة وقت المباراة، والهدف ينحسب بعد 3 دقايق (VAR)" }),
-          h("dt", { text: "المصدر الثاني" }), h("dd", { class: "ltr", text: g.verifyUrl || "—" }),
-          h("dt", { text: "آخر فحص للمصدر الثاني" }), h("dd", { text: when(g.verify?.at) }),
+          h("dt", { text: "المصدر الثاني" }), h("dd", { text: g.hl?.on ? "Highlightly: يكمّل المباريات اللي ما عند ESPN، والهدف ينحسب من أول مصدر يعرضه" : "Highlightly: المفتاح مو مضاف" }),
+          h("dt", { text: "طلبات Highlightly الباقية اليوم" }), h("dd", { text: g.hl?.on ? `${g.hl.left} من 100` : "—" }),
+          h("dt", { text: "آخر رد من Highlightly" }), h("dd", { text: when(g.hl?.okAt) }),
           h("dt", { text: "آخر تأكيد" }), h("dd", { text: `${when(g.meta?.confirmed?.at)} · ${g.meta?.confirmed?.source || ""}` }),
           h("dt", { text: "باقي الأندية (ثابت)" }), h("dd", { text: g.fixedClubs ?? "—" }),
           h("dt", { text: "آخر تحديث للمباريات" }), h("dd", { text: when(g.scheduleAt) })),
@@ -759,41 +817,59 @@ const VIEWS = {
     const mHome = h("select", { class: "select" }, [[1, "على أرضه"], [0, "خارج أرضه"], [2, "محايد"]].map(([v, l]) => h("option", { value: v, text: l })));
     const L = (label, el) => h("label", { class: "field" }, h("span", { class: "field__label", text: label }), el);
     const matchRow = (m) => h("tr", {}, h("td", { text: when(Date.parse(m.date)) }), h("td", { text: m.team === "por" ? "البرتغال" : "النصر" }), h("td", { text: m.opp }), h("td", { text: m.leagueName || m.league || "" }),
-      h("td", { class: "num", text: m.score || (m.nums ? m.nums.join("، ") : "") }));
+      h("td", { class: "num", text: m.score || (m.nums ? m.nums.join("، ") : "") }),
+      h("td", {}, m.manual ? null : btn("أخفها", async (e) => { const b = e.currentTarget; if (await confirmBox("إخفاء مباراة", `تختفي مباراة ${m.opp} من الموقع ومن تذكير البوت. أهدافها تبقى محسوبة، وتقدر ترجعها من نفس الصفحة.`, "أخفها")) action({ type: "hide", id: m.id, opp: m.opp, date: m.date, on: true }, b); })));
+    // goals the automation counted that have no card written yet: one click opens a card with what is known
+    const latest = S.doc.sections.find((x) => x.kind === "latest"), written = new Set((latest?.items || []).map((x) => +x.n));
+    const bare = latest ? (g.recorded || []).filter((x) => !written.has(x.n)) : [];
+    const complete = (x) => {
+      const L2 = S.doc.dict?.teams || {}, k = teamKey(x.opp), min = parseInt(x.minute, 10);
+      latest.items.unshift({ n: x.n, date: new Date(Date.parse(x.date) + 3 * 3600e3).toISOString().slice(0, 10), team: x.team, opp: { en: x.opp, ar: x.oppAr || L2[k] || L2[k.replace(/^al/, "")] || x.opp }, home: x.home, us: x.us, them: x.them,
+        ...(min ? { minute: min } : {}), how: x.how || "", league: x.league, assist: null, video: "", start: null });
+      latest.items.sort((a, b) => b.n - a.n);
+      const i = S.doc.sections.indexOf(latest);
+      S.sel = i; S.open.add(`sections[${i}].items[${latest.items.findIndex((y) => y.n === x.n)}]`);
+      changed(); location.hash = "content";
+      toast("كمّل طريقة الهدف والصانع والفيديو، وبعدها احفظ وانشر");
+    };
     return [head("الأهداف والمباريات", "للحالات اللي ESPN ما يغطيها: تعديل الأرقام، إضافة هدف أو إلغاؤه، وإضافة مباراة يدوي."),
       h("div", { class: "cols" },
         box("الأرقام الحالية", h("div", { class: "stat" }, h("span", { class: "stat__value", text: num(f.total) }), h("span", { class: "stat__label", text: `البرتغال ${f.por} · النصر ${f.nas} · باقي ${f.left}` }))),
-        box("آخر هدف", g.last ? h("dl", { class: "kv" }, h("dt", { text: "الرقم" }), h("dd", { text: g.last.total }), h("dt", { text: "المباراة" }), h("dd", { text: g.last.score || "—" }), h("dt", { text: "الدقيقة" }), h("dd", { text: g.last.minute || "—" }), h("dt", { text: "الوقت" }), h("dd", { text: when(g.last.at) })) : p("ما فيه هدف مسجّل من v2 للحين."))),
+        box("آخر هدف", g.last ? h("dl", { class: "kv" }, h("dt", { text: "الرقم" }), h("dd", { text: g.last.total }), h("dt", { text: "المباراة" }), h("dd", { text: g.last.score || "—" }), h("dt", { text: "الدقيقة" }), h("dd", { text: g.last.minute || "—" }), h("dt", { text: "الوقت" }), h("dd", { text: when(g.last.at) })) : p("ما فيه هدف مسجّل للحين."))),
+      bare.length ? box("أهداف تنقصها تفاصيل", p("تظهر في «آخر عشرة أهداف» تلقائي. أضف لها طريقة التسجيل وصانع الهدف والفيديو."), h("div", { class: "list" }, bare.map((x) => h("div", { class: "row" }, h("div", { class: "row__head" },
+        h("span", { class: "row__title", text: `الهدف ${x.n} · ${x.opp} · ${x.minute || ""}` }), btn("أكمل بياناته", () => complete(x), "button button--primary button--sm")))))) : null,
       box("تعديل الأرقام (بدون رسالة)", p("لازم البرتغال + النصر + باقي الأندية يساوي المجموع."),
         h("div", { class: "cols" }, L("المجموع", setIn.total), L("البرتغال", setIn.por), L("النصر", setIn.nas), L("حتى تاريخ", asof)),
         h("div", { class: "actions" }, btn("احفظ الأرقام", (e) => action({ type: "set", total: setIn.total.value, por: setIn.por.value, nas: setIn.nas.value, asof: asof.value }, e.currentTarget), "button button--primary button--sm"))),
       h("div", { class: "cols" },
         box("أضف هدف", h("div", { class: "fields" }, L("الفريق", goalTeam), L("المباراة والنتيجة (اختياري)", score), L("الدقيقة (اختياري)", minute),
-          h("label", { class: "check" }, send, S.bot ? "أرسل رسالة للمشتركين" : "إرسال رسالة (مطفي في v2)"),
+          h("label", { class: "check" }, send, S.bot ? "أرسل رسالة للمشتركين" : "إرسال رسالة (البوت مطفي في نسخة المعاينة)"),
           h("div", { class: "actions" }, btn("أضف الهدف", (e) => action({ type: "goal", team: goalTeam.value, score: score.value, minute: minute.value, send: send.checked }, e.currentTarget), "button button--primary button--sm")))),
         box("تراجع عن آخر هدف", h("div", { class: "fields" }, L("الفريق", undoTeam),
-          h("label", { class: "check" }, undoSend, S.bot ? "أرسل رسالة إلغاء للمشتركين" : "رسالة الإلغاء (مطفية في v2)"),
+          h("label", { class: "check" }, undoSend, S.bot ? "أرسل رسالة إلغاء للمشتركين" : "رسالة الإلغاء (البوت مطفي في نسخة المعاينة)"),
           h("div", { class: "actions" }, btn("تراجع", async (e) => { const b = e.currentTarget; if (await confirmBox("تراجع عن هدف", "ينقص هدف واحد من المجموع ومن الفريق المختار.", "تراجع", true)) action({ type: "undo", team: undoTeam.value, send: undoSend.checked }, b); }, "button button--danger button--sm"))))),
       box("مباراة يدوي", p("للمباريات اللي ESPN ما يعرضها (مثل كأس السوبر السعودي). تطلع في «المباريات القادمة»، وبعد ساعتين من موعدها تنتقل لـ«آخر النتائج» ويوصلك تنبيه في البوت تدخل نتيجتها هنا. أهداف الدون فيها تنضاف للعدد من «أضف هدف» فوق. الوقت بتوقيت السعودية."),
         h("div", { class: "cols" }, L("الفريق", mTeam), L("الخصم بالإنجليزي", mOpp), L("الخصم بالعربي", mOppAr), L("الموعد", mDate), L("الملعب", mHome), L("البطولة", mLeague)),
         mOther,
         h("div", { class: "actions" }, btn("أضف المباراة", (e) => action({ type: "match", team: mTeam.value, opp: mOpp.value, oppAr: mOppAr.value, date: mDate.value ? `${mDate.value}:00+03:00` : "", home: mHome.value, ...leagueOf() }, e.currentTarget), "button button--primary button--sm")),
-        g.manual.length ? h("div", { class: "table-wrap" }, h("table", { class: "table" }, h("tbody", {}, g.manual.map((m) => h("tr", {}, h("td", { text: when(Date.parse(m.date)) }), h("td", { text: m.team === "por" ? "البرتغال" : "النصر" }), h("td", { text: m.oppAr ? `${m.oppAr} · ${m.opp}` : m.opp }), h("td", { text: [m.leagueNameAr, m.leagueName].filter(Boolean).join(" · ") }),
+        g.manual.length ? h("div", TABLE("المباريات اليدوية"), h("table", { class: "table" }, h("tbody", {}, g.manual.map((m) => h("tr", {}, h("td", { text: when(Date.parse(m.date)) }), h("td", { text: m.team === "por" ? "البرتغال" : "النصر" }), h("td", { text: m.oppAr ? `${m.oppAr} · ${m.opp}` : m.opp }), h("td", { text: [m.leagueNameAr, m.leagueName].filter(Boolean).join(" · ") }),
           resultCell(m),
           h("td", {}, btn("شيلها", (e) => action({ type: "match", op: "del", id: m.id }, e.currentTarget)))))))) : null),
+      g.hidden.length ? box("مباريات مخفية", h("div", { class: "list" }, g.hidden.map((m) => h("div", { class: "row" }, h("div", { class: "row__head" }, h("span", { class: "row__title", text: `${m.opp} · ${when(Date.parse(m.date))}` }),
+        btn("رجّعها", (e) => action({ type: "hide", id: m.id, on: false }, e.currentTarget))))))) : null,
       box("المباريات من ESPN", h("div", { class: "actions" }, h("span", { class: "muted small", text: `آخر تحديث: ${when(g.scheduleAt)}` }), btn("حدّث من ESPN الحين", (e) => action({ type: "refresh" }, e.currentTarget))),
-        h("h3", { class: "field__label", text: "القادمة" }), h("div", { class: "table-wrap" }, h("table", { class: "table" }, h("tbody", {}, (g.matches?.next || []).map(matchRow)))),
-        h("h3", { class: "field__label", text: "آخر النتائج" }), h("div", { class: "table-wrap" }, h("table", { class: "table" }, h("tbody", {}, (g.matches?.past || []).map(matchRow))))),
+        h("h3", { class: "field__label", text: "القادمة" }), h("div", TABLE("المباريات القادمة"), h("table", { class: "table" }, h("tbody", {}, (g.matches?.next || []).map(matchRow)))),
+        h("h3", { class: "field__label", text: "آخر النتائج" }), h("div", TABLE("آخر النتائج"), h("table", { class: "table" }, h("tbody", {}, (g.matches?.past || []).map(matchRow))))),
       h("details", { class: "row" }, h("summary", { class: "row__head" }, h("span", { class: "row__title", text: "السجل (آخر 40 عملية)" })),
-        h("div", { class: "row__body table-wrap" }, h("table", { class: "table" }, h("tbody", {}, g.log.map((l) => h("tr", {}, h("td", { text: when(l.t) }), h("td", { class: "ltr", text: l.msg }))))))),
+        h("div", { class: "row__body table-wrap", tabindex: "0", role: "region", "aria-label": "جدول" }, h("table", { class: "table" }, h("tbody", {}, g.log.map((l) => h("tr", {}, h("td", { text: when(l.t) }), h("td", { class: "ltr", text: l.msg }))))))),
     ];
   },
 
   /* ----- Telegram bot ----- */
   bot() {
     const b = S.goals.bot, st = b.settings;
-    const KEYS = [["ar", "رسالة الهدف (عربي)"], ["en", "رسالة الهدف (إنجليزي)"], ["car", "رسالة الإلغاء (عربي)"], ["cen", "رسالة الإلغاء (إنجليزي)"]];
-    const tpl = Object.fromEntries(KEYS.map(([k]) => [k, h("textarea", { class: "input", rows: 6, dir: k.endsWith("n") && k !== "car" ? "ltr" : "rtl", value: st.tpl[k] || st.defaults[k] })]));
+    const KEYS = [["ar", "رسالة الهدف (عربي)"], ["en", "رسالة الهدف (إنجليزي)"], ["car", "رسالة الإلغاء (عربي)"], ["cen", "رسالة الإلغاء (إنجليزي)"], ["par", "تذكير المباراة (عربي)"], ["pen", "تذكير المباراة (إنجليزي)"], ["sar", "الترحيب عند الاشتراك (عربي)"], ["sen", "الترحيب عند الاشتراك (إنجليزي)"]];
+    const tpl = Object.fromEntries(KEYS.map(([k]) => [k, h("textarea", { class: "input", rows: 6, dir: k.endsWith("n") ? "ltr" : "rtl", value: st.tpl[k] || st.defaults[k] })]));
     const delay = h("input", { class: "input input--num", type: "number", min: 0, max: 900, value: st.delaySec });
     const bText = h("textarea", { class: "input", rows: 4, disabled: !b.on });
     const bLang = h("select", { class: "select", disabled: !b.on }, h("option", { value: "", text: "الكل" }), h("option", { value: "ar", text: "العربي" }), h("option", { value: "en", text: "الإنجليزي" }));
@@ -807,13 +883,14 @@ const VIEWS = {
         box(null, h("div", { class: "stat" }, h("span", { class: "stat__label", text: "رسائل تنتظر الإرسال" }), h("span", { class: "stat__value", text: num(b.queued) })),
           h("div", { class: "actions" }, btn("امسح المعلّقة", async (e) => { const x = e.currentTarget; if (await confirmBox("مسح الرسائل المعلّقة", "الرسائل اللي ما انرسلت للحين تنمسح وما تنرسل.", "امسحها", true)) action({ type: "clearQueue" }, x); })))),
       box("نص الرسائل", p("تقدر تكتب: {total} رقم الهدف، {left} الباقي، {goals_word} كلمة هدف/أهداف، {match} سطر المباراة، {score} النتيجة، {minute} الدقيقة، {link} رابط الموقع. الهدف رقم 1000 له نص ثابت خاص."),
+        p("في التذكير: {in} الوقت الباقي، {match} الفريقين، {competition} سطر البطولة، {time} الساعة. وفي الترحيب: {now} سطر العدد الحالي."),
         h("div", { class: "cols" }, KEYS.map(([k, label]) => h("label", { class: "field" }, h("span", { class: "field__label", text: label }), tpl[k],
           h("button", { type: "button", class: "link small", onclick: () => { tpl[k].value = st.defaults[k]; }, text: "رجّع النص الافتراضي" })))),
         h("label", { class: "field" }, h("span", { class: "field__label", text: "التأخير قبل الإرسال (ثانية، 0 إلى 900)" }), delay, h("p", { class: "field__help", text: "الهدف ينحسب ويوصل بعد هالمدة عشان لو ألغاه الـ VAR ما تطلع رسالة غلط." })),
         h("div", { class: "actions" },
-          btn("احفظ الإعدادات", async (e) => { const x = e.currentTarget; x.setAttribute("aria-busy", "true"); await api("bot/settings", "POST", { delaySec: +delay.value, tpl: Object.fromEntries(KEYS.map(([k]) => [k, tpl[k].value])) }); x.removeAttribute("aria-busy"); toast("انحفظت إعدادات البوت"); refreshGoals(); }, "button button--primary button--sm"),
-          btn("جرّب رسالة هدف (توصلك أنت بس)", async () => { const r = await api("bot/test", "POST", { tpl: Object.fromEntries(KEYS.map(([k]) => [k, tpl[k].value])), kind: "goal" }); toast(r.off ? "البوت مطفي في v2" : `انرسلت لـ ${r.sent} أدمن`); }, undefined, { disabled: off }),
-          btn("جرّب رسالة إلغاء", async () => { const r = await api("bot/test", "POST", { tpl: Object.fromEntries(KEYS.map(([k]) => [k, tpl[k].value])), kind: "cancel" }); toast(r.off ? "البوت مطفي في v2" : `انرسلت لـ ${r.sent} أدمن`); }, undefined, { disabled: off }))),
+          btn("احفظ الإعدادات", async (e) => { const x = e.currentTarget; x.setAttribute("aria-busy", "true"); const r = await api("bot/settings", "POST", { delaySec: +delay.value, tpl: Object.fromEntries(KEYS.map(([k]) => [k, tpl[k].value])) }); x.removeAttribute("aria-busy"); if (r.delaySec == null) return toast(r.msg || "ما انحفظت", true); toast("انحفظت إعدادات البوت"); refreshGoals(); }, "button button--primary button--sm"),
+          btn("جرّب رسالة هدف (توصلك أنت بس)", async () => { const r = await api("bot/test", "POST", { tpl: Object.fromEntries(KEYS.map(([k]) => [k, tpl[k].value])), kind: "goal" }); toast(r.off ? "البوت مطفي في نسخة المعاينة" : r.sent ? `انرسلت لـ ${r.sent} أدمن` : r.msg || "ما انرسلت", !r.sent); }, undefined, { disabled: off }),
+          btn("جرّب رسالة إلغاء", async () => { const r = await api("bot/test", "POST", { tpl: Object.fromEntries(KEYS.map(([k]) => [k, tpl[k].value])), kind: "cancel" }); toast(r.off ? "البوت مطفي في نسخة المعاينة" : r.sent ? `انرسلت لـ ${r.sent} أدمن` : r.msg || "ما انرسلت", !r.sent); }, undefined, { disabled: off }))),
       box("رسالة لكل المشتركين", off ? p("تشتغل بعد النقل للموقع الأساسي.") : p("تنرسل مرة وحدة للمشتركين اللي تختارهم."),
         h("label", { class: "field" }, h("span", { class: "field__label", text: "النص" }), bText), h("label", { class: "field" }, h("span", { class: "field__label", text: "لمين" }), bLang),
         h("div", { class: "actions" }, btn("أرسل", async (e) => { const x = e.currentTarget; if (await confirmBox("إرسال للمشتركين", "الرسالة تنرسل الحين وما تقدر ترجعها.", "أرسل")) action({ type: "broadcast", text: bText.value, lang: bLang.value }, x); }, "button button--primary button--sm", { disabled: off }))),
@@ -858,23 +935,25 @@ const VIEWS = {
       if (r.ok) { await load(); render(); } else if (r.errors) showErrors(r.errors);
     } });
     return [head("النسخ والصور", "كل نشر يحفظ النسخة اللي قبله (آخر 30 نسخة). تقدر ترجع لأي نسخة كمسودة وتعاينها قبل ما تنشرها."),
-      box("سجل النسخ", c.versions.length ? h("div", { class: "table-wrap" }, h("table", { class: "table" }, h("tbody", {}, c.versions.map((v) => h("tr", {}, h("td", { text: when(v.t) }), h("td", { text: v.note || "" }),
+      box("سجل النسخ", c.versions.length ? h("div", TABLE("سجل النسخ"), h("table", { class: "table" }, h("tbody", {}, c.versions.map((v) => h("tr", {}, h("td", { text: when(v.t) }), h("td", { text: v.note || "" }),
         h("td", {}, btn("رجّعها كمسودة", async (e) => {
           if (dirty() && !(await confirmBox("ترجيع نسخة", "عندك تعديلات ما انحفظت وبتروح.", "كمّل", true))) return;
           const r = await api("restore", "POST", { id: v.id }); toast(r.ok ? "انحملت النسخة كمسودة. عاينها وانشرها" : r.msg || "ما تم", !r.ok); if (r.ok) { await load(); render(); }
         }))))))) : p("ما فيه نسخ قديمة للحين. أول نشر بيحفظ النسخة الحالية هنا.")),
+      box("النسخ اليومية", p("نسخة تلقائية كل ليلة لآخر 14 يوم: المحتوى والعدد وسجل الأهداف والمباريات اليدوية والإعدادات. بدون الصور وبدون بيانات المشتركين. لو احتجتها، نزّلها واستوردها من تحت: يرجع المحتوى كمسودة، والعدد ما يتغير تلقائي."),
+        c.backups?.length ? h("div", TABLE("النسخ اليومية"), h("table", { class: "table" }, h("tbody", {}, c.backups.map((b) => h("tr", {}, h("td", { text: when(b.t) }), h("td", { text: kb(b.size) }), h("td", {}, h("a", { class: "link", href: `/admin/api/backup?day=${b.day}`, download: "", text: "تنزيل" }))))))) : p("أول نسخة تنحفظ خلال نص ساعة.", "muted small")),
       h("div", { class: "cols" },
-        box("نسخة احتياطية", p("ملف واحد فيه كل المحتوى والإعدادات (والمسودة لو فيه)، والصور المرفوعة، وإعدادات البوت والمباريات اليدوية. الملف ما فيه أي كلمة سر. هو نفسه اللي تنقل فيه شغلك من v2 للموقع الأساسي. الاستيراد يدخل كمسودة تعاينها وتنشرها، وما يغيّر رسائل البوت لو كانت محفوظة هنا، والمباريات اليدوية تنضاف بدون ما تنمسح اللي موجودة."),
+        box("نسخة احتياطية", p("ملف واحد فيه كل المحتوى والإعدادات (والمسودة لو فيه)، والصور المرفوعة، وإعدادات البوت والمباريات اليدوية. الملف ما فيه أي كلمة سر. الاستيراد يدخل كمسودة تعاينها وتنشرها، وما يغيّر رسائل البوت لو كانت محفوظة هنا، والمباريات اليدوية تنضاف بدون ما تنمسح اللي موجودة."),
           h("div", { class: "actions" }, h("a", { class: "button button--primary button--sm", href: "/admin/api/export", download: "", text: "تنزيل نسخة" }), btn("استيراد ملف", () => file.click()), file)),
         box("الرجوع للمحتوى الأصلي", p("يرجع الموقع لمحتوى Site.json اللي في المستودع. النسخة الحالية تنحفظ في السجل قبل."),
-          h("div", { class: "actions" }, btn("رجّع الأصلي", async () => { if (!(await confirmBox("الرجوع للمحتوى الأصلي", "الموقع يرجع لمحتوى Site.json مباشرة. النسخة الحالية تبقى في السجل وتقدر ترجعها.", "رجّع الأصلي", true))) return; await api("reset", "POST", {}); await load(); render(); toast("رجع المحتوى الأصلي"); }, "button button--danger button--sm")))),
+          h("div", { class: "actions" }, btn("رجّع الأصلي", async () => { if (!(await confirmBox("الرجوع للمحتوى الأصلي", "الموقع يرجع لمحتوى Site.json مباشرة. النسخة الحالية تبقى في السجل وتقدر ترجعها.", "رجّع الأصلي", true))) return; const r = await api("reset", "POST", {}); if (!r.ok) return toast(r.msg || "ما تم", true); await load(); render(); toast("رجع المحتوى الأصلي"); }, "button button--danger button--sm")))),
       box("الصور المرفوعة", p("الصور تنضغط وتتحول WebP في المتصفح قبل الرفع، وتنحفظ في Cloudflare مع الموقع."), h("div", { class: "actions" }, btn("افتح المكتبة", () => mediaLibrary()))),
       (() => {
         const out = h("pre", { class: "box__text srcout" });
         return box("المصدر الثاني (Highlightly)", p("يجرب مفتاح Highlightly ويعرض وش عنده عن النصر وبطولات السعودية ومباراة السوبر. ما يغيّر شي بالموقع، ويستهلك 4 طلبات تقريباً من الـ 100 اليومية."),
           h("div", { class: "actions" }, btn("جرّب المصدر", async () => { out.textContent = "لحظة…"; try { const r = await api("source/test"); out.textContent = r.text; } catch { out.textContent = "ما مشى، جرّب مرة ثانية"; } })), out);
       })(),
-      box("الجلسات", p("تسجيل خروج من كل الأجهزة (مفيد لو دخلت من جهاز مو لك)."), h("div", { class: "actions" }, btn("اطلع من كل الأجهزة", async () => { if (await confirmBox("خروج من كل الأجهزة", "كل الجلسات تنقفل، وأنت كمان بتحتاج تدخل من جديد.", "اطلع من الكل", true)) { await api("sessions/end", "POST", {}); location.reload(); } }, "button button--danger button--sm"))),
+      box("الجلسات", p("تسجيل خروج من كل الأجهزة (مفيد لو دخلت من جهاز مو لك)."), h("div", { class: "actions" }, btn("اطلع من كل الأجهزة", async () => { if (await confirmBox("خروج من كل الأجهزة", "كل الجلسات تنقفل، وأنت كمان بتحتاج تدخل من جديد.", "اطلع من الكل", true)) { const r = await api("sessions/end", "POST", {}); if (!r.ok) return toast(r.msg || "ما تم", true); location.reload(); } }, "button button--danger button--sm"))),
     ];
   },
 };
@@ -884,16 +963,15 @@ const SCOPE_LABEL = { global: "الكل", goals: "عدّ الأهداف", matche
 /* ===== Pieces used by the views ===== */
 
 function alertList(list) {
-  const KIND = { conflict: "اختلاف المصادر", check: "فحص الأرقام", verify: "المصدر الثاني", links: "رابط خربان" };
   return h("ul", { class: "alerts" }, list.map((a) => h("li", { class: `alert${a.open ? "" : " alert--closed"}` },
-    h("span", { class: "alert__text" }, h("b", { text: KIND[a.kind] || a.kind }), ` · ${when(a.t)}`, h("br"), a.msg),
+    h("span", { class: "alert__text" }, h("b", { text: ALERT_KINDS[a.kind] || a.kind }), ` · ${when(a.t)}`, h("br"), a.msg),
     a.open ? btn("قفل", (e) => action({ type: "alertClose", id: a.id }, e.currentTarget)) : null)));
 }
 
 function linksTable(links) {
   const res = Object.entries(links?.results || {}).sort((a, b) => b[1].broken - a[1].broken);
   if (!res.length) return p("ما انفحصت الروابط للحين.", "muted small");
-  return h("div", { class: "table-wrap" }, h("table", { class: "table" }, h("tbody", {}, res.map(([k, r]) => h("tr", {},
+  return h("div", TABLE("الروابط والفيديوهات"), h("table", { class: "table" }, h("tbody", {}, res.map(([k, r]) => h("tr", {},
     h("td", {}, h("span", { class: `dot${r.broken ? " dot--bad" : ""}`, title: r.broken ? "خربان" : "سليم" })), h("td", { text: r.where }), h("td", { class: "ltr small", text: k }), h("td", { class: "num", text: r.status || "—" }))))));
 }
 
@@ -952,10 +1030,16 @@ async function tokenGroups() {
 }
 
 /** All the small interface texts (ui in Site.json), each in both languages. */
+const UI_LABELS = {
+  prev: "زر السابق", next: "زر التالي", close: "زر الإغلاق", watch: "زر مشاهدة هدف (لقارئ الشاشة)", watchOn: "رابط المشاهدة في يوتيوب", find: "البحث عن هدف في يوتيوب", search: "نص البحث في يوتيوب", videoTitle: "عنوان نافذة الفيديو",
+  live: "شارة مباشر", final: "شارة النتيجة النهائية", fullTime: "انتهت المباراة", halfTime: "الاستراحة", soon: "تبدأ قريباً", noGoals: "ما فيه أهداف في المباراة", ronaldo: "اسم رونالدو في الأحداث", yellow: "بطاقة صفراء", red: "بطاقة حمراء", goal: "هدف في الأحداث", pen: "علامة ركلة الجزاء", og: "علامة الهدف العكسي",
+  vs: "ضد الخصم", home: "على أرضه", away: "خارج أرضه", neutral: "أرض محايدة", win: "فوز", loss: "خسارة", draw: "تعادل", goalN: "رقم هدف واحد", goalsNM: "أرقام ثلاثة أهداف وأكثر", goalsTwo: "أرقام هدفين", came: "فعل العنوان لهدف واحد", cameTwo: "فعل العنوان لهدفين", cameMany: "فعل العنوان لأكثر",
+  assist: "عنوان الصناعة", unassisted: "هدف بدون صناعة", fromSpot: "من نقطة الجزاء", result: "عنوان النتيجة", resultSoon: "النتيجة ما وصلت", minute: "الدقيقة", titleCount: "عدد الألقاب", rf: "بالقدم اليمنى", lf: "بالقدم اليسرى", hd: "ضربة رأس", penalty: "ركلة جزاء", fk: "ركلة حرة",
+  nas: "اسم النصر", por: "اسم البرتغال", loading: "رسالة التحميل", stale: "رسالة تعذر التحديث", dataError: "رسالة تعذر تحميل المحتوى", imageMissing: "الصورة غير متاحة", newWindow: "يفتح في تبويب جديد (لقارئ الشاشة)",
+};
 function uiEditor() {
   S.doc.ui ||= {};
-  const keys = Object.keys(S.doc.ui).sort();
-  return h("div", { class: "fields" }, keys.map((k) => field({ k, t: "i18n", label: k }, S.doc.ui, "ui")));
+  return h("div", { class: "fields" }, Object.keys(S.doc.ui).map((k) => field({ k, t: "i18n", label: UI_LABELS[k] || k }, S.doc.ui, "ui")));
 }
 
 /** Visitors: totals, a bar per day, and the top values of each breakdown. */
@@ -986,7 +1070,7 @@ function visitsView(r) {
         h("span", { class: "meter-row__bar", "aria-hidden": "true" }, h("span", { vars: { "--v": `${(n / top[0][1]) * 100}%` } }))))));
     })),
     days.length ? h("details", { class: "row" }, h("summary", { class: "row__head" }, h("span", { class: "row__title", text: "الأرقام كجدول" })),
-      h("div", { class: "row__body table-wrap" }, h("table", { class: "table" }, h("thead", {}, h("tr", {}, h("th", { text: "اليوم" }), h("th", { class: "num", text: "زوار" }), h("th", { class: "num", text: "مشاهدات" }))),
+      h("div", { class: "row__body table-wrap", tabindex: "0", role: "region", "aria-label": "جدول" }, h("table", { class: "table" }, h("thead", {}, h("tr", {}, h("th", { text: "اليوم" }), h("th", { class: "num", text: "زوار" }), h("th", { class: "num", text: "مشاهدات" }))),
         h("tbody", {}, [...days].reverse().map((d) => h("tr", {}, h("td", { class: "ltr", text: d.day }), h("td", { class: "num", text: d.visitors }), h("td", { class: "num", text: d.views }))))))) : null,
   ];
 }

@@ -11,6 +11,7 @@
    number    number              bool      on / off
    color     colour              select    one of opts
    date      YYYY-MM-DD          years     list of years
+   lines     list of texts, one per line
    list      list of items with their own fields (drag to reorder)       */
 
 const f = (k, t, label, more = {}) => ({ k, t, label, ...more });
@@ -149,6 +150,7 @@ export const PARTS = {
       f("description", "long", "الوصف في جوجل", { req: true, max: 320, help: "الأفضل بين 120 و160 حرف" }),
       f("h1", "i18n", "العنوان الرئيسي (h1) فوق العداد", { req: true }),
       f("shareImage", "image", "صورة المشاركة (1200×630)", { req: true }), f("shareImageAlt", "i18n", "وصف صورة المشاركة"),
+      f("alternateNames", "lines", "أسماء ثانية للموقع (اسم في كل سطر)"), f("person.alternateNames", "lines", "أسماء رونالدو (اسم في كل سطر)"), f("person.sameAs", "lines", "صفحات رونالدو الرسمية والموسوعية (رابط في كل سطر)", { urls: true }),
       f("twitter", "text", "حساب تويتر (@...)"), f("verify.google", "text", "كود تأكيد Google Search Console"), f("verify.bing", "text", "كود تأكيد Bing Webmaster"),
     ],
   },
@@ -298,6 +300,7 @@ export function checkField(field, v) {
   if (field.t === "id" && !RX.id.test(v)) return "حروف إنجليزية صغيرة وأرقام وشرطة فقط";
   if (field.t === "video" && !ytId(v)) return "رابط يوتيوب غير صحيح";
   if (field.t === "years" && (!Array.isArray(v) || v.some((y) => !/^\d{4}$/.test(String(y))))) return "سنوات من 4 أرقام";
+  if (field.t === "lines" && (!Array.isArray(v) || v.length > 40 || v.some((x) => typeof x !== "string" || x.length > 200 || (field.urls && !/^https:\/\//.test(x))))) return field.urls ? "رابط يبدأ بـ https:// في كل سطر" : "سطور قصيرة فقط";
   if (field.t === "select" && field.opts && !field.opts.some(([o]) => String(o) === String(v))) return "اختيار غير موجود";
   if (field.t === "text" && String(v).length > (field.max || 300)) return "النص طويل جداً";
   return "";
@@ -339,6 +342,10 @@ export function validateSite(doc) {
     }
   });
   if (!(doc.sections || []).some((s) => s.visible !== false)) errs.push({ path: "sections", msg: "لازم يكون فيه قسم واحد ظاهر على الأقل" });
+  // the names lists: every value is a short text, and the months and weekdays are complete
+  for (const [k, v] of Object.entries(doc.dict?.teams || {})) if (typeof v !== "string" || v.length > 60) errs.push({ path: `dict.teams.${k}`, msg: "اسم غير صالح" });
+  for (const [k, v] of Object.entries(doc.dict?.leagues || {})) if (!String(v?.en || "").trim() || !String(v?.ar || "").trim()) errs.push({ path: `dict.leagues.${k}`, msg: `اسم البطولة ${k} مطلوب باللغتين` });
+  for (const [k, n] of [["months", 12], ["monthsShort", 12], ["weekdays", 7]]) for (const l of ["en", "ar"]) if (doc.dict?.[k] && doc.dict[k][l]?.length !== n) errs.push({ path: `dict.${k}.${l}`, msg: `لازم ${n} سطور` });
   const t = doc.theme?.tokens || {};
   for (const [k, v] of Object.entries(t)) if (!/^--[\w-]+$/.test(k) || !/^[^;{}<>\\]{1,200}$/.test(String(v))) errs.push({ path: `theme.tokens.${k}`, msg: "قيمة غير صالحة" });
   for (const [k, v] of Object.entries(doc.theme?.fonts || {})) if (v && !/^[\w \-]{1,60}$/.test(v)) errs.push({ path: `theme.fonts.${k}`, msg: "اسم خط غير صالح" });

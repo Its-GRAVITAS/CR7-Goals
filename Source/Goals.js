@@ -8,7 +8,7 @@
 import { DurableObject } from "cloudflare:workers";
 import SITE from "../Assets/Data/Site.json";
 import { riyadhDay, botOn, sha } from "./Util.js";
-import { BATCH, HOOK_VERSION, COMMANDS, CMDS_VERSION, DEFAULT_TPL, TPL_KEYS, LG_EN, alertText, cancelText, tg, hookSecret, adminIds, onUpdate } from "./Bot.js";
+import { BATCH, HOOK_VERSION, COMMANDS, CMDS_VERSION, DEFAULT_TPL, TPL_KEYS, alertText, cancelText, tg, hookSecret, adminIds, onUpdate } from "./Bot.js";
 import { Watch } from "./Watch.js";
 import { Highlightly } from "./Highlightly.js";
 import { Automation, SCOPES } from "./Automation.js";
@@ -263,6 +263,7 @@ export class Goals extends DurableObject {
     const now = Date.now();
     if (Number.isInteger(opts.fixedClubs)) this.setKv("fixedClubs", opts.fixedClubs);
     if (opts.teamsAr) this.setKv("teamsAr", opts.teamsAr);
+    if (opts.leagues) this.setKv("leagues", opts.leagues);
     if (now - (this.ticking || 0) < 55e3) return; // the last run is still waiting for a slow source
     this.ticking = now;
     try { await this.run(now, origin, opts); } finally { this.ticking = 0; }
@@ -299,8 +300,18 @@ export class Goals extends DurableObject {
         settings: { ...this.settings(), defaults: DEFAULT_TPL, defaultDelaySec: VAR_WAIT / 1000 },
       },
       watching: this.sql.exec("SELECT event, league, kickoff, counted, pending_n FROM matches WHERE done = 0 ORDER BY kickoff LIMIT 6").toArray(),
-      manual: this.kv("manual", []), scheduleAt: this.kv("schedule")?.at || null, matches: this.matchesData(),
+      manual: this.kv("manual", []), hidden: this.kv("hidden", []), recorded: this.recorded(),
+      hl: { on: this.hlOn(), left: this.hlLeft(100), okAt: this.kv("hlOkAt") }, scheduleAt: this.kv("schedule")?.at || null, matches: this.matchesData(),
       log: this.sql.exec("SELECT t, msg FROM log ORDER BY t DESC LIMIT 40").toArray(),
+    };
+  }
+
+  /** What a backup file holds of the goals side. Of the subscribers only their number: their ids are private. */
+  backupData() {
+    return {
+      settings: this.kv("settings", {}), manual: this.kv("manual", []), pins: this.pins(), auto: this.autoState(), hidden: this.kv("hidden", []),
+      state: this.state(), last: this.kv("last"), subscribers: this.sql.exec("SELECT COUNT(*) AS n FROM subs").one().n,
+      goals: this.sql.exec("SELECT n, event, v FROM goals ORDER BY n").toArray().map((r) => ({ n: r.n, event: r.event, ...JSON.parse(r.v) })),
     };
   }
 
@@ -381,7 +392,7 @@ export class Goals extends DurableObject {
       if (!opp || !oppAr) return { ok: false, msg: "اكتب اسم الخصم بالإنجليزي والعربي" };
       if (!ko) return { ok: false, msg: "اختر التاريخ والوقت" };
       const league = String(a.league || "").toLowerCase().slice(0, 40), team = a.team === "por" ? "por" : "nas";
-      const leagueName = String(a.leagueName || LG_EN[league] || "").trim().slice(0, 60), leagueNameAr = String(a.leagueNameAr || "").trim().slice(0, 60);
+      const leagueName = String(a.leagueName || this.kv("leagues", {})[league]?.en || "").trim().slice(0, 60), leagueNameAr = String(a.leagueNameAr || "").trim().slice(0, 60);
       if (!leagueName || !leagueNameAr) return { ok: false, msg: "اختر البطولة من القائمة، أو اكتب اسمها بالإنجليزي والعربي" };
       const m = { id: "m" + Date.now().toString(36), date: new Date(ko).toISOString().slice(0, 16) + "Z", team, league,
         leagueName, leagueNameAr, opp, oppAr, home: [0, 1, 2].includes(+a.home) ? +a.home : 1, manual: true };
@@ -389,6 +400,14 @@ export class Goals extends DurableObject {
       this.setKv("manual", list.filter((x) => Date.parse(x.date) > Date.now() - 30 * 86400e3).sort((x, y) => Date.parse(x.date) - Date.parse(y.date)));
       this.log(`manual match ${team} vs ${opp} ${m.date}`);
       return { ok: true, msg: "انضافت المباراة للموقع" };
+    }
+    if (t === "hide") {
+      // a match ESPN lists by mistake: out of the lists and the reminders, its goals still count
+      const list = this.kv("hidden", []).filter((x) => x.id !== String(a.id));
+      if (a.on) list.push({ id: String(a.id), opp: String(a.opp || "").slice(0, 60), date: String(a.date || "").slice(0, 20) });
+      this.setKv("hidden", list.slice(-30));
+      this.log(`match ${a.id} ${a.on ? "hidden" : "shown"}`);
+      return { ok: true, msg: a.on ? "انخفت المباراة من الموقع والتذكير" : "رجعت المباراة للموقع" };
     }
     if (t === "refresh") {
       this.setKv("schedAt", Date.now());
@@ -416,7 +435,7 @@ export class Goals extends DurableObject {
     }
     if (t === "linksNow") { await this.checkLinks(Date.now(), a.links, true); return { ok: true, msg: "انفحصت الروابط" }; }
     if (t === "alertClose") { this.sql.exec("UPDATE alerts SET open = 0 WHERE id = ?", +a.id || 0); return { ok: true, msg: "انقفل التنبيه" }; }
-    if (t === "exportData") return { ok: true, data: { settings: this.kv("settings", {}), manual: this.kv("manual", []), pins: this.pins(), auto: this.autoState() } };
+    if (t === "exportData") return { ok: true, data: this.backupData() };
     if (t === "importData") {
       // What this site already has wins: the bot settings come from the file only when this site has none,
       // and hand-added matches are added, never replaced. So importing a v2 file on cr7-goals.com never

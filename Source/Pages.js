@@ -85,11 +85,17 @@ export function robots(url) {
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
 
-/** sitemap.xml with both languages. lastmod is the latest change: a goal or a published edit. */
-export function sitemap(site, live, stamp, url) {
+/** The day the page last changed: a goal, a published edit or a new result (for the sitemap and the structured data). */
+export function modified(live, stamp) {
+  const day = (t) => new Date(t + 3 * 3600e3).toISOString().slice(0, 10);
+  const past = Date.parse((live?.matches?.past || [])[0]?.date || "");
+  return [live?.facts?.asof, stamp ? day(stamp) : "", past ? day(past) : ""].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "")).sort().pop() || day(Date.now());
+}
+
+/** sitemap.xml with both languages. */
+export function sitemap(site, live, url) {
   const origin = site.site?.origin || "https://cr7-goals.com";
-  const days = [live?.facts?.asof, stamp ? new Date(stamp).toISOString().slice(0, 10) : null].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "")).sort();
-  const lastmod = days[days.length - 1] || new Date().toISOString().slice(0, 10);
+  const lastmod = live.modified;
   const alt = `<xhtml:link rel="alternate" hreflang="en" href="${origin}/"/><xhtml:link rel="alternate" hreflang="ar" href="${origin}/ar"/><xhtml:link rel="alternate" hreflang="x-default" href="${origin}/"/>`;
   const one = (p, pr) => `<url><loc>${origin}${p}</loc><lastmod>${lastmod}</lastmod><changefreq>daily</changefreq><priority>${pr}</priority>${alt}</url>`;
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${one("/", "1.0")}${one("/ar", "0.9")}</urlset>\n`;

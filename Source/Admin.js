@@ -52,7 +52,7 @@ export function linksOf(site) {
 }
 
 /** What the cron and the admin pass to the Goals object from the site data. */
-export const goalsOpts = (site) => ({ fixedClubs: fixedClubs(site), teamsAr: site.dict?.teams || {}, links: linksOf(site) });
+export const goalsOpts = (site) => ({ fixedClubs: fixedClubs(site), teamsAr: site.dict?.teams || {}, leagues: site.dict?.leagues || {}, links: linksOf(site) });
 
 /** "production" on cr7-goals.com, "preview" anywhere else (v2). */
 const modeOf = (env) => (env.MODE === "production" ? "production" : "preview");
@@ -137,6 +137,11 @@ async function api(request, env, url, route, method) {
       const [ed, gd, media] = await Promise.all([c.editorState(), g.adminAction({ type: "exportData" }), c.exportMedia()]);
       const file = { kind: "cr7-goals-v2-export", version: 1, exportedAt: new Date().toISOString(), site: ed.live, draft: ed.draft, goals: gd.data, media };
       return new Response(JSON.stringify(file, null, 1), { headers: { "content-type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="cr7-goals-export-${file.exportedAt.slice(0, 10)}.json"`, "Cache-Control": "no-store" } });
+    }
+    case "GET backup": {
+      const day = String(url.searchParams.get("day") || ""), data = await c.getBackup(day);
+      if (!data) return json({ ok: false, msg: "النسخة غير موجودة" }, { status: 404 });
+      return new Response(data, { headers: { "content-type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="cr7-goals-backup-${day}.json"`, "Cache-Control": "no-store" } });
     }
     case "POST import": {
       if (body.kind !== "cr7-goals-v2-export" || !body.site) return json({ ok: false, msg: "الملف مو ملف تصدير من هذا الأدمن" });

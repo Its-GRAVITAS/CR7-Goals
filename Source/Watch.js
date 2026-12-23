@@ -18,8 +18,8 @@ const MANUAL_DONE = 2 * 3600e3; // a match added by hand moves to the results th
 export const Watch = {
   /** ESPN's upcoming list plus the matches added by hand (those stay until 3 hours after kick-off). */
   withManual(next) {
-    const now = Date.now(), man = this.kv("manual", []).filter((m) => Date.parse(m.date) > now - MANUAL_DONE && !this.hlNear(m.date, m.team));
-    return [...(next || []), ...man, ...this.hlNext(now)].sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 6);
+    const now = Date.now(), hidden = this.kv("hidden", []).map((x) => x.id), man = this.kv("manual", []).filter((m) => Date.parse(m.date) > now - MANUAL_DONE && !this.hlNear(m.date, m.team));
+    return [...(next || []), ...man, ...this.hlNext(now)].filter((m) => !hidden.includes(String(m.id))).sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 6);
   },
 
   /** Matches added by hand that ended (2 hours after kick-off), for the results list. Goals are the minutes the admin typed. */
@@ -66,7 +66,8 @@ ${origin}/admin
       if (this.kv("settings", {}).paused) { this.log(`pre-match ${m.opp} skipped (paused)`); continue; }
       if (!botOn(this.env)) { this.log(`pre-match ${m.opp}: bot is off in preview mode`); continue; }
       const text = moved ? movedText : preMatchText;
-      const n = this.queue(text(this.env, m, true, (o) => this.teamAr(o)), text(this.env, m, false), ko);
+      const names = { team: (o) => this.teamAr(o), leagues: this.kv("leagues", {}), tpl: this.settings().tpl };
+      const n = this.queue(text(this.env, m, true, names), text(this.env, m, false, names), ko);
       this.log(`pre-match ${m.opp}${moved ? " (new time)" : ""} sent to ${n}`);
     }
   },
@@ -170,7 +171,7 @@ ${origin}/admin
     const past = [...sc.past.map((m) => ({ ...m })), ...this.manualPast(), ...this.hlPast()].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
     // goals already counted in matches newer than the latest result (a match being played now)
     const newest = past[0] ? Date.parse(past[0].date) : 0;
-    const ids = past.map((m) => m.id), kept = this.goalNumbers();
+    const ids = past.map((m) => m.id), kept = this.goalNumbers(), hidden = this.kv("hidden", []).map((x) => x.id);
     let n = this.facts().total - this.sql.exec("SELECT event, counted FROM matches WHERE kickoff > ?", newest + 60e3).toArray()
       .filter((r) => !ids.includes(r.event)).reduce((a, r) => a + r.counted, 0);
     for (const m of past) {
@@ -191,7 +192,7 @@ ${origin}/admin
     const liveIds = new Set(live.map((l) => l.id));
     const playing = live.filter((l) => l.state !== "post");
     const playingIds = new Set(playing.map((l) => l.id));
-    return { at: sc.at, live: playing, goals: this.recorded(), next: next.filter((m) => !liveIds.has(m.id)), past: past.filter((m) => !playingIds.has(m.id)) };
+    return { at: sc.at, live: playing, goals: this.recorded(), next: next.filter((m) => !liveIds.has(m.id)), past: past.filter((m) => !playingIds.has(m.id) && !hidden.includes(String(m.id))) };
   },
 
   /** Reads one match from the league scoreboard: Ronaldo's goals so far and whether it is over. */
