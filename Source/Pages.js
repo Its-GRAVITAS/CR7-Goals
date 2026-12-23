@@ -3,7 +3,7 @@
 // and search engines get the full content without waiting for scripts.
 // Also /theme.css, /robots.txt, /sitemap.xml, /site.webmanifest and 404.
 // =====================================================================
-import { context, renderBody, renderHead, renderNotFound, fontsUrl, fontLinks, themeCss, hash, pick, esc } from "../Assets/JS/Render.js";
+import { context, renderBody, renderHead, renderNotFound, renderPrivacy, PRIVACY, fontsUrl, fontLinks, themeCss, hash, pick, esc } from "../Assets/JS/Render.js";
 
 export const PATHS = { en: "/", ar: "/ar" };
 const SECURITY = {
@@ -45,7 +45,7 @@ export async function page(env, request, url, { site, live, lang, preview }) {
     paths: PATHS, noindex: !isLive(url) || preview, themeHref: preview ? `/theme.css?preview=1&t=${Date.now()}` : `/theme.css?v=${themeVersion(site, live)}`,
     preloadImage: hero?.image,
   });
-  const data = JSON.stringify({ site, live }).replace(/</g, "\\u003c");
+  const data = JSON.stringify({ site: { ...site, privacy: { link: site.privacy?.link } }, live }).replace(/</g, "\\u003c");
   // (functions, not strings: a "$&" typed in the admin would otherwise be read as a replace pattern)
   html = html
     .replace(/<title>[^<]*<\/title>\n?/, "")
@@ -54,6 +54,21 @@ export async function page(env, request, url, { site, live, lang, preview }) {
   const h = new Headers({ "content-type": "text/html; charset=utf-8", "Cache-Control": preview ? "no-store" : "no-cache", ...SECURITY });
   if (!isLive(url) || preview) h.set("X-Robots-Tag", "noindex, nofollow");
   return new Response(html, { status: 200, headers: h });
+}
+
+/** The privacy page in one language. It uses the same template as the main page, without the live data. */
+export async function privacy(env, url, { site, live, lang, preview }) {
+  const tpl = await env.ASSETS.fetch(new URL(lang === "ar" ? "/ar.html" : "/index.html", url.origin));
+  const ctx = context(site, live, lang), hidden = !isLive(url) || preview;
+  const head = renderHead(ctx, {
+    paths: PRIVACY, noindex: hidden, themeHref: `/theme.css?v=${themeVersion(site, live)}`,
+    title: `${pick(site.privacy?.title, lang)} | ${pick(site.site?.name, lang)}`, description: pick(site.privacy?.description, lang),
+  });
+  const html = (await tpl.text())
+    .replace(/<title>[^<]*<\/title>\n?/, "")
+    .replace("<!--HEAD-->", () => head)
+    .replace("<!--BODY-->", () => renderPrivacy(ctx, PATHS));
+  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "Cache-Control": preview ? "no-store" : "no-cache", ...(hidden ? { "X-Robots-Tag": "noindex, nofollow" } : {}), ...SECURITY } });
 }
 
 /** The "page not found" page in the visitor's language (Arabic first, like main). */
@@ -92,13 +107,12 @@ export function modified(live, stamp) {
   return [live?.facts?.asof, stamp ? day(stamp) : "", past ? day(past) : ""].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d || "")).sort().pop() || day(Date.now());
 }
 
-/** sitemap.xml with both languages. */
+/** sitemap.xml: the main page and the privacy page, each with both languages. */
 export function sitemap(site, live, url) {
   const origin = site.site?.origin || "https://cr7-goals.com";
-  const lastmod = live.modified;
-  const alt = `<xhtml:link rel="alternate" hreflang="en" href="${origin}/"/><xhtml:link rel="alternate" hreflang="ar" href="${origin}/ar"/><xhtml:link rel="alternate" hreflang="x-default" href="${origin}/"/>`;
-  const one = (p, pr) => `<url><loc>${origin}${p}</loc><lastmod>${lastmod}</lastmod><changefreq>daily</changefreq><priority>${pr}</priority>${alt}</url>`;
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${one("/", "1.0")}${one("/ar", "0.9")}</urlset>\n`;
+  const alt = (at) => `<xhtml:link rel="alternate" hreflang="en" href="${origin}${at.en}"/><xhtml:link rel="alternate" hreflang="ar" href="${origin}${at.ar}"/><xhtml:link rel="alternate" hreflang="x-default" href="${origin}${at.en}"/>`;
+  const one = (at, l, day, pr) => `<url><loc>${origin}${at[l]}</loc>${day ? `<lastmod>${day}</lastmod>` : ""}<priority>${pr}</priority>${alt(at)}</url>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${one(PATHS, "en", live.modified, "1.0")}${one(PATHS, "ar", live.modified, "0.9")}${one(PRIVACY, "en", site.privacy?.updated, "0.1")}${one(PRIVACY, "ar", site.privacy?.updated, "0.1")}</urlset>\n`;
   const h = { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" };
   if (!isLive(url)) h["X-Robots-Tag"] = "noindex";
   return new Response(xml, { headers: h });

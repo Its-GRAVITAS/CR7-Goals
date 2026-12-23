@@ -133,6 +133,14 @@ export const PARTS = {
       f("links", "list", "روابط التواصل", { fields: [f("label", "i18n", "النص", { req: true }), f("href", "url", "الرابط", { req: true }), f("icon", "select", "الأيقونة", { opts: [["x", "X"], ["telegram", "تيليجرام"], ["whatsapp", "واتساب"], ["globe", "موقع"]] })] }),
     ],
   },
+  privacy: {
+    label: "صفحة الخصوصية",
+    help: "الصفحة على /privacy و/ar/privacy ورابطها في الفوتر.",
+    fields: [
+      f("link", "i18n", "نص الرابط في الفوتر", { req: true, max: 24 }), f("title", "i18n", "العنوان", { req: true, max: 60 }), f("description", "long", "الوصف في جوجل", { max: 200 }), f("updated", "date", "تاريخ آخر تعديل"),
+      f("items", "list", "الفقرات", { fields: [f("title", "i18n", "العنوان", { req: true, max: 60 }), f("text", "long", "النص", { req: true, max: 900 })] }),
+    ],
+  },
   notFound: { label: "صفحة 404", fields: [f("title", "i18n", "عنوان التبويب", { req: true }), f("code", "text", "الرقم الكبير"), f("text", "i18n", "النص", { req: true }), f("home", "i18n", "زر الرجوع", { req: true })] },
   site: {
     label: "معلومات الموقع",

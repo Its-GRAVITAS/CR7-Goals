@@ -646,8 +646,8 @@ const VIEWS = {
 
   /* ----- Header, banner, footer, 404, site info, default numbers ----- */
   parts() {
-    const order = ["banner", "header", "footer", "notFound", "site", "facts"];
-    return [head("أجزاء الصفحة", "الهيدر والإعلان والفوتر وصفحة 404 ومعلومات الموقع، باللغتين."),
+    const order = ["banner", "header", "footer", "privacy", "notFound", "site", "facts"];
+    return [head("أجزاء الصفحة", "الهيدر والإعلان والفوتر وصفحتا الخصوصية و404 ومعلومات الموقع، باللغتين."),
       ...order.map((k) => { S.doc[k] ||= {}; return box(PARTS[k].label, PARTS[k].help ? p(PARTS[k].help) : null, fieldsOf(PARTS[k].fields, S.doc[k], k)); }),
       box("نصوص الواجهة العامة", p("رسائل التحميل والأخطاء والأزرار الصغيرة في كل الصفحات."), uiEditor())];
   },
@@ -1036,7 +1036,7 @@ const UI_LABELS = {
   live: "شارة مباشر", final: "شارة النتيجة النهائية", fullTime: "انتهت المباراة", halfTime: "الاستراحة", soon: "تبدأ قريباً", noGoals: "ما فيه أهداف في المباراة", ronaldo: "اسم رونالدو في الأحداث", yellow: "بطاقة صفراء", red: "بطاقة حمراء", goal: "هدف في الأحداث", pen: "علامة ركلة الجزاء", og: "علامة الهدف العكسي",
   vs: "ضد الخصم", home: "على أرضه", away: "خارج أرضه", neutral: "أرض محايدة", win: "فوز", loss: "خسارة", draw: "تعادل", goalN: "رقم هدف واحد", goalsNM: "أرقام ثلاثة أهداف وأكثر", goalsTwo: "أرقام هدفين", came: "فعل العنوان لهدف واحد", cameTwo: "فعل العنوان لهدفين", cameMany: "فعل العنوان لأكثر",
   assist: "عنوان الصناعة", unassisted: "هدف بدون صناعة", fromSpot: "من نقطة الجزاء", result: "عنوان النتيجة", resultSoon: "النتيجة ما وصلت", minute: "الدقيقة", titleCount: "عدد الألقاب", rf: "بالقدم اليمنى", lf: "بالقدم اليسرى", hd: "ضربة رأس", penalty: "ركلة جزاء", fk: "ركلة حرة",
-  nas: "اسم النصر", por: "اسم البرتغال", loading: "رسالة التحميل", stale: "رسالة تعذر التحديث", dataError: "رسالة تعذر تحميل المحتوى", imageMissing: "الصورة غير متاحة", newWindow: "يفتح في تبويب جديد (لقارئ الشاشة)",
+  nas: "اسم النصر", por: "اسم البرتغال", loading: "رسالة التحميل", stale: "رسالة تعذر التحديث", dataError: "رسالة تعذر تحميل المحتوى", imageMissing: "الصورة غير متاحة", updated: "تاريخ آخر تعديل لصفحة الخصوصية", newWindow: "يفتح في تبويب جديد (لقارئ الشاشة)",
 };
 function uiEditor() {
   S.doc.ui ||= {};

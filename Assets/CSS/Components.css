@@ -916,6 +916,18 @@
 }
 
 /* ===== Not found page ===== */
+/* A page of text (privacy) */
+.text-page {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-height: var(--section-min);
+  padding-block: var(--space-section);
+}
+.text-page > * { max-width: var(--measure); }
+.text-page__item { display: grid; gap: var(--space-2); }
+.text-page__item p { color: var(--color-text-muted); line-height: var(--leading-normal); }
+
 .not-found {
   min-height: var(--section-min);
   display: grid;

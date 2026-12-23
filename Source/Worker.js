@@ -1,6 +1,6 @@
 // =====================================================================
 // Worker.js: the entry of the v2 Worker. It routes each request:
-//   /  and /ar ........ pages built from the data (Pages.js)
+//   /  and /ar ........ pages built from the data (Pages.js), and /privacy
 //   /api/* ............ live count, matches, visits, site data, Telegram
 //   /admin ............ the admin page and its API (Admin.js)
 //   /theme.css, /robots.txt, /sitemap.xml, /site.webmanifest, /Media/*
@@ -12,7 +12,7 @@ import { Counter, visitsApi } from "./Visits.js";
 import { Goals } from "./Goals.js";
 import { Content } from "./Content.js";
 import { admin, isAdmin, goalsOpts } from "./Admin.js";
-import { page, notFound, theme, robots, sitemap, manifest, modified, noindex, isLive, hsts } from "./Pages.js";
+import { page, privacy, notFound, theme, robots, sitemap, manifest, modified, noindex, isLive, hsts } from "./Pages.js";
 import { hookSecret } from "./Bot.js";
 import { botOn, siteOrigin, riyadhDay } from "./Util.js";
 import SITE from "../Assets/Data/Site.json";
@@ -53,7 +53,7 @@ export default {
     }
     if (p === "/index.html" || p === "/ar.html") { url.pathname = p === "/ar.html" ? "/ar" : "/"; return Response.redirect(url.toString(), 301); }
 
-    if (p === "/ar/") { url.pathname = "/ar"; return Response.redirect(url.toString(), 301); }
+    if (p === "/ar/" || p === "/privacy/" || p === "/ar/privacy/") { url.pathname = p.slice(0, -1); return Response.redirect(url.toString(), 301); }
     if (p === "/404" || p === "/404.html") return notFound(env, url, (await siteData(env, false)).site);
 
     if (p === "/admin" || p.startsWith("/admin/")) return admin(request, env, url);
@@ -101,7 +101,7 @@ export default {
     const live = isLive(url);
     if (p === "/robots.txt") return robots(url);
 
-    if (p === "/" || p === "/ar" || p === "/theme.css" || p === "/sitemap.xml" || p === "/site.webmanifest") {
+    if (p === "/" || p === "/ar" || p === "/privacy" || p === "/ar/privacy" || p === "/theme.css" || p === "/sitemap.xml" || p === "/site.webmanifest") {
       const preview = url.searchParams.has("preview") && (await isAdmin(request, env));
       const { site, stamp } = await siteData(env, preview);
       if (p === "/site.webmanifest") return manifest(site);
@@ -109,6 +109,7 @@ export default {
       now.modified = modified(now, stamp);
       if (p === "/theme.css") return theme(site, now, url);
       if (p === "/sitemap.xml") return sitemap(site, now, url);
+      if (p.endsWith("/privacy")) return privacy(env, url, { site, live: now, lang: p === "/privacy" ? "en" : "ar", preview });
       return page(env, request, url, { site, live: now, lang: p === "/ar" ? "ar" : "en", preview });
     }
 

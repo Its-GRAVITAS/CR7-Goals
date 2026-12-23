@@ -278,6 +278,7 @@ async function buildHere() {
 
 /** Reads the data the Worker put in the page, or builds the page here. */
 async function boot() {
+  if (document.querySelector(".text-page")) return; // a page of text only: the phone menu is all it needs
   const tag = document.getElementById("page-data");
   if (tag) {
     try {

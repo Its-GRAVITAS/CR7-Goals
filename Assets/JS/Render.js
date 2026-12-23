@@ -424,29 +424,30 @@ export function renderBanner(ctx) {
   return b.on && pick(b.text, ctx.lang) ? `<div class="banner" role="status">${rich(b.text, ctx)}</div>` : "";
 }
 
-/** Fixed header: logo, links to the visible sections and the language switch. */
-export function renderHeader(ctx, paths) {
+/** Fixed header: logo, links to the visible sections and the language switch. home: the main page's path, on other pages. */
+export function renderHeader(ctx, paths, home = "") {
   const s = ctx.site, L = ctx.lang, h = s.header || {};
   const links = (s.sections || []).filter((x) => x.visible !== false && TYPES[x.type] && pick(x.nav, L))
-    .map((x) => `<li><a class="nav__link" href="#${attrId(x.id)}">${esc(pick(x.nav, L))}</a></li>`).join("");
+    .map((x) => `<li><a class="nav__link" href="${home}#${attrId(x.id)}">${esc(pick(x.nav, L))}</a></li>`).join("");
   const other = L === "ar" ? "en" : "ar";
   return `<a class="skip-link" href="#main">${esc(pick(h.skip, L))}</a>
 <header class="site-header"><div class="site-header__inner container">
-<a class="logo" href="#hero" aria-label="${esc(pick(s.site?.name, L))}">${esc(s.site?.logo?.text)}<b>${esc(s.site?.logo?.accent)}</b></a>
+<a class="logo" href="${home || "#hero"}" aria-label="${esc(pick(s.site?.name, L))}">${esc(s.site?.logo?.text)}<b>${esc(s.site?.logo?.accent)}</b></a>
 ${links ? `<button class="button button--icon nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="${esc(pick(h.menu, L))}">${icon("menu")}</button><nav class="nav" id="site-nav" aria-label="${esc(pick(h.menu, L))}"><ul class="nav__list" role="list">${links}</ul></nav>` : ""}
 <a class="button button--ghost lang-switch" href="${esc(paths[other])}" hreflang="${other}" lang="${other}">${icon("globe", "sm")}<span>${esc(pick(h.langLabel, L))}</span></a>
 </div></header>`;
 }
 
-/** Footer: disclaimer, visitor counter, sources and credits. */
-export function renderFooter(ctx) {
+/** Footer: disclaimer, visitor counter, sources and credits. home: the main page's path, on other pages. */
+export function renderFooter(ctx, home = "") {
   const f = ctx.site.footer || {}, L = ctx.lang, s = ctx.site;
   const sources = (f.sources || []).filter((x) => safeUrl(x.href) && pick(x.label, L))
     .map((x) => `<li><a class="link" href="${esc(safeUrl(x.href))}" target="_blank" rel="noopener"><bdi>${esc(pick(x.label, L))}</bdi>${newTab(ctx)}</a></li>`).join("");
   const links = (f.links || []).filter((x) => safeUrl(x.href))
     .map((x) => `<li><a class="footer__social" href="${esc(safeUrl(x.href))}" target="_blank" rel="noopener">${icon(x.icon, "sm")}<span>${esc(pick(x.label, L))}</span>${newTab(ctx)}</a></li>`).join("");
+  const priv = pick(s.privacy?.link, L) && !home ? `<p><a class="link" href="${PRIVACY[L]}">${esc(pick(s.privacy.link, L))}</a></p>` : "";
   return `<footer class="site-footer"><div class="site-footer__inner container">
-<div class="footer__brand"><a class="logo" href="#hero">${esc(s.site?.logo?.text)}<b>${esc(s.site?.logo?.accent)}</b></a><p>${rich(f.disclaimer, ctx)}</p>${f.showVisits !== false ? `<p class="footer__visits" id="visits" data-format="${esc(pick(f.visits, L))}" aria-live="polite"></p>` : ""}</div>
+<div class="footer__brand"><a class="logo" href="${home || "#hero"}">${esc(s.site?.logo?.text)}<b>${esc(s.site?.logo?.accent)}</b></a><p>${rich(f.disclaimer, ctx)}</p>${priv}${f.showVisits !== false && !home ? `<p class="footer__visits" id="visits" data-format="${esc(pick(f.visits, L))}" aria-live="polite"></p>` : ""}</div>
 ${sources ? `<div class="footer__sources"><h2 class="footer__title">${esc(pick(f.sourcesTitle, L))}</h2><ul role="list">${sources}</ul></div>` : ""}
 </div><div class="site-footer__credit container"><p>${esc(pick(f.creditLabel, L))} <b>${esc(f.creditName)}</b></p>${links ? `<ul class="footer__links" role="list">${links}</ul>` : ""}</div></footer>`;
 }
@@ -461,6 +462,18 @@ export function renderBody(ctx, paths) {
   return `${renderBanner(ctx)}${renderHeader(ctx, paths)}
 <main id="main" class="site-main" tabindex="-1">${sections}</main>
 ${renderFooter(ctx)}${renderLightbox(ctx)}<div class="toast" role="status" aria-live="polite" hidden></div>`;
+}
+
+/** Addresses of the privacy page. */
+export const PRIVACY = { en: "/privacy", ar: "/ar/privacy" };
+
+/** The privacy page: everything inside <body>. home: the main page's paths. */
+export function renderPrivacy(ctx, home) {
+  const p = ctx.site.privacy || {}, L = ctx.lang;
+  const items = (p.items || []).map((x) => `<section class="text-page__item"><h2 class="card__title">${esc(pick(x.title, L))}</h2><p>${rich(x.text, ctx)}</p></section>`).join("");
+  return `${renderHeader(ctx, PRIVACY, home[L])}
+<main id="main" class="site-main text-page container" tabindex="-1"><h1 class="section__title">${esc(pick(p.title, L))}</h1>${items}${p.updated ? `<p class="section__note">${esc(ui(ctx, "updated", { date: dateLong(p.updated, ctx) }))}</p>` : ""}</main>
+${renderFooter(ctx, home[L])}`;
 }
 
 /** The "page not found" content. */
@@ -523,11 +536,11 @@ function preloadImage(img) {
   return `<link rel="preload" as="image" href="${esc(url)}"${set ? ` imagesrcset="${esc(set)}" imagesizes="${esc(HERO_SIZES)}"` : ""} fetchpriority="high">\n`;
 }
 
-/** Everything inside <head> that depends on the data. */
+/** Everything inside <head> that depends on the data. A page other than the main one passes its own title and description. */
 export function renderHead(ctx, opts) {
   const s = ctx.site, seo = s.seo || {}, L = ctx.lang, origin = s.site?.origin || "";
   const url = origin + opts.paths[L];
-  const title = plain(seo.title, ctx), desc = plain(seo.description, ctx);
+  const title = opts.title || plain(seo.title, ctx), desc = opts.description || plain(seo.description, ctx);
   const img = /^https:/.test(seo.shareImage || "") ? seo.shareImage : origin + (seo.shareImage || "");
   const fonts = fontsUrl(s, L), ic = s.site?.icons || {};
   const v = seo.verify || {};
@@ -558,7 +571,7 @@ ${seo.twitter ? `<meta name="twitter:site" content="${esc(seo.twitter)}">\n` : "
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(img)}">
 ${v.google ? `<meta name="google-site-verification" content="${esc(v.google)}">\n` : ""}${v.bing ? `<meta name="msvalidate.01" content="${esc(v.bing)}">\n` : ""}${fontLinks(fonts, L)}<link rel="stylesheet" href="${esc(opts.themeHref || "/theme.css")}">
-${preloadImage(opts.preloadImage)}<script type="application/ld+json">${structuredData(ctx, url)}</script>`;
+${preloadImage(opts.preloadImage)}${opts.title ? "" : `<script type="application/ld+json">${structuredData(ctx, url)}</script>`}`;
 }
 
 /* ===== Theme: admin colours and fonts, and the live widths ===== */

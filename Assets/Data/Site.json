@@ -277,6 +277,73 @@
       { "icon": "whatsapp", "label": { "en": "WhatsApp", "ar": "واتساب" }, "href": "https://wa.me/966544009070" }
     ]
   },
+  "privacy": {
+    "link": {
+      "en": "Privacy",
+      "ar": "الخصوصية"
+    },
+    "title": {
+      "en": "Privacy",
+      "ar": "الخصوصية"
+    },
+    "description": {
+      "en": "What the CR7 Goals site and its Telegram bot keep about visitors, and how to have it deleted.",
+      "ar": "ما الذي يحفظه موقع CR7 Goals وبوت تيليجرام عن الزوار، وكيف تحذفه."
+    },
+    "updated": "2026-12-23",
+    "items": [
+      {
+        "title": {
+          "en": "In short",
+          "ar": "باختصار"
+        },
+        "text": {
+          "en": "This is a fan site. There are no accounts, and the site sets no cookies for visitors. It doesn't sell or share visitor data.",
+          "ar": "هذا موقع جماهيري بلا حسابات ولا ملفات تعريف ارتباط (كوكيز) للزوار، ولا يبيع بيانات الزوار ولا يشاركها."
+        }
+      },
+      {
+        "title": {
+          "en": "Visitor counter",
+          "ar": "عداد الزوار"
+        },
+        "text": {
+          "en": "Each visitor counts once a day. For every visit we add one to that day's totals: page language, country, city, device type, system, browser, browser language, the hour, and the site you came from. These are totals, not a record of each person. To avoid counting you twice, we keep a coded version of your IP address and browser made for that day only, and it is removed when the next day's visits begin. The IP address itself is not stored.",
+          "ar": "يُحسب كل زائر مرة واحدة في اليوم. ومع كل زيارة يزيد واحد في مجاميع ذلك اليوم: لغة الصفحة والدولة والمدينة ونوع الجهاز والنظام والمتصفح ولغته والساعة والموقع الذي جئت منه. هذه مجاميع وليست سجلاً لكل شخص. وحتى لا تُحسب مرتين نحفظ رمزاً مشفّراً من عنوان IP والمتصفح يخص ذلك اليوم فقط، ويُحذف مع بداية زيارات اليوم التالي. عنوان IP نفسه لا يُحفظ."
+        }
+      },
+      {
+        "title": {
+          "en": "Telegram alerts",
+          "ar": "تنبيهات تيليجرام"
+        },
+        "text": {
+          "en": "If you start the bot, we keep your Telegram chat number, your language and the date you joined, only to send you the alerts. Send /stop to the bot and they are deleted.",
+          "ar": "إذا فعّلت البوت نحفظ رقم محادثتك في تيليجرام ولغتك وتاريخ اشتراكك، لإرسال التنبيهات فقط. أرسل ⁦/stop⁩ إلى البوت وتُحذف."
+        }
+      },
+      {
+        "title": {
+          "en": "Other services",
+          "ar": "خدمات أخرى"
+        },
+        "text": {
+          "en": "The site runs on Cloudflare, which handles your connection, including your IP address, to deliver and protect the pages. Goal pictures come from YouTube, and a video loads from YouTube's privacy-enhanced player only when you open it. Links to other sites follow those sites' own policies.",
+          "ar": "يعمل الموقع على Cloudflare، وهي تعالج اتصالك وعنوان IP لتوصيل الصفحات وحمايتها. صور الأهداف تأتي من يوتيوب، والفيديو يُحمّل من مشغل يوتيوب المعزز للخصوصية عندما تفتحه فقط. والروابط إلى المواقع الأخرى تتبع سياسات تلك المواقع."
+        }
+      },
+      {
+        "title": {
+          "en": "Questions",
+          "ar": "للاستفسار"
+        },
+        "text": {
+          "en": "Write to us through the links at the bottom of the page.",
+          "ar": "تواصل معنا عبر الروابط الموجودة أسفل الصفحة."
+        }
+      }
+    ]
+  },
   "notFound": {
     "title": { "en": "Page not found | CR7 Goals", "ar": "الصفحة غير موجودة | CR7 Goals" },
     "code": "404",
@@ -335,6 +402,10 @@
     "stale": { "en": "Couldn't reach the live data. Showing the last known figures.", "ar": "ما قدرنا نوصل للبيانات المباشرة، وهذه آخر أرقام معروفة." },
     "dataError": { "en": "The site's content couldn't load, so the default content is shown.", "ar": "ما تحمّل محتوى الموقع، فهذا المحتوى الافتراضي." },
     "imageMissing": { "en": "Image unavailable", "ar": "الصورة غير متاحة" },
+    "updated": {
+      "en": "Last updated {date}",
+      "ar": "آخر تحديث {date}"
+    },
     "newWindow": { "en": "(opens in a new tab)", "ar": "(يفتح في تبويب جديد)" }
   },
   "dict": {
