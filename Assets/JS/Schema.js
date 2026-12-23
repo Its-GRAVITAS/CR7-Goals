@@ -186,6 +186,69 @@ export function mergeSite(defaults, stored) {
   return out;
 }
 
+/* ===== Site.json updates under a published copy =====
+   A published copy holds every text, not only the ones the admin changed. So it is
+   compared with the Site.json it was made from (base): what is still the same follows
+   today's Site.json, and what the admin changed stays as published.                 */
+
+const same = (a, b) => {
+  if (a === b) return true;
+  if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => same(x, b[i]));
+  if (!isObj(a) || !isObj(b)) return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  return ka.length === kb.length && ka.every((k) => k in b && same(a[k], b[k]));
+};
+/** What tells list items apart: id, goal number, or their English title, question or label. */
+const keyOf = (it) => (isObj(it) ? it.id ?? it.n ?? it.title?.en ?? it.q?.en ?? it.label?.en ?? it.href : undefined);
+/** Items by key, or null when the list can't be matched item by item (plain values, or two alike). */
+const byKey = (list) => {
+  const m = new Map(list.map((it) => [keyOf(it), it]));
+  return m.size === list.length && !m.has(undefined) ? m : null;
+};
+
+function mergeList(base, stored, now, keepAll) {
+  const b = byKey(base), s = byKey(stored), n = byKey(now);
+  if (!b || !s || !n) return stored;
+  const keys = [...s.keys()].filter((k) => n.has(k) || !b.has(k) || !same(b.get(k), s.get(k))); // gone from Site.json and never edited: gone here too
+  const order = (m) => [...m.keys()].filter((k) => b.has(k) && s.has(k));
+  const moved = !same(order(b), order(s));
+  // new in Site.json: placed after the item it follows there (an item the admin deleted stays deleted)
+  const list = [...n.keys()];
+  list.forEach((k, i) => {
+    if (keys.includes(k) || (b.has(k) && !keepAll)) return;
+    const prev = list.slice(0, i).reverse().find((x) => keys.includes(x));
+    keys.splice(prev === undefined ? 0 : keys.indexOf(prev) + 1, 0, k);
+  });
+  if (!moved) { // the admin didn't reorder: Site.json's order, with the admin's own items where they were
+    const inFile = list.filter((k) => keys.includes(k));
+    let i = 0;
+    keys.forEach((k, j) => { if (n.has(k)) keys[j] = inFile[i++]; });
+  }
+  return keys.map((k) => (n.has(k) && s.has(k) ? merge3(b.get(k), s.get(k), n.get(k)) : s.has(k) ? s.get(k) : n.get(k)));
+}
+
+function merge3(base, stored, now) {
+  if (stored === undefined || same(base, stored)) return now;
+  if (isObj(stored) && isObj(now)) {
+    const out = { ...now };
+    for (const k of Object.keys(stored)) out[k] = k in now || !isObj(base) || !same(base[k], stored[k]) ? merge3(isObj(base) ? base[k] : undefined, stored[k], now[k]) : undefined;
+    for (const k of Object.keys(out)) if (out[k] === undefined) delete out[k];
+    return out;
+  }
+  if (Array.isArray(base) && Array.isArray(stored) && Array.isArray(now)) return mergeList(base, stored, now);
+  return stored;
+}
+
+/** Today's Site.json (now) under a published copy (stored) that was made from an older one (base). */
+export function mergeOver(base, stored, now) {
+  if (!isObj(stored)) return structuredClone(now);
+  const { sections, ...rest } = stored;
+  const { sections: bs, ...b } = base, { sections: ns, ...n } = now;
+  const out = merge3(b, rest, n);
+  out.sections = Array.isArray(sections) ? mergeList(bs || [], sections, ns || [], true) : ns; // (sections are hidden, never deleted)
+  return structuredClone(out);
+}
+
 /* ===== Checks before saving ===== */
 
 const RX = {

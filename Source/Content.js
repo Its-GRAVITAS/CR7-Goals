@@ -6,7 +6,8 @@
 // =====================================================================
 import { DurableObject } from "cloudflare:workers";
 import SITE from "../Assets/Data/Site.json";
-import { mergeSite, validateSite } from "../Assets/JS/Schema.js";
+import BASE from "./SiteBase.json"; // Site.json as it was at the 22 Dec 2026 publish, the last one saved without its own base
+import { mergeSite, mergeOver, validateSite } from "../Assets/JS/Schema.js";
 import { randomId, sha } from "./Util.js";
 
 const KEEP_VERSIONS = 30;
@@ -62,9 +63,10 @@ export class Content extends DurableObject {
 
   /** The site as visitors see it (draft=true: the admin's unpublished copy). */
   site(draft = false) {
-    const stored = (draft && this.kv("draft")) || this.kv("live");
-    return mergeSite(SITE, stored);
+    const d = draft ? this.kv("draft") : null;
+    return d ? this.draftSite(d) : mergeOver(this.kv("liveBase") || BASE, this.kv("live"), SITE);
   }
+  draftSite(d) { return mergeOver(this.kv("draftBase") || BASE, d, SITE); }
 
   /** When the published data last changed (for sitemap lastmod and cache keys). */
   stamp() { return this.kv("publishedAt", 0); }
@@ -73,7 +75,7 @@ export class Content extends DurableObject {
   editorState() {
     const draft = this.kv("draft");
     return {
-      defaults: SITE, live: this.site(false), draft: draft ? mergeSite(SITE, draft) : null,
+      defaults: SITE, live: this.site(false), draft: draft ? this.draftSite(draft) : null,
       publishedAt: this.kv("publishedAt", 0), draftAt: draft ? this.kv("draftAt", 0) : 0,
       versions: this.sql.exec("SELECT id, t, note FROM versions ORDER BY id DESC LIMIT ?", KEEP_VERSIONS).toArray(),
     };
@@ -84,6 +86,7 @@ export class Content extends DurableObject {
     const errs = validateSite(doc);
     if (errs.length) return { ok: false, errors: errs };
     this.setKv("draft", doc);
+    this.setKv("draftBase", SITE); // what this copy was made from (see mergeOver)
     this.setKv("draftAt", Date.now());
     return { ok: true, draftAt: this.kv("draftAt") };
   }
@@ -96,8 +99,10 @@ export class Content extends DurableObject {
     if (errs.length) return { ok: false, errors: errs };
     this.keepVersion(note || "قبل النشر");
     this.setKv("live", draft);
+    this.setKv("liveBase", this.kv("draftBase") || BASE);
     this.setKv("publishedAt", Date.now());
     this.del("draft");
+    this.del("draftBase");
     this.del("draftAt");
     return { ok: true, publishedAt: this.kv("publishedAt") };
   }
@@ -108,7 +113,7 @@ export class Content extends DurableObject {
     this.sql.exec("DELETE FROM versions WHERE id NOT IN (SELECT id FROM versions ORDER BY id DESC LIMIT ?)", KEEP_VERSIONS);
   }
 
-  discardDraft() { this.del("draft"); this.del("draftAt"); return { ok: true }; }
+  discardDraft() { this.del("draft"); this.del("draftBase"); this.del("draftAt"); return { ok: true }; }
 
   /** Shows or hides the footer visitor counter at once, in the published copy and the draft,
       without publishing anything else. Visits are counted either way. */
@@ -136,7 +141,9 @@ export class Content extends DurableObject {
   resetToDefaults() {
     this.keepVersion("قبل الرجوع للافتراضي");
     this.del("live");
+    this.del("liveBase");
     this.del("draft");
+    this.del("draftBase");
     this.setKv("publishedAt", Date.now());
     return { ok: true };
   }
