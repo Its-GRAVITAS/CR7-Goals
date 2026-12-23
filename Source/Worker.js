@@ -52,6 +52,9 @@ export default {
     }
     if (p === "/index.html" || p === "/ar.html") { url.pathname = p === "/ar.html" ? "/ar" : "/"; return Response.redirect(url.toString(), 301); }
 
+    if (p === "/ar/") { url.pathname = "/ar"; return Response.redirect(url.toString(), 301); }
+    if (p === "/404" || p === "/404.html") return notFound(env, url, (await siteData(env, false)).site);
+
     if (p === "/admin" || p.startsWith("/admin/")) return admin(request, env, url);
 
     if (p === "/api/visits") return visitsApi(request, env, url, await isAdmin(request, env));

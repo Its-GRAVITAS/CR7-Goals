@@ -77,11 +77,11 @@ export function theme(site, live, url) {
   return new Response(themeCss(site, live), { headers: { "content-type": "text/css; charset=utf-8", "Cache-Control": versioned ? "public, max-age=31536000, immutable" : "no-cache" } });
 }
 
-/** robots.txt: open on cr7-goals.com, closed everywhere else. */
+/** robots.txt: open everywhere. The other addresses and /admin carry a "noindex" header, which a crawler only sees if it may fetch them. */
 export function robots(url) {
   const body = isLive(url)
-    ? `User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: https://cr7-goals.com/sitemap.xml\n`
-    : "User-agent: *\nDisallow: /\n";
+    ? `User-agent: *\nAllow: /\n\nSitemap: https://cr7-goals.com/sitemap.xml\n`
+    : "User-agent: *\nAllow: /\n";
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
 
