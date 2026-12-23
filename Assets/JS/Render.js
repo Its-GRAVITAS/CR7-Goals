@@ -500,7 +500,7 @@ export function fontLinks(href, lang) {
 <link rel="stylesheet" href="${esc(href)}">\n`;
 }
 
-/** JSON-LD graph: website, page, Ronaldo, FAQ and the upcoming matches. Matches what the page shows. */
+/** JSON-LD graph: website, page, Ronaldo and the FAQ. Matches what the page shows. */
 export function structuredData(ctx, url) {
   const s = ctx.site, seo = s.seo || {}, origin = s.site?.origin || "", L = ctx.lang;
   const graph = [
@@ -511,15 +511,6 @@ export function structuredData(ctx, url) {
   const faqSec = (s.sections || []).find((x) => x.type === "faq" && x.visible !== false);
   if (faqSec && (faqSec.items || []).length) {
     graph.push({ "@type": "FAQPage", "@id": `${url}#faq`, mainEntity: faqSec.items.map((q) => ({ "@type": "Question", name: plain(q.q, ctx), acceptedAnswer: { "@type": "Answer", text: plain(q.a, ctx).replace(/\*\*/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") } })) });
-  }
-  const fxSec = (s.sections || []).find((x) => x.type === "fixtures" && x.visible !== false);
-  if (fxSec) {
-    // search engines need a place for an event, so a match without its stadium (added by hand) is left out
-    for (const m of (ctx.live.matches?.next || []).filter((x) => validDate(x.date) && x.venue).slice(0, 6)) {
-      const me = ourName(m.team, ctx), opp = oppOf(m, ctx), [home, away] = m.home === 0 ? [opp, me] : [me, opp];
-      const place = { "@type": "Place", name: m.venue, ...(m.country ? { address: { "@type": "PostalAddress", addressCountry: m.country } } : {}) };
-      graph.push({ "@type": "SportsEvent", name: `${home} – ${away}`, sport: "Soccer", startDate: new Date(Date.parse(m.date)).toISOString(), eventStatus: "https://schema.org/EventScheduled", eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode", location: place, description: competition(m, ctx).name, homeTeam: { "@type": "SportsTeam", name: home }, awayTeam: { "@type": "SportsTeam", name: away }, competitor: [{ "@type": "SportsTeam", name: home }, { "@type": "SportsTeam", name: away }], superEvent: { "@type": "SportsEvent", name: competition(m, ctx).name }, performer: { "@id": `${origin}/#cr7` } });
-    }
   }
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 }
