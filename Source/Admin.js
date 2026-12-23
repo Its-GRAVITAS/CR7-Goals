@@ -23,6 +23,12 @@ const goals = (env) => env.GOALS.get(env.GOALS.idFromName("site"));
 const cookieOf = (request) => (request.headers.get("cookie") || "").split(/;\s*/).find((x) => x.startsWith(COOKIE + "="))?.slice(COOKIE.length + 1) || "";
 const ipKey = (request) => sha("ip:" + (request.headers.get("cf-connecting-ip") || "?"));
 
+/** True when a login or logout form was sent by another site. (These pages send no referrer, so browsers may say "null" for the origin.) */
+const foreign = (request, url) => {
+  const o = request.headers.get("origin"), from = request.headers.get("sec-fetch-site");
+  return (!!o && o !== "null" && o !== url.origin) || (!!from && from !== "same-origin" && from !== "none");
+};
+
 /** True when the request carries a valid admin session. */
 export async function isAdmin(request, env) {
   if (!env.ADMIN_PASSWORD) return false;
@@ -63,10 +69,11 @@ export async function admin(request, env, url) {
   const p = url.pathname, method = request.method;
 
   if (p === "/admin/login" && method === "POST") {
+    if (foreign(request, url)) return json({ error: "origin" }, { status: 403 });
     if (!env.ADMIN_PASSWORD) return Response.redirect(url.origin + "/admin", 303);
     const ip = await ipKey(request);
     const c = content(env);
-    const until = await c.locked(ip);
+    const { until, tries } = await c.loginTry(ip);
     if (until) return lockedPage(until, env);
     const form = await request.formData().catch(() => null);
     const pw = String(form?.get("password") || "");
@@ -76,16 +83,16 @@ export async function admin(request, env, url) {
       return new Response(null, { status: 303, headers: { Location: "/admin", "Set-Cookie": `${COOKIE}=${s.token}; Path=/; Max-Age=${s.maxAge}; HttpOnly; Secure; SameSite=Strict` } });
     }
     await new Promise((r) => setTimeout(r, 800)); // slows down guessing
-    const fail = await c.loginFail(ip);
+    const fail = await c.loginFail(ip, tries);
     if (fail.until) {
-      await goals(env).notifyAdmins(`🔒 لوحة الأدمن: ${LOGIN_TRIES} محاولات دخول بكلمة سر غلط، انقفل الدخول من هذا الجهاز ${LOCK_MIN} دقيقة.`);
+      if (fail.tell) await goals(env).notifyAdmins(`🔒 لوحة الأدمن: ${LOGIN_TRIES} محاولات دخول بكلمة سر غلط، انقفل الدخول من هذا الجهاز ${LOCK_MIN} دقيقة.`);
       return lockedPage(fail.until, env);
     }
     return new Response(null, { status: 303, headers: { Location: `/admin?wrong=${fail.tries}` } });
   }
 
   if (p === "/admin/logout" && method === "POST") {
-    if (request.headers.get("origin") !== url.origin) return json({ error: "origin" }, { status: 403 });
+    if (foreign(request, url)) return json({ error: "origin" }, { status: 403 });
     await content(env).endSession(cookieOf(request));
     return new Response(null, { status: 303, headers: { Location: "/admin", "Set-Cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict` } });
   }

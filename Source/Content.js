@@ -7,7 +7,7 @@
 import { DurableObject } from "cloudflare:workers";
 import SITE from "../Assets/Data/Site.json";
 import { mergeSite, validateSite } from "../Assets/JS/Schema.js";
-import { randomId } from "./Util.js";
+import { randomId, sha } from "./Util.js";
 
 const KEEP_VERSIONS = 30;
 const SESSION_DAYS = 7;
@@ -21,8 +21,19 @@ const toB64 = (buf) => {
 const fromB64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
 export const LOGIN_TRIES = 3, LOCK_MIN = 15;
+const FAILS_HOUR = 100; // wrong passwords an hour from all addresses together, then the login rests until the hour ends
 const MEDIA_MAX = 1.8 * 1024 * 1024; // one SQLite value holds up to 2 MB
 const MEDIA_TYPES = ["image/webp", "image/avif", "image/jpeg", "image/png", "image/x-icon", "image/vnd.microsoft.icon"];
+
+/** What an image file starts with, so a file only named as an image is refused. */
+function looksLike(type, bytes) {
+  const b = new Uint8Array(bytes), s = String.fromCharCode(...b.subarray(0, 12));
+  if (type === "image/png") return s.startsWith("\x89PNG");
+  if (type === "image/jpeg") return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  if (type === "image/webp") return s.startsWith("RIFF") && s.slice(8, 12) === "WEBP";
+  if (type === "image/avif") return s.slice(4, 8) === "ftyp";
+  return b[0] === 0 && b[1] === 0 && b[2] === 1 && b[3] === 0; // ico
+}
 
 export class Content extends DurableObject {
   constructor(ctx, env) {
@@ -136,6 +147,7 @@ export class Content extends DurableObject {
   putMedia(type, name, bytes) {
     if (!MEDIA_TYPES.includes(type)) return { ok: false, msg: "نوع الملف غير مسموح (WebP أو AVIF أو JPG أو PNG أو ICO)" };
     if (!bytes || bytes.byteLength > MEDIA_MAX) return { ok: false, msg: "الصورة أكبر من 1.8 ميجا" };
+    if (!looksLike(type, bytes)) return { ok: false, msg: "الملف مو صورة فعلية من هذا النوع" };
     const ext = { "image/webp": "webp", "image/avif": "avif", "image/jpeg": "jpg", "image/png": "png" }[type] || "ico";
     const id = `${randomId(8)}.${ext}`;
     this.sql.exec("INSERT INTO media (id, type, name, size, t, data) VALUES (?, ?, ?, ?, ?, ?)", id, type, String(name || id).slice(0, 120), bytes.byteLength, Date.now(), bytes);
@@ -160,7 +172,7 @@ export class Content extends DurableObject {
       if (!m || !/^[a-z0-9]{6,32}\.(webp|avif|jpg|png|ico)$/i.test(m.id) || !MEDIA_TYPES.includes(m.type) || typeof m.data !== "string") continue;
       let bytes;
       try { bytes = fromB64(m.data); } catch { continue; }
-      if (!bytes.byteLength || bytes.byteLength > MEDIA_MAX) continue;
+      if (!bytes.byteLength || bytes.byteLength > MEDIA_MAX || !looksLike(m.type, bytes)) continue;
       this.sql.exec("INSERT OR REPLACE INTO media (id, type, name, size, t, data) VALUES (?, ?, ?, ?, ?, ?)", m.id, m.type, String(m.name || m.id).slice(0, 120), bytes.byteLength, Date.now(), bytes);
       n++;
     }
@@ -169,19 +181,20 @@ export class Content extends DurableObject {
 
   /* ===== Admin sessions and login lock ===== */
 
-  /** A new random session (the cookie holds only this token, never the password). */
-  newSession() {
+  /** A new random session (the cookie holds only this token, never the password; only its hash is stored). */
+  async newSession() {
     const token = randomId(32), exp = Date.now() + SESSION_DAYS * 86400e3;
     this.sql.exec("DELETE FROM sessions WHERE exp < ?", Date.now());
-    this.sql.exec("INSERT INTO sessions (token, exp) VALUES (?, ?)", token, exp);
+    this.sql.exec("INSERT INTO sessions (token, exp) VALUES (?, ?)", await sha("session:" + token), exp);
     return { token, maxAge: SESSION_DAYS * 86400 };
   }
-  checkSession(token) {
+  async checkSession(token) {
     if (!token) return false;
-    const r = this.sql.exec("SELECT exp FROM sessions WHERE token = ?", token).toArray()[0];
+    // (sessions from before the hash was stored stay valid until they end: at most 7 days)
+    const r = this.sql.exec("SELECT exp FROM sessions WHERE token IN (?, ?)", await sha("session:" + token), token).toArray()[0];
     return !!r && r.exp > Date.now();
   }
-  endSession(token) { this.sql.exec("DELETE FROM sessions WHERE token = ?", token || ""); }
+  async endSession(token) { this.sql.exec("DELETE FROM sessions WHERE token IN (?, ?)", await sha("session:" + token), token || ""); }
   endAllSessions() { this.sql.exec("DELETE FROM sessions"); }
 
   /** Until when an IP is locked out (0 = not locked). */
@@ -189,13 +202,34 @@ export class Content extends DurableObject {
     const r = this.sql.exec("SELECT until FROM locks WHERE ip = ?", ip).toArray()[0];
     return r && r.until > Date.now() ? r.until : 0;
   }
-  /** One wrong password: after 3 the IP is locked for 15 minutes. Returns the lock end, or 0. */
-  loginFail(ip) {
+  /**
+   * Counts a try BEFORE its password is checked, in one step, so tries sent at the same moment
+   * can't pass the limit. Returns until = the lock's end when this try is not allowed, or 0.
+   */
+  loginTry(ip) {
+    const now = Date.now(), until = this.locked(ip);
+    if (until) return { until };
+    const fails = this.kv("loginFails", { at: 0, n: 0 });
+    if (now - fails.at < 3600e3 && fails.n >= FAILS_HOUR) return { until: fails.at + 3600e3 };
     const r = this.sql.exec("SELECT n, until FROM locks WHERE ip = ?", ip).toArray()[0] || { n: 0, until: 0 };
-    let n = r.until && r.until <= Date.now() ? 1 : r.n + 1, until = 0;
-    if (n >= LOGIN_TRIES) until = Date.now() + LOCK_MIN * 60e3;
+    const n = r.until ? 1 : r.n + 1; // (a lock that ended starts over)
+    if (n > LOGIN_TRIES) return this.lockLogin(ip, n);
+    this.sql.exec("INSERT INTO locks (ip, n, until) VALUES (?, ?, 0) ON CONFLICT(ip) DO UPDATE SET n = excluded.n, until = 0", ip, n);
+    return { until: 0, tries: n };
+  }
+  lockLogin(ip, n) {
+    const until = Date.now() + LOCK_MIN * 60e3;
     this.sql.exec("INSERT INTO locks (ip, n, until) VALUES (?, ?, ?) ON CONFLICT(ip) DO UPDATE SET n = excluded.n, until = excluded.until", ip, n, until);
-    return { until, tries: n };
+    return { until };
+  }
+  /** The password of a counted try was wrong: the third one locks the IP for 15 minutes. tell = the admins should hear (at most once an hour). */
+  loginFail(ip, tries) {
+    const now = Date.now(), fails = this.kv("loginFails", { at: 0, n: 0 });
+    this.setKv("loginFails", now - fails.at < 3600e3 ? { ...fails, n: fails.n + 1 } : { at: now, n: 1 });
+    if (tries < LOGIN_TRIES) return { until: 0, tries };
+    const tell = now - this.kv("lockTold", 0) > 3600e3;
+    if (tell) this.setKv("lockTold", now);
+    return { ...this.lockLogin(ip, tries), tries, tell };
   }
   loginOk(ip) { this.sql.exec("DELETE FROM locks WHERE ip = ?", ip); }
 }
