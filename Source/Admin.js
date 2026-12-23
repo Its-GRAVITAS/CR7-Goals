@@ -168,15 +168,15 @@ async function api(request, env, url, route, method) {
       return json(await g.saveSettings({ delaySec: body.delaySec, tpl }));
     }
     case "POST bot/test": return json(await g.sendTestAlert(body.tpl, body.kind));
-    case "GET source/test": return json({ text: await highlightlyTest(env) });
+    case "GET source/test": return json({ text: await highlightlyTest(env, ((await g.matchesData()).past.find((m) => m.team === "nas" && !m.manual)?.date || new Date().toISOString()).slice(0, 10)) });
     case "POST sessions/end": { await c.endAllSessions(); return json({ ok: true }); }
   }
   return json({ error: "not found" }, { status: 404 });
 }
 
 /** Admin-only check of the second data source (Highlightly): what it knows about Al Nassr, the Saudi leagues
- *  and the 20 Dec Super Cup semi-final. Read-only; uses about 4 of the 100 free daily requests. */
-async function highlightlyTest(env) {
+ *  and Al Nassr's last match (date). Read-only; uses about 4 of the 100 free daily requests. */
+async function highlightlyTest(env, date) {
   if (!env.HIGHLIGHTLY_KEY) return "❌ المفتاح HIGHLIGHTLY_KEY مو موجود في Cloudflare.";
   const out = [];
   let left = "";
@@ -193,16 +193,16 @@ async function highlightlyTest(env) {
   if (teams?.plan) out.push("الباقة: " + JSON.stringify(teams.plan));
   const lg = await get("/leagues?countryCode=SA&limit=100");
   out.push("\nبطولات السعودية: " + ((lg?.data || []).map((l) => `${l.name} (${l.id}) [${(l.seasons || []).map((s) => s.season).slice(-2).join(",")}]`).join("، ") || "ولا شي"));
-  const day = await get("/matches?date=2026-12-20&countryCode=SA&timezone=Asia/Riyadh&limit=100");
+  const day = await get(`/matches?date=${date}&countryCode=SA&timezone=Asia/Riyadh&limit=100`);
   const ms = day?.data || [];
-  out.push(`\nمباريات السعودية 20 ديسمبر (${ms.length}):`);
+  out.push(`\nمباريات السعودية يوم ${date} (${ms.length}):`);
   for (const m of ms) out.push(`• ${m.league?.name} ${m.league?.season || ""}: ${m.homeTeam?.name} - ${m.awayTeam?.name} | ${m.state?.description} ${m.state?.score?.current || ""} | ${m.date} | id ${m.id}`);
   const nas = ms.find((m) => /nassr/i.test(`${m.homeTeam?.name} ${m.awayTeam?.name}`));
   if (nas) {
     const ev = await get(`/events/${nas.id}`);
     out.push(`\nأحداث مباراة النصر (${Array.isArray(ev) ? ev.length : 0}):`);
     for (const e of Array.isArray(ev) ? ev : []) out.push(`• ${e.time}' ${e.type} - ${e.player || ""} (${e.team?.name || ""})`);
-  } else out.push("\nما لقيت مباراة للنصر في هاليوم.");
+  } else out.push("\nما لقيت مباراة للنصر في ذاك اليوم.");
   out.push(`\nالطلبات الباقية اليوم: ${left || "ما انعرف"}`);
   return out.join("\n");
 }

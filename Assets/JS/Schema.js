@@ -19,7 +19,7 @@ const f = (k, t, label, more = {}) => ({ k, t, label, ...more });
 const HEAD = [
   f("nav", "i18n", "اسم الرابط في القائمة العلوية", { max: 24, help: "اتركه فاضي إذا ما تبي القسم يظهر في القائمة" }),
   f("eyebrow", "i18n", "العنوان الصغير فوق العنوان", { max: 32 }),
-  f("title", "i18n", "العنوان", { req: true, max: 60, help: "تقدر تكتب {total} {left} {por} {nas} {clubs} {pct} {asof}، و{left~goal} لكلمة هدف/أهداف، و{left~goalCount} للعدد مع كلمته" }),
+  f("title", "i18n", "العنوان", { req: true, max: 60, help: "تقدر تكتب {total} {left} {por} {nas} {clubs} {pct} {asof} {titles}، و{left~goal} لكلمة هدف/أهداف، و{left~goalCount} للعدد مع كلمته" }),
   f("lead", "long", "الوصف تحت العنوان", { max: 180 }),
 ];
 
@@ -74,7 +74,7 @@ export const SECTION_TYPES = {
       ] },
       trophies: { label: "البطولات", fields: [
         f("id", "id", "المعرّف (إنجليزي بدون مسافات)", { req: true }), f("name", "i18n", "اسم البطولة", { req: true, max: 32 }),
-        f("count", "number", "عدد الألقاب", { req: true, min: 0, max: 99 }), f("years", "years", "السنوات"),
+        f("count", "number", "عدد الألقاب", { req: true, min: 0, max: 99 }), f("noun", "select", "الكلمة بعد العدد", { opts: [["", "لقب"], ["award", "جائزة"]] }), f("years", "years", "السنوات"),
         f("blurb", "long", "الوصف", { max: 160 }), f("image.src", "image", "صورة (اختياري)"), f("image.credit", "text", "حقوق الصورة"),
         f("image.creditUrl", "url", "رابط حقوق الصورة"), f("emblem", "select", "الشعار إذا ما فيه صورة", { opts: [["cup", "كأس"], ["ball", "كرة"]] }),
         f("color1", "color", "لون الخلفية ١"), f("color2", "color", "لون الخلفية ٢"),
@@ -164,8 +164,8 @@ export const PARTS = {
   },
   facts: {
     label: "الأرقام الافتراضية",
-    fields: [f("total", "number", "المجموع", { min: 0, max: 3000 }), f("por", "number", "البرتغال", { min: 0, max: 3000 }), f("nas", "number", "النصر", { min: 0, max: 3000 }), f("asof", "date", "حتى تاريخ"), f("source", "text", "المصدر")],
-    help: "تُستخدم فقط إذا ما وصلت الأرقام الحية. الأرقام الحية تتعدل من تبويب «الأتمتة».",
+    fields: [f("total", "number", "المجموع", { min: 0, max: 3000 }), f("por", "number", "البرتغال", { min: 0, max: 3000 }), f("nas", "number", "النصر", { min: 0, max: 3000 }), f("asof", "date", "حتى تاريخ"), f("titles", "number", "عدد البطولات ({titles} في النصوص)", { min: 0, max: 200 }), f("source", "text", "المصدر")],
+    help: "الأهداف هنا تُستخدم فقط إذا ما وصلت الأرقام الحية، والحية تتعدل من تبويب «الأتمتة». عدد البطولات يظهر على الموقع من هنا على طول.",
   },
 };
 

@@ -116,7 +116,7 @@ export function context(site, live, lang) {
   };
   ctx.vals = {
     total, por, nas, clubs: Math.max(0, total - por),
-    left: Math.max(0, 1000 - total),
+    left: Math.max(0, 1000 - total), titles: Math.max(0, Math.trunc(+f.titles || 0)),
     pct: (Math.min(1000, total) / 10).toFixed(1),
   };
   ctx.vals.asof = dateLong(f.asof, ctx);
@@ -341,7 +341,7 @@ function trophyCard(t, ctx) {
     : (EMBLEMS[t.emblem] || EMBLEMS.cup)(`emblem-${attrId(t.id)}`);
   const n = Math.max(0, +t.count || 0);
   const years = (t.years || []).map((y) => `<li class="chip">${esc(y)}</li>`).join("");
-  return `<li class="card card--trophy" data-trophy="${attrId(t.id)}"><div class="card__media">${pic}<p class="trophy__count"><b>${n}</b><span>${esc(phrase(ctx.nouns.title, n, L))}</span></p></div><div class="card__body"><h3 class="card__title">${esc(name)}</h3>${years ? `<ul class="chips" role="list">${years}</ul>` : ""}<p class="card__text">${rich(t.blurb, ctx)}</p></div></li>`;
+  return `<li class="card card--trophy" data-trophy="${attrId(t.id)}"><div class="card__media">${pic}<p class="trophy__count"><b>${n}</b><span>${esc(phrase(ctx.nouns[t.noun] || ctx.nouns.title, n, L))}</span></p></div><div class="card__body"><h3 class="card__title">${esc(name)}</h3>${years ? `<ul class="chips" role="list">${years}</ul>` : ""}<p class="card__text">${rich(t.blurb, ctx)}</p></div></li>`;
 }
 
 /** Horizontal list of cards. The kind decides the card: iconic, latest or trophies. */
