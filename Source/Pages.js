@@ -16,6 +16,14 @@ const SECURITY = {
 /** Only cr7-goals.com is the real site; every other address is hidden from search engines. */
 export const isLive = (url) => url.hostname === "cr7-goals.com";
 
+/** Tells browsers to use only https on the real address (no subdomains, no preload). */
+export function hsts(res, url) {
+  if (!isLive(url)) return res;
+  const out = new Response(res.body, res);
+  out.headers.set("Strict-Transport-Security", "max-age=86400");
+  return out;
+}
+
 /** Adds "don't index" to a response when the site is not on its real address. */
 export function noindex(res, live) {
   if (live) return res;

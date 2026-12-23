@@ -12,7 +12,7 @@ import { Counter, visitsApi } from "./Visits.js";
 import { Goals } from "./Goals.js";
 import { Content } from "./Content.js";
 import { admin, isAdmin, goalsOpts } from "./Admin.js";
-import { page, notFound, theme, robots, sitemap, manifest, noindex, isLive } from "./Pages.js";
+import { page, notFound, theme, robots, sitemap, manifest, noindex, isLive, hsts } from "./Pages.js";
 import { hookSecret } from "./Bot.js";
 import { botOn, siteOrigin } from "./Util.js";
 import SITE from "../Assets/Data/Site.json";
@@ -36,6 +36,10 @@ async function liveData(env, site) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    return hsts(await this.route(request, env, ctx, url), url);
+  },
+
+  async route(request, env, ctx, url) {
     const p = url.pathname;
 
     // Only cr7-goals.com is the real site: www and http redirect there.

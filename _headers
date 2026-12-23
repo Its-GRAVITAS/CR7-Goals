@@ -2,6 +2,8 @@
 # CSS and JS keep the default (checked on every visit) because their names never change.
 # Fonts never change: a month. Photos and icons: a week (a replaced photo with the same name shows within a week;
 # photos uploaded in the admin live under /Media/ with new names and are cached by the Worker).
+/Assets/*
+  X-Content-Type-Options: nosniff
 /Assets/Fonts/*
   Cache-Control: public, max-age=2592000
 /Assets/Images/*
