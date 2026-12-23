@@ -8,14 +8,20 @@
 //   - a match only Highlightly has (the Saudi Super Cup, which ESPN
 //     lacks) is watched from Highlightly alone, and shows in the lists
 // Free plan: 100 requests a day, so it is used sparingly:
-//   - every hour: today's matches (1 request), and once a day the days
-//     from yesterday to 3 days ahead (plus Portugal's on its match days);
+//   - every hour: today's matches (1 request; every 4 hours on a day that
+//     has a match only Highlightly has), and once a day the days from
+//     yesterday to 3 days ahead (plus Portugal's on its match days);
 //     skipped from 6 hours before a match until it ends
 //   - only while a match is being played: its events every 2 minutes
 //     (about 60 requests for a whole match), plus its score/clock every
 //     20 minutes (6 from the 100th minute, and after each goal) when
-//     ESPN doesn't have the match
-// About 80 to 90 requests on a match day, about 25 on other days.
+//     ESPN doesn't have the match. Slower at half time, and from the 105th
+//     minute the requests left are spread to last through extra time and
+//     penalties
+//   - a match whose end was never seen (requests ran out, or the source was
+//     down) is not closed on an old score: it is read again later, up to
+//     28 hours after kick-off
+// About 75 to 85 requests on a match day, about 25 on other days.
 // A hard daily cap keeps some requests free for the admin's test button.
 // Mixed into the Goals Durable Object. Key: the HIGHLIGHTLY_KEY secret.
 // =====================================================================
@@ -24,10 +30,17 @@ import { riyadhDay } from "./Util.js";
 export const HL = "https://soccer.highlightly.net";
 const ESPN_ID = { nas: "817", por: "482" }; // goals carry ESPN's team id, so the watch code maps them like ESPN's
 const DAY_CAP = 92; // of the 100 free requests a day (the rest is for the admin's test button)
+const LATE_CAP = 98; // a match still going after its 105th minute may use some of those too
 const FIND_EVERY = 3600e3;
+const FIND_MATCH_DAY = 4 * 3600e3;
 const EVENTS_EVERY = 2 * 60e3;
 const STATE_EVERY = 20 * 60e3;
 const STATE_LATE = 6 * 60e3; // from the 100th minute, to see the end sooner
+const MIN = 60e3;
+const LATE = 105 * MIN; // after kick-off: a match still going is near its end, or heads into extra time
+const LONGEST = 175 * MIN; // extra time and penalties are over by then
+const FINAL_EVERY = 30 * MIN; // between tries to read the end of a match that was never seen ending
+const GIVE_UP = 28 * 3600e3;
 const SAME_MATCH = 3 * 3600e3; // Ronaldo plays one match at a time: two matches this close are the same match
 const LEAGUES = { "Pro League": "ksa.1", "King's Cup": "ksa.kings.cup", "Super Cup": "ksa.super_cup" };
 const GOAL = new Set(["Goal", "Penalty"]);
@@ -64,15 +77,21 @@ export const Highlightly = {
   hlOn() { return !!this.env.HIGHLIGHTLY_KEY; },
 
   /** GET one Highlightly address as JSON, counting it against the daily cap. */
-  async hl(path) {
+  async hl(path, cap = DAY_CAP) {
     const day = riyadhDay(), use = this.kv("hlUse", { d: day, n: 0 });
     if (use.d !== day) { use.d = day; use.n = 0; }
-    if (use.n >= DAY_CAP) { this.alert("matches", `Highlightly: reached ${DAY_CAP} requests today, waiting for tomorrow`); return null; }
+    if (use.n >= cap) { this.alert("matches", `Highlightly: reached ${cap} requests today, waiting for tomorrow`); return null; }
     use.n += 1;
     this.setKv("hlUse", use);
     const r = await fetch((this.env.HL_BASE || HL) + path, { headers: { "x-rapidapi-key": this.env.HIGHLIGHTLY_KEY } }).catch(() => null);
     if (!r || !r.ok) { this.log(`highlightly ${path} HTTP ${r?.status ?? 0}`); return null; }
     return r.json().catch(() => null);
+  },
+
+  /** Requests still free today, up to this cap. */
+  hlLeft(cap) {
+    const use = this.kv("hlUse", { d: "", n: 0 });
+    return cap - (use.d === riyadhDay() ? use.n : 0);
   },
 
   /** ESPN's id for the same match (an ESPN match of the same team, or any watched ESPN match, within 3 hours). */
@@ -110,7 +129,9 @@ export const Highlightly = {
    * ESPN's where it has them. Not while a match is being played (its requests go to the match).
    */
   async hlFind(now) {
-    if (!this.hlOn() || now - this.kv("hlFindAt", 0) < FIND_EVERY) return;
+    if (!this.hlOn()) return;
+    const own = this.hlOwn().some((m) => !m.over && riyadhDay(Date.parse(m.date)) === riyadhDay(now));
+    if (now - this.kv("hlFindAt", 0) < (own && this.kv("hlWeek") === riyadhDay(now) ? FIND_MATCH_DAY : FIND_EVERY)) return;
     if (this.sql.exec("SELECT COUNT(*) AS n FROM matches WHERE done = 0 AND kickoff <= ? AND kickoff >= ?", now + 6 * 3600e3, now - 4 * 3600e3).one().n > 0) return;
     this.setKv("hlFindAt", now);
     const list = this.kv("hlMatches", []).filter((m) => Date.parse(m.date) > now - 30 * 86400e3);
@@ -143,7 +164,9 @@ export const Highlightly = {
           let old = list.find((o) => o.id === m.id);
           if (old) Object.assign(old, { date: m.date, league, leagueName: lname, opp: m.opp, home: m.home, hlHome: m.hlHome });
           else { list.push((old = m)); this.log(`highlightly: found ${m.opp} ${m.date} (${lname})`); }
-          if (!old.over && stateOf(x.state?.description) === "post" && ko < now - 2 * 3600e3) ended.push([old, String(x.state?.score?.current || "")]);
+          // (a match still in the watch list is left to the watch code, which counts its goals)
+          const watched = this.sql.exec("SELECT COUNT(*) AS n FROM matches WHERE event = ? AND done = 0 AND kickoff >= ?", m.id, now - GIVE_UP).one().n > 0;
+          if (!watched && !old.over && stateOf(x.state?.description) === "post" && ko < now - 2 * 3600e3) ended.push([old, String(x.state?.score?.current || "")]);
         }
       }
     }
@@ -199,37 +222,63 @@ export const Highlightly = {
   async hlInfo(m, own, stop) {
     const now = Date.now(), ko = Date.parse(m.date);
     const c = this.kv("hlc:" + m.id, { ok: false, at: 0, sAt: 0, events: [], state: "pre", clock: null, score: "" });
-    const tooLong = now > ko + 4 * 3600e3;
-    if (!stop && !tooLong && c.state !== "post" && now >= ko - 2 * 60e3 && now - c.at >= EVENTS_EVERY) {
-      const ev = await this.hl(`/events/${m.hid}`);
+    const played = now - ko, tooLong = played > 4 * 3600e3;
+    // a match only Highlightly has, never seen ending: keep trying to read its end, less often
+    const late = tooLong && own && c.state !== "post" && played < GIVE_UP;
+    const cap = played > LATE && !tooLong ? LATE_CAP : DAY_CAP;
+    const every = late ? FINAL_EVERY : this.hlPace(played, own, c, cap);
+    if (!stop && (!tooLong || late) && c.state !== "post" && played >= -2 * MIN && now - Math.max(c.at, late ? c.tryAt || 0 : 0) >= every) {
+      c.tryAt = now;
+      const ev = await this.hl(`/events/${m.hid}`, cap);
       if (Array.isArray(ev)) {
         const goalsIn = (l) => l.filter((e) => /goal|penalty/i.test(e.type) && e.type !== "Missed Penalty").length;
         const changed = goalsIn(ev.map((e) => ({ type: String(e.type || "") }))) !== goalsIn(c.events);
         c.events = ev.map((e) => normEvent(e, m.team));
         c.ok = true;
         c.at = now;
-        if (own && (changed || now - c.sAt >= (now > ko + 100 * 60e3 ? STATE_LATE : STATE_EVERY))) {
-          const j = await this.hl(`/matches/${m.hid}`);
+        if (own && (changed || late || this.hlStateDue(played, now - c.sAt, every, c))) {
+          const j = await this.hl(`/matches/${m.hid}`, cap);
           const x = Array.isArray(j) ? j[0] : j?.data?.[0] || j;
           if (x?.state) { c.state = stateOf(x.state.description); c.clock = x.state.clock ?? null; c.score = String(x.state.score?.current || ""); c.desc = String(x.state.description || ""); }
           c.sAt = now;
         }
-        this.setKv("hlc:" + m.id, c);
       }
+      this.setKv("hlc:" + m.id, c);
+    }
+    // the requests ran out while the match is on: the admins hear about it once
+    if (!stop && !tooLong && c.state !== "post" && played > 0 && this.hlLeft(cap) <= 0 && this.kv("hlOut") !== m.id) {
+      this.setKv("hlOut", m.id);
+      await this.notifyAdmins(`⚠️ خلصت طلبات Highlightly اليوم والمباراة ضد ${m.opp} ما خلصت. ${own ? "الموقع يكمل قراءة النتيجة والأهداف بعد ما تتجدد الطلبات. لو سجّل الدون الحين أضف الهدف من لوحة التحكم، ووقتها راجع العدد بعد التجديد." : "المتابعة مستمرة من ESPN."}`).catch(() => {});
     }
     if (!c.ok) return null;
     const goals = cr7Goals(c.events, m.team);
     const [us, them] = myScore(m, c.score);
     const myHome = m.hlHome ?? m.home !== 0, me = m.team === "por" ? "Portugal" : "Al Nassr";
-    const over = c.state === "post" || (tooLong && own);
+    const over = c.state === "post";
     const score = c.score ? (myHome ? `${me} ${us}–${them} ${m.opp}` : `${m.opp} ${them}–${us} ${me}`) : "";
     const kind = (e) => (GOAL.has(e.type) ? (e.type === "Penalty" ? "pen" : "goal") : e.type === "Own Goal" ? "og" : e.type === "Yellow Card" ? "yellow" : e.type === "Red Card" ? "red" : "");
-    const live = c.state === "pre" && !c.events.length ? null : {
+    const live = (c.state === "pre" && !c.events.length) || (tooLong && !over) ? null : {
       id: m.espn || m.id, date: m.date, team: m.team, league: m.league, leagueName: m.leagueName, opp: m.opp, home: m.home, us, them,
       state: over ? "post" : c.state, clock: /half time/i.test(c.desc || "") ? "HT" : c.clock != null ? `${c.clock}'` : "",
       events: c.events.filter((e) => kind(e)).map((e) => ({ min: e.t ? e.t + "'" : "", kind: kind(e), side: e.mine ? "us" : "them", who: e.who, cr7: isCr7(e) })),
     };
     return { goals, over, score, live, src: "highlightly" };
+  },
+
+  /** Time between two reads of a match's events, by how long ago it kicked off. */
+  hlPace(played, own, c, cap) {
+    if (own && /half time/i.test(c.desc || "") && played < 62 * MIN) return 6 * MIN;
+    if (played < LATE) return EVENTS_EVERY;
+    // extra time: spread what is left; a match only Highlightly has also needs its state, every second read
+    const each = (Math.max(LONGEST - played, 10 * MIN) * (own ? 1.5 : 1)) / Math.max(this.hlLeft(cap), 1);
+    return Math.min(Math.max(EVENTS_EVERY, Math.ceil(each / MIN) * MIN), 10 * MIN);
+  },
+
+  /** Whether the score/clock is to be read again too (since = time since the last read). */
+  hlStateDue(played, since, every, c) {
+    if (/half time/i.test(c.desc || "")) return played >= 62 * MIN;
+    if (played >= 48 * MIN && played < 62 * MIN) return since >= 10 * MIN; // is it half time yet?
+    return since >= (played > 100 * MIN ? Math.max(STATE_LATE, 2 * every) : STATE_EVERY);
   },
 
   /** The watch code's view of a match only Highlightly has. */

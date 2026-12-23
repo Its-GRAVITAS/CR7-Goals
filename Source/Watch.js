@@ -180,7 +180,7 @@ ${origin}/admin
     if (!this.paused("matches")) await this.hlFind(now).catch((e) => this.log("highlightly " + e));
     this.preMatch(now);
     await this.askManualResults(siteOrigin(this.env)).catch((e) => this.log("manual ask " + e));
-    const live = this.sql.exec("SELECT * FROM matches WHERE done = 0 AND kickoff <= ? AND kickoff >= ?", now + 5 * 60e3, now - 5 * 3600e3).toArray();
+    const live = this.sql.exec("SELECT * FROM matches WHERE done = 0 AND kickoff <= ? AND (kickoff >= ? OR (league = 'hl' AND kickoff >= ?))", now + 5 * 60e3, now - 5 * 3600e3, now - 28 * 3600e3).toArray();
     for (const m of live) {
       const info = await this.readMatch(m).catch((e) => { this.log("read " + e); return null; });
       if (!info) continue;
