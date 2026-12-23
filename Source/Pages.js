@@ -38,10 +38,11 @@ export async function page(env, request, url, { site, live, lang, preview }) {
     preloadImage: hero?.image,
   });
   const data = JSON.stringify({ site, live }).replace(/</g, "\\u003c");
+  // (functions, not strings: a "$&" typed in the admin would otherwise be read as a replace pattern)
   html = html
     .replace(/<title>[^<]*<\/title>\n?/, "")
-    .replace("<!--HEAD-->", head)
-    .replace("<!--BODY-->", `${renderBody(ctx, PATHS)}<script type="application/json" id="page-data">${data}</script>`);
+    .replace("<!--HEAD-->", () => head)
+    .replace("<!--BODY-->", () => `${renderBody(ctx, PATHS)}<script type="application/json" id="page-data">${data}</script>`);
   const h = new Headers({ "content-type": "text/html; charset=utf-8", "Cache-Control": preview ? "no-store" : "no-cache", ...SECURITY });
   if (!isLive(url) || preview) h.set("X-Robots-Tag", "noindex, nofollow");
   return new Response(html, { status: 200, headers: h });
@@ -56,9 +57,9 @@ export async function notFound(env, url, site) {
   let html = await tpl.text();
   html = html
     .replace(/<html lang="\w+" dir="\w+">/, `<html lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">`)
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(pick(nf.title, lang))}</title>`)
-    .replace("<!--HEAD-->", `<meta name="robots" content="noindex"><link rel="icon" href="${esc(site.site?.icons?.favicon || "/favicon.ico")}">${fontLinks(fonts, lang)}<link rel="stylesheet" href="/theme.css?v=${themeVersion(site, null)}">`)
-    .replace("<!--BODY-->", renderNotFound(site, lang, PATHS));
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(pick(nf.title, lang))}</title>`)
+    .replace("<!--HEAD-->", () => `<meta name="robots" content="noindex"><link rel="icon" href="${esc(site.site?.icons?.favicon || "/favicon.ico")}">${fontLinks(fonts, lang)}<link rel="stylesheet" href="/theme.css?v=${themeVersion(site, null)}">`)
+    .replace("<!--BODY-->", () => renderNotFound(site, lang, PATHS));
   return new Response(html, { status: 404, headers: { "content-type": "text/html; charset=utf-8", "Cache-Control": "no-cache", "X-Robots-Tag": "noindex", ...SECURITY } });
 }
 
