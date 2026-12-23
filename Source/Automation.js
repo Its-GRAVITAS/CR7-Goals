@@ -227,7 +227,8 @@ export const Automation = {
         status = r.status;
       } catch { status = 0; }
       // 404/410 means gone. 401/403 from YouTube means embedding is off or the video is private.
-      const broken = item.video ? status === 404 || status === 401 || status === 403 || status === 400 : status === 404 || status === 410;
+      // (a card that opens on YouTube itself only needs the video to exist: embedding may be off)
+      const broken = item.video ? status === 404 || status === 400 || (!item.outside && (status === 401 || status === 403)) : status === 404 || status === 410;
       results[item.video || item.url] = { status, broken, where: item.where, at: now };
     }
     this.setKv("links", { at: now, results });

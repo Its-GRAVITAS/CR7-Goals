@@ -281,7 +281,10 @@ function videoCard(it, ctx, i, sec) {
   const L = ctx.lang;
   const head = `<span class="card__badge">${esc(it.badge)}</span><span class="card__rank">${String(i + 1).padStart(2, "0")}</span><span class="card__play">${icon("play", "lg")}</span><span class="card__tag">${esc(it.tag)}</span>`;
   const thumb = it.video ? ytThumb(it.video) : "";
-  const media = it.video
+  // a video its owner doesn't let other sites play opens on YouTube instead
+  const media = it.video && it.outside
+    ? `<a class="card__media" href="https://www.youtube.com/watch?v=${attrId(it.video)}${+it.start ? `&amp;t=${+it.start}s` : ""}" target="_blank" rel="noopener"><span class="visually-hidden">${esc(ui(ctx, "watch", { title: it.title }))}</span>${newTab(ctx)}${thumb}${head}</a>`
+    : it.video
     ? `<button class="card__media" type="button" data-video="${attrId(it.video)}" data-start="${+it.start || 0}" data-title="${esc(it.title)}" data-meta="${esc(it.match + " · " + it.meta)}"><span class="visually-hidden">${esc(ui(ctx, "watch", { title: it.title }))}</span>${thumb}${head}</button>`
     : `<a class="card__media" href="${esc(it.href)}" target="_blank" rel="noopener"><span class="visually-hidden">${esc(it.aria)}</span>${head}</a>`;
   return `<li class="card card--video">${media}<div class="card__body"><h3 class="card__title">${esc(it.title)}</h3><p class="card__strong">${esc(it.match)}</p><p class="card__meta">${esc(it.meta)}</p>${it.text ? `<p class="card__text"><span class="card__label">${esc(it.label)}</span>${esc(it.text)}</p>` : ""}</div></li>`;
@@ -318,7 +321,7 @@ function latestFields(g, ctx, i, sec) {
     : [ui(ctx, "assist"), assist || ui(ctx, "unassisted")];
   const q = ui(ctx, "search", { me, opp: L === "ar" ? opp : pick(g.opp, "en") || opp, date: d ? d.long : "" });
   return {
-    video: g.video, start: g.start, badge: i ? (d ? d.short : "") : plain(sec.badge, ctx), tag: String(g.n),
+    video: g.video, start: g.start, outside: g.outside, badge: i ? (d ? d.short : "") : plain(sec.badge, ctx), tag: String(g.n),
     title: how ? ui(ctx, how) : ui(ctx, "goalN", { n: g.n }), match: score,
     meta: [lg ? pick(lg, L) : g.league, d ? d.long : "", g.minute ? ui(ctx, "minute", { m: g.minute }) : ""].filter(Boolean).join(" · "),
     label, text, href: `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, aria: ui(ctx, "find", { n: g.n }),
@@ -343,7 +346,7 @@ function carousel(sec, ctx) {
   if (sec.kind === "trophies") cards = (sec.items || []).map((t) => trophyCard(t, ctx)).join("");
   else if (sec.kind === "latest") cards = latestGoals(sec, ctx).map((g, i) => videoCard(latestFields(g, ctx, i, sec), ctx, i, sec)).join("");
   else cards = (sec.items || []).map((g, i) => videoCard({
-    video: g.video, start: g.start, badge: plain(sec.badge, ctx), tag: g.year, title: pick(g.title, L),
+    video: g.video, start: g.start, outside: g.outside, badge: plain(sec.badge, ctx), tag: g.year, title: pick(g.title, L),
     match: pick(g.match, L), meta: pick(g.meta, L), label: plain(sec.impactLabel, ctx), text: pick(g.impact, L),
     href: g.video ? `https://www.youtube.com/watch?v=${attrId(g.video)}` : "", aria: pick(g.title, L),
   }, ctx, i, sec)).join("");

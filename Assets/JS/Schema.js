@@ -57,6 +57,7 @@ export const SECTION_TYPES = {
     kinds: {
       iconic: { label: "الأهداف الأسطورية", fields: [
         f("video", "video", "فيديو يوتيوب", { req: true }), f("start", "number", "الثانية اللي يبدأ منها الهدف", { min: 0, max: 36000 }),
+        f("outside", "bool", "يفتح في يوتيوب مباشرة", { help: "فعّله إذا صاحب الفيديو يمنع تشغيله داخل المواقع" }),
         f("year", "text", "السنة", { req: true, max: 9 }), f("title", "i18n", "اسم الهدف", { req: true, max: 40 }), f("match", "i18n", "المباراة والنتيجة", { max: 40 }),
         f("meta", "i18n", "البطولة والتاريخ والمكان", { max: 70 }), f("impact", "long", "أثر الهدف", { max: 160 }),
       ] },
@@ -68,6 +69,7 @@ export const SECTION_TYPES = {
         f("minute", "number", "الدقيقة", { min: 1, max: 130 }), f("how", "select", "طريقة الهدف", { opts: [["rf", "القدم اليمنى"], ["lf", "القدم اليسرى"], ["hd", "رأسية"], ["pen", "ركلة جزاء"], ["fk", "ركلة حرة"], ["", "غير محدد"]] }),
         f("league", "text", "رمز البطولة (مثل ksa.1)"), f("assist", "i18n", "صانع الهدف", { max: 30 }),
         f("video", "video", "فيديو الهدف"), f("start", "number", "الثانية اللي يبدأ منها الهدف", { min: 0, max: 36000 }),
+        f("outside", "bool", "يفتح في يوتيوب مباشرة", { help: "فعّله إذا صاحب الفيديو يمنع تشغيله داخل المواقع" }),
       ] },
       trophies: { label: "البطولات", fields: [
         f("id", "id", "المعرّف (إنجليزي بدون مسافات)", { req: true }), f("name", "i18n", "اسم البطولة", { req: true, max: 32 }),

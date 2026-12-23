@@ -41,7 +41,7 @@ export function linksOf(site) {
   const out = [];
   for (const sec of site.sections || []) {
     for (const it of sec.items || []) {
-      if (it.video) out.push({ video: it.video, where: `${sec.id}: ${it.title?.ar || it.title?.en || it.n || ""}` });
+      if (it.video) out.push({ video: it.video, outside: !!it.outside, where: `${sec.id}: ${it.title?.ar || it.title?.en || it.n || ""}` });
       if (it.image?.creditUrl) out.push({ url: it.image.creditUrl, where: `${sec.id}: حقوق صورة` });
     }
     if (sec.cta?.href) out.push({ url: sec.cta.href, where: `${sec.id}: زر التنبيهات` });
