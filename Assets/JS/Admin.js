@@ -759,6 +759,7 @@ const VIEWS = {
           h("dt", { text: "المصدر الأول" }), h("dd", { text: "ESPN (مجاني بدون مفتاح): المباريات كل 3 ساعات، والأهداف كل دقيقة وقت المباراة، والهدف ينحسب بعد 3 دقايق (VAR)" }),
           h("dt", { text: "المصدر الثاني" }), h("dd", { text: g.hl?.on ? "Highlightly: يكمّل المباريات اللي ما عند ESPN، والهدف ينحسب من أول مصدر يعرضه" : "Highlightly: المفتاح مو مضاف" }),
           h("dt", { text: "طلبات Highlightly الباقية اليوم" }), h("dd", { text: g.hl?.on ? `${g.hl.left} من 100` : "—" }),
+          h("dt", { text: "آخر إشعار لمحركات البحث (IndexNow)" }), h("dd", { text: g.indexNow ? `${when(g.indexNow.at)} · ${[200, 202].includes(g.indexNow.status) ? "وصل" : `ما وصل (${g.indexNow.status || "بدون رد"})`}` : "أول إشعار مع أول هدف أو نشر" }),
           h("dt", { text: "آخر رد من Highlightly" }), h("dd", { text: when(g.hl?.okAt) }),
           h("dt", { text: "آخر تأكيد" }), h("dd", { text: `${when(g.meta?.confirmed?.at)} · ${g.meta?.confirmed?.source || ""}` }),
           h("dt", { text: "باقي الأندية (ثابت)" }), h("dd", { text: g.fixedClubs ?? "—" }),

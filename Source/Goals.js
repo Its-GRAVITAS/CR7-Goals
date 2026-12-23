@@ -7,7 +7,7 @@
 // =====================================================================
 import { DurableObject } from "cloudflare:workers";
 import SITE from "../Assets/Data/Site.json";
-import { riyadhDay, botOn, sha } from "./Util.js";
+import { riyadhDay, botOn, sha, randomId, FETCH_WAIT } from "./Util.js";
 import { BATCH, HOOK_VERSION, COMMANDS, CMDS_VERSION, DEFAULT_TPL, TPL_KEYS, alertText, cancelText, tg, hookSecret, adminIds, onUpdate } from "./Bot.js";
 import { Watch } from "./Watch.js";
 import { Highlightly } from "./Highlightly.js";
@@ -54,6 +54,7 @@ export class Goals extends DurableObject {
 
   /** Saves the counted state and remembers why it changed (the checks use the reason). */
   setState(st, kind) {
+    this.setKv("inDue", Date.now());
     this.setKv("state", st);
     this.setKv("lastChange", { kind, at: Date.now() });
     if (kind === "admin" || kind === "undo") { this.setKv("handAt", Date.now()); this.verify(Date.now(), true); }
@@ -264,6 +265,7 @@ export class Goals extends DurableObject {
     if (Number.isInteger(opts.fixedClubs)) this.setKv("fixedClubs", opts.fixedClubs);
     if (opts.teamsAr) this.setKv("teamsAr", opts.teamsAr);
     if (opts.leagues) this.setKv("leagues", opts.leagues);
+    if (opts.published) this.setKv("inDue", now);
     if (now - (this.ticking || 0) < 55e3) return; // the last run is still waiting for a slow source
     this.ticking = now;
     try { await this.run(now, origin, opts); } finally { this.ticking = 0; }
@@ -277,6 +279,27 @@ export class Goals extends DurableObject {
       this.verify(now);
       await this.checkLinks(now, opts.links).catch((e) => this.log("links " + e));
     }
+    await this.indexNow(now, origin);
+  }
+
+  /** The IndexNow key: a random name for a public file, which proves to the search engines that the site sent the notice. */
+  indexKey() {
+    let k = this.kv("inKey");
+    if (!k) { k = randomId(16); this.setKv("inKey", k); }
+    return k;
+  }
+
+  /** Tells Bing and the others in IndexNow that the two pages changed (a goal or a publish), at most every 10 minutes. */
+  async indexNow(now, origin) {
+    if (!this.kv("inDue") || this.env.MODE !== "production" || now - (this.kv("indexNow")?.at || 0) < 600e3) return;
+    this.del("inDue");
+    const key = this.indexKey();
+    const r = await fetch(`${this.env.INDEXNOW_BASE || "https://api.indexnow.org"}/IndexNow`, {
+      method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, signal: AbortSignal.timeout(FETCH_WAIT),
+      body: JSON.stringify({ host: new URL(origin).host, key, keyLocation: `${origin}/${key}.txt`, urlList: [`${origin}/`, `${origin}/ar`] }),
+    }).catch(() => null);
+    this.setKv("indexNow", { at: now, status: r?.status || 0 });
+    if (!r || r.status >= 500) this.setKv("inDue", now); // tried again in 10 minutes
   }
 
   /* ===== Data for pages and the admin ===== */
@@ -301,7 +324,7 @@ export class Goals extends DurableObject {
       },
       watching: this.sql.exec("SELECT event, league, kickoff, counted, pending_n FROM matches WHERE done = 0 ORDER BY kickoff LIMIT 6").toArray(),
       manual: this.kv("manual", []), hidden: this.kv("hidden", []), recorded: this.recorded(),
-      hl: { on: this.hlOn(), left: this.hlLeft(100), okAt: this.kv("hlOkAt") }, scheduleAt: this.kv("schedule")?.at || null, matches: this.matchesData(),
+      indexNow: this.kv("indexNow"), hl: { on: this.hlOn(), left: this.hlLeft(100), okAt: this.kv("hlOkAt") }, scheduleAt: this.kv("schedule")?.at || null, matches: this.matchesData(),
       log: this.sql.exec("SELECT t, msg FROM log ORDER BY t DESC LIMIT 40").toArray(),
     };
   }

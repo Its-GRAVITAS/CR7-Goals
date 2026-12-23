@@ -127,7 +127,7 @@ async function api(request, env, url, route, method) {
     case "POST visits/show": return json(await c.setShowVisits(body.on === true));
     case "POST publish": {
       const r = await c.publish(String(body.note || ""));
-      if (r.ok) await g.tick(env.SITE_ORIGIN || "https://cr7-goals.com", { ...goalsOpts(await c.site()), links: [] }).catch(() => null);
+      if (r.ok) await g.tick(env.SITE_ORIGIN || "https://cr7-goals.com", { ...goalsOpts(await c.site()), links: [], published: true }).catch(() => null);
       return json(r);
     }
     case "POST discard": return json(await c.discardDraft());

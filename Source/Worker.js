@@ -89,6 +89,9 @@ export default {
       return m ? new Response(m.data, { headers: { "content-type": m.type, "Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" } }) : new Response("Not found", { status: 404 });
     }
 
+    // the IndexNow key file (its name is the key)
+    if (/^\/[0-9a-f]{32}\.txt$/.test(p) && (await goals(env).indexKey().catch(() => "")) === p.slice(1, -4)) return new Response(p.slice(1, -4), { headers: { "content-type": "text/plain; charset=utf-8" } });
+
     const live = isLive(url);
     if (p === "/robots.txt") return robots(url);
 
