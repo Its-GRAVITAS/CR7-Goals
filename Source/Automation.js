@@ -12,6 +12,7 @@
 // Mixed into the Goals Durable Object.
 // =====================================================================
 import { FETCH_WAIT, siteOrigin, riyadhDay } from "./Util.js";
+import { TEAMS } from "./Espn.js";
 import { ALERT_KINDS } from "../Assets/JS/Schema.js";
 
 export const SCOPES = ["goals", "matches", "live", "links"];
@@ -98,7 +99,7 @@ export const Automation = {
         if (!info) continue;
         const n = info.goals.length;
         if (mode === "full" && n > m.counted && n - m.counted <= MAX_JUMP) {
-          for (let i = m.counted; i < n; i++) { const g = info.goals[i]; this.addGoal({ team: { "817": "nas", "482": "por" }[g.team] || null, score: info.score, minute: g.minute }, true, "resume"); added++; }
+          for (let i = m.counted; i < n; i++) { const g = info.goals[i]; this.addGoal({ team: TEAMS[g.team] || null, score: info.score, minute: g.minute }, true, "resume"); added++; }
         }
         // "now": what happened during the pause is skipped for good; "full": everything is now counted
         this.sql.exec("UPDATE matches SET counted = ?, pending_n = NULL, pending_since = NULL WHERE event = ?", n, m.event);
@@ -202,7 +203,7 @@ export const Automation = {
     return true;
   },
 
-  /** Reads the second source (cr7-goals.com/api/goals while v2 is a preview). */
+  /** Reads the second source (VERIFY_URL; only set on a preview copy, where it is cr7-goals.com/api/goals). */
   async fetchVerify(now) {
     if (!this.env.VERIFY_URL) return;
     const v = this.kv("verify", {}) || {};

@@ -243,11 +243,11 @@
   line-height: var(--leading-snug);
   white-space: nowrap;
 }
-.chip--home { background: var(--color-primary); color: var(--color-on-primary); }
+.chip--home,
+.chip--goal,
+.chip--live { background: var(--color-primary); color: var(--color-on-primary); }
 .chip--away,
 .chip--neutral { background: var(--color-tint-strong); }
-.chip--goal { background: var(--color-primary); color: var(--color-on-primary); }
-.chip--live { background: var(--color-primary); color: var(--color-on-primary); }
 .chip--live::before {
   content: "";
   width: var(--dot);
@@ -425,8 +425,7 @@
 }
 
 /* ===== Image fallback ===== */
-.media__fallback,
-.is-broken {
+.media__fallback {
   position: absolute;
   inset: 0;
   display: grid;
@@ -444,8 +443,7 @@
 @media (min-width: 900px) and (min-height: 560px) {
   .hero__media > .media__fallback { height: 100%; }
 }
-.media__fallback::after,
-.is-broken::after {
+.media__fallback::after {
   content: "CR7";
   font-family: var(--font-display);
   font-weight: var(--weight-black);
@@ -780,7 +778,6 @@
     border: var(--hairline) solid var(--color-primary);
     border-radius: var(--radius-lg);
     background: linear-gradient(160deg, var(--color-surface-raised), var(--color-surface));
-    overflow: hidden;
     font-size: var(--text-lg);
     line-height: var(--leading-normal);
     overflow: auto;

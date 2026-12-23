@@ -134,7 +134,3 @@ dialog {
   border: 0;
 }
 
-/* Numbers line up in columns everywhere */
-.tabular {
-  font-variant-numeric: tabular-nums;
-}

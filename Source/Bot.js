@@ -1,7 +1,6 @@
 // =====================================================================
-// Bot.js: the Telegram bot (@CR7roadto1000Bot). Message texts and the
-// commands are the same as main. Nothing reaches Telegram unless
-// MODE is "production" and the bot token is set (see botOn).
+// Bot.js: the Telegram bot (@CR7roadto1000Bot). Message texts and commands.
+// Nothing reaches Telegram unless MODE is "production" and the bot token is set (see botOn).
 // =====================================================================
 import { fmt, arNoun, arCount, enNoun, fillTpl, botOn, sha, siteOrigin, FETCH_WAIT } from "./Util.js";
 

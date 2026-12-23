@@ -1,6 +1,6 @@
 // =====================================================================
-// Admin.js: the /admin page of v2 and its API. New and separate from
-// main's admin: its own cookie, its own sessions and data (Content DO).
+// Admin.js: the /admin page and its API. Sessions and data are in the
+// Content Durable Object.
 // - The password is the Worker secret ADMIN_PASSWORD, checked here only.
 //   Without it the admin stays locked.
 // - A login gives a random session token in an HttpOnly, Secure,
@@ -14,7 +14,7 @@ import { fixedClubs } from "../Assets/JS/Schema.js";
 import { visitsReport } from "./Visits.js";
 import { TPL_KEYS } from "./Bot.js";
 
-export const COOKIE = "__Host-cr7v2admin";
+const COOKIE = "__Host-cr7v2admin";
 const HTML = { "content-type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
   "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://i.ytimg.com; frame-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" };
 
@@ -37,7 +37,7 @@ export async function isAdmin(request, env) {
 }
 
 /** Every link and video of the site, for the daily link check. */
-export function linksOf(site) {
+function linksOf(site) {
   const out = [];
   for (const sec of site.sections || []) {
     for (const it of sec.items || []) {
@@ -54,7 +54,7 @@ export function linksOf(site) {
 /** What the cron and the admin pass to the Goals object from the site data. */
 export const goalsOpts = (site) => ({ fixedClubs: fixedClubs(site), teamsAr: site.dict?.teams || {}, leagues: site.dict?.leagues || {}, links: linksOf(site) });
 
-/** "production" on cr7-goals.com, "preview" anywhere else (v2). */
+/** "production" on cr7-goals.com, "preview" anywhere else. */
 const modeOf = (env) => (env.MODE === "production" ? "production" : "preview");
 
 /** The page shown when the login is locked. */

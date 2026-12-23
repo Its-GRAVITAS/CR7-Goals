@@ -6,7 +6,7 @@
 
 import { FETCH_WAIT } from "./Util.js";
 
-export const RONALDO = "22774"; // ESPN athlete id
+const RONALDO = "22774"; // ESPN athlete id
 export const TEAMS = { "817": "nas", "482": "por" }; // ESPN team ids: Al Nassr, Portugal
 export const ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer";
 

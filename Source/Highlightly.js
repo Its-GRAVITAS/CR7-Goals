@@ -27,7 +27,7 @@
 // =====================================================================
 import { riyadhDay, FETCH_WAIT } from "./Util.js";
 
-export const HL = "https://soccer.highlightly.net";
+const HL = "https://soccer.highlightly.net";
 const ESPN_ID = { nas: "817", por: "482" }; // goals carry ESPN's team id, so the watch code maps them like ESPN's
 const DAY_CAP = 92; // of the 100 free requests a day (the rest is for the admin's test button)
 const LATE_CAP = 98; // a match still going after its 105th minute may use some of those too
@@ -135,7 +135,7 @@ export const Highlightly = {
   },
 
   /**
-   * Every hour: today's Al Nassr (and Portugal) matches; once a day tomorrow's too. Linked to
+   * Every hour: today's Al Nassr (and Portugal) matches; once a day the days around it too. Linked to
    * ESPN's where it has them. Not while a match is being played (its requests go to the match).
    */
   async hlFind(now) {

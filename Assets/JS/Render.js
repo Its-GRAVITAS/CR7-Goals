@@ -18,7 +18,7 @@ export const pick = (v, lang) => {
 };
 
 /** Chooses the right word form for a number: English [one, many], Arabic [one, two, few, many]. */
-export function plural(forms, n, lang) {
+function plural(forms, n, lang) {
   if (!Array.isArray(forms) || !forms.length) return "";
   n = Math.abs(Math.trunc(Number(n) || 0));
   if (lang !== "ar") return forms[n === 1 ? 0 : 1] ?? forms[0];
@@ -33,7 +33,7 @@ export function plural(forms, n, lang) {
 export const phrase = (forms, n, lang) => plural(forms, n, lang).replace("{n}", String(n));
 
 /** Keeps only links that are safe to put in an href (https, mailto-free, same-site paths and anchors). */
-export const safeUrl = (u) => {
+const safeUrl = (u) => {
   const s = String(u ?? "").trim();
   return /^(https:\/\/|\/(?!\/)|#)/i.test(s) ? s : "";
 };
@@ -56,7 +56,7 @@ function fillTokens(str, ctx, mark) {
 export const plain = (v, ctx, extra) => fillTokens(pick(v, ctx.lang), extra ? { ...ctx, vals: { ...ctx.vals, ...extra } } : ctx, false);
 
 /** Rich text: escaped, values filled in, **bold** and [link](https://...) allowed. */
-export function rich(v, ctx, extra) {
+function rich(v, ctx, extra) {
   const c = extra ? { ...ctx, vals: { ...ctx.vals, ...extra } } : ctx;
   return fillTokens(esc(pick(v, ctx.lang)), c, true)
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
@@ -78,7 +78,7 @@ const riyadh = (iso) => new Date(Date.parse(iso) + RIYADH);
 const validDate = (iso) => !!iso && !Number.isNaN(Date.parse(iso));
 
 /** "16 December 2026" / "16 ديسمبر 2026" from YYYY-MM-DD. */
-export function dateLong(iso, ctx) {
+function dateLong(iso, ctx) {
   if (!/^\d{4}-\d{2}-\d{2}/.test(iso || "")) return "";
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   return `${d} ${ctx.site.dict.months[ctx.lang][m - 1]} ${y}`;
@@ -125,7 +125,7 @@ export function context(site, live, lang) {
 }
 
 /** Arabic name of a team from ESPN's English name, or the name itself. */
-export function teamName(name, ctx) {
+function teamName(name, ctx) {
   if (ctx.lang !== "ar") return String(name || "");
   const k = String(name || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
   const t = ctx.site.dict.teams || {};
@@ -207,11 +207,11 @@ function image(src, alt, ctx, { w, h, cls = "", eager = false, small, sizes } = 
 }
 
 /** The width each phone or desktop screen shows the hero photo at (keep in step with Layout.css). */
-export const HERO_SIZES = "(min-width: 900px) and (min-height: 560px) min(calc((100vh - 180px) * 0.83), 832px), min(44vh, 100vw)";
+const HERO_SIZES = "(min-width: 900px) and (min-height: 560px) min(calc((100vh - 180px) * 0.83), 832px), min(44vh, 100vw)";
 export const SMALL_W = 640;
 
 /** "small 640w, big 858w" when there is a smaller copy of a photo wider than it, otherwise "". */
-export function srcset(url, small, w) {
+function srcset(url, small, w) {
   const s = safeUrl(small);
   return s && url && +w > SMALL_W ? `${s} ${SMALL_W}w, ${url} ${+w}w` : "";
 }
@@ -281,8 +281,7 @@ function fixtures(sec, ctx) {
 }
 
 /** Card for a goal with a video: iconic goals and the latest goals use the same card. */
-function videoCard(it, ctx, i, sec) {
-  const L = ctx.lang;
+function videoCard(it, ctx, i) {
   const head = `<span class="card__badge">${esc(it.badge)}</span><span class="card__rank">${String(i + 1).padStart(2, "0")}</span><span class="card__play">${icon("play", "lg")}</span><span class="card__tag">${esc(it.tag)}</span>`;
   const thumb = it.video ? ytThumb(it.video) : "";
   // a video its owner doesn't let other sites play opens on YouTube instead
@@ -349,12 +348,12 @@ function carousel(sec, ctx) {
   const L = ctx.lang, id = attrId(sec.id);
   let cards = "";
   if (sec.kind === "trophies") cards = (sec.items || []).map((t) => trophyCard(t, ctx)).join("");
-  else if (sec.kind === "latest") cards = latestGoals(sec, ctx).map((g, i) => videoCard(latestFields(g, ctx, i, sec), ctx, i, sec)).join("");
+  else if (sec.kind === "latest") cards = latestGoals(sec, ctx).map((g, i) => videoCard(latestFields(g, ctx, i, sec), ctx, i)).join("");
   else cards = (sec.items || []).map((g, i) => videoCard({
     video: g.video, start: g.start, outside: g.outside, badge: plain(sec.badge, ctx), tag: g.year, title: pick(g.title, L),
     match: pick(g.match, L), meta: pick(g.meta, L), label: plain(sec.impactLabel, ctx), text: pick(g.impact, L),
     href: g.video ? `https://www.youtube.com/watch?v=${attrId(g.video)}` : "", aria: pick(g.title, L),
-  }, ctx, i, sec)).join("");
+  }, ctx, i)).join("");
   return sectionWrap(sec, `${sectionHead(sec, ctx, cards ? carouselButtons(ctx, id) : "")}<div class="section__body"><div class="carousel" data-carousel="${id}">${cards ? `<ul class="carousel__track" role="list">${cards}</ul>` : empty(sec.empty || ctx.site.ui?.noGoals, ctx)}</div></div>`);
 }
 
@@ -417,7 +416,7 @@ function faq(sec, ctx) {
   return sectionWrap(sec, `${sectionHead(sec, ctx)}<div class="section__body">${items ? `<div class="faq">${items}</div>` : empty(sec.empty, ctx)}</div>`);
 }
 
-export const TYPES = { hero, road, fixtures, carousel, teams, results, faq };
+const TYPES = { hero, road, fixtures, carousel, teams, results, faq };
 
 /** One section of any type. Unknown types render nothing. */
 export const renderSection = (sec, ctx) => (TYPES[sec.type] && sec.visible !== false ? TYPES[sec.type](sec, ctx) : "");
@@ -425,13 +424,13 @@ export const renderSection = (sec, ctx) => (TYPES[sec.type] && sec.visible !== f
 /* ===== Page parts ===== */
 
 /** Notice bar at the very top, set in the admin page. */
-export function renderBanner(ctx) {
+function renderBanner(ctx) {
   const b = ctx.site.banner || {};
   return b.on && pick(b.text, ctx.lang) ? `<div class="banner" role="status">${rich(b.text, ctx)}</div>` : "";
 }
 
 /** Fixed header: logo, links to the visible sections and the language switch. home: the main page's path, on other pages. */
-export function renderHeader(ctx, paths, home = "") {
+function renderHeader(ctx, paths, home = "") {
   const s = ctx.site, L = ctx.lang, h = s.header || {};
   const links = (s.sections || []).filter((x) => x.visible !== false && TYPES[x.type] && pick(x.nav, L))
     .map((x) => `<li><a class="nav__link" href="${home}#${attrId(x.id)}">${esc(pick(x.nav, L))}</a></li>`).join("");
@@ -445,7 +444,7 @@ ${links ? `<button class="button button--icon nav-toggle" type="button" aria-exp
 }
 
 /** Footer: disclaimer, visitor counter, sources and credits. home: the main page's path, on other pages. */
-export function renderFooter(ctx, home = "") {
+function renderFooter(ctx, home = "") {
   const f = ctx.site.footer || {}, L = ctx.lang, s = ctx.site;
   const sources = (f.sources || []).filter((x) => safeUrl(x.href) && pick(x.label, L))
     .map((x) => `<li><a class="link" href="${esc(safeUrl(x.href))}" target="_blank" rel="noopener"><bdi>${esc(pick(x.label, L))}</bdi>${newTab(ctx)}</a></li>`).join("");
@@ -459,7 +458,7 @@ ${sources ? `<div class="footer__sources"><h2 class="footer__title">${esc(pick(f
 }
 
 /** The video player dialog. */
-export const renderLightbox = (ctx) =>
+const renderLightbox = (ctx) =>
   `<dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title"><div class="lightbox__inner"><div class="lightbox__frame" data-frame></div><div class="lightbox__bar"><p class="lightbox__caption"><b id="lightbox-title" data-title></b> <span data-meta></span></p><a class="link" data-yt href="#" target="_blank" rel="noopener">${esc(ui(ctx, "watchOn"))}${icon("external", "sm")}${newTab(ctx)}</a><button class="button button--icon" type="button" data-close aria-label="${esc(ui(ctx, "close"))}">${icon("close")}</button></div></div></dialog>`;
 
 /** Header, sections, footer and the dialogs: everything inside <body>. */
@@ -490,10 +489,9 @@ export function renderNotFound(site, lang, paths) {
 
 /* ===== Head: SEO, sharing and structured data ===== */
 
-/** Google Fonts address for the families of one language. */
 /** The four fonts that come with the site (Assets/Fonts, described in Fonts.css). */
-export const LOCAL_FONTS = ["Big Shoulders Display", "Inter", "Noto Kufi Arabic", "Noto Sans Arabic"];
-export const LOCAL_FONTS_CSS = "/Assets/CSS/Fonts.css";
+const LOCAL_FONTS = ["Big Shoulders Display", "Inter", "Noto Kufi Arabic", "Noto Sans Arabic"];
+const LOCAL_FONTS_CSS = "/Assets/CSS/Fonts.css";
 
 /** The stylesheet with a language's two fonts: this site's own file, or Google Fonts for a font the admin picked. */
 export function fontsUrl(site, lang) {
@@ -520,7 +518,7 @@ export function fontLinks(href, lang) {
 }
 
 /** JSON-LD graph: website, page, Ronaldo and the FAQ. Matches what the page shows. */
-export function structuredData(ctx, url) {
+function structuredData(ctx, url) {
   const s = ctx.site, seo = s.seo || {}, origin = s.site?.origin || "", L = ctx.lang;
   const graph = [
     { "@type": "WebSite", "@id": `${origin}/#site`, url: `${origin}/`, name: pick(s.site?.name, "en"), alternateName: seo.alternateNames || [], inLanguage: ["en", "ar"] },

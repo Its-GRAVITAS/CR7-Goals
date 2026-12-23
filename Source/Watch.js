@@ -1,5 +1,5 @@
 // =====================================================================
-// Watch.js: watching Ronaldo's matches on ESPN. Same behaviour as main:
+// Watch.js: watching Ronaldo's matches on ESPN:
 // a goal counts once it has stood for the VAR wait (3 minutes by
 // default), a counted goal that disappears is taken back after a wait,
 // the lists of upcoming and recent matches refresh every 3 hours and

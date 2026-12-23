@@ -1,12 +1,12 @@
 // =====================================================================
-// Worker.js: the entry of the v2 Worker. It routes each request:
+// Worker.js: the entry of the Worker. It routes each request:
 //   /  and /ar ........ pages built from the data (Pages.js), and /privacy
 //   /api/* ............ live count, matches, visits, site data, Telegram
 //   /admin ............ the admin page and its API (Admin.js)
 //   /theme.css, /robots.txt, /sitemap.xml, /site.webmanifest, /Media/*
 // and runs the minute cron that watches the matches (Goals.js).
-// Durable Objects: Counter (visits) and Goals (count, matches, bot) have
-// the same names and storage as main; Content (site data) is new.
+// Durable Objects: Counter (visits), Goals (count, matches, bot) and
+// Content (site data). Their names and tables hold live data: never rename them.
 // =====================================================================
 import { Counter, visitsApi } from "./Visits.js";
 import { Goals } from "./Goals.js";
@@ -83,7 +83,7 @@ export default {
       return Response.json(site, { headers: { "Cache-Control": "no-cache", ...CORS } });
     }
     if (p === "/api/telegram") {
-      // The bot only answers in production; v2 never registers the webhook.
+      // The bot only answers in production (MODE); a preview copy never registers the webhook.
       if (request.method !== "POST" || !botOn(env)) return new Response("Not found", { status: 404 });
       if (request.headers.get("x-telegram-bot-api-secret-token") !== await hookSecret(env)) return new Response("Forbidden", { status: 403 });
       const update = await request.json().catch(() => null);

@@ -2,7 +2,7 @@
 // Util.js: small helpers shared by the Worker modules.
 // =====================================================================
 
-/** SHA-256 of a string as hex, cut to 48 characters (same as main). */
+/** SHA-256 of a string as hex, cut to 48 characters. */
 export async function sha(s) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 48);
@@ -23,7 +23,7 @@ export const riyadhDay = (t = Date.now()) => new Date(t + 3 * 3600e3).toISOStrin
 /** Number with thousands separators. */
 export const fmt = (n) => Number(n).toLocaleString("en");
 
-/** Arabic and English word for "goal" after a number (same rules as main). */
+/** Arabic and English word for "goal" after a number. */
 export const arNoun = (n) => { const r = n % 100; return n === 2 ? "هدفان" : r >= 3 && r <= 10 ? "أهداف" : r <= 2 ? "هدف" : "هدفاً"; };
 /** "هدف واحد", "هدفين", "9 أهداف": a number with its word, for the middle of a sentence. */
 export const arCount = (n) => (n === 1 ? "هدف واحد" : n === 2 ? "هدفين" : `${n} ${arNoun(n)}`);

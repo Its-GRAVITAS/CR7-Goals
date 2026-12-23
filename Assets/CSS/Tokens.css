@@ -214,7 +214,6 @@
   :root { --header-h: 56px; }
 }
 
-/* Visitors who ask for less motion get none */
 /* Browsers without container queries (Safari 15 / iOS 15): the hero lines
    fall back to shares of the screen width; Main.js still fits them exactly. */
 @supports not (container-type: inline-size) {
@@ -228,6 +227,7 @@
   }
 }
 
+/* Visitors who ask for less motion get none */
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 1ms;

@@ -1,5 +1,5 @@
 // =====================================================================
-// Content.js: the Durable Object "Content" (new in v2, migration v3).
+// Content.js: the Durable Object "Content" (migration v3).
 // It keeps the admin's copy of the site data (published and draft), the
 // last 30 published versions, uploaded images, admin sessions and the
 // login lock. Site.json is the default when nothing is saved.

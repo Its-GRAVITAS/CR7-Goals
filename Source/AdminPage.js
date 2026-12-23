@@ -1,5 +1,5 @@
 // =====================================================================
-// AdminPage.js: the HTML shell of the v2 admin page. The look comes from
+// AdminPage.js: the HTML shell of the admin page. The look comes from
 // Assets/CSS/Admin.css (same design system as the site) and the logic
 // from Assets/JS/Admin.js. No password or secret is ever in this page.
 // __STATE__ is filled by the Worker: in, out, nopass or locked.
@@ -26,7 +26,7 @@ export const ADMIN_PAGE = `<!DOCTYPE html>
    <p class="field__error" data-wrong hidden>كلمة السر غلط.</p>
    <button class="button button--primary" type="submit">دخول</button>
   </form>
-  <p class="gate__text" data-when="nopass">الأدمن مقفل لأن كلمة السر مو مضافة. أضف <code>ADMIN_PASSWORD</code> كـ Secret في Worker اسمه <code>cr7-goals-v2</code> من لوحة Cloudflare، وبعدها حدّث الصفحة.</p>
+  <p class="gate__text" data-when="nopass">الأدمن مقفل لأن كلمة السر مو مضافة. أضف <code>ADMIN_PASSWORD</code> كـ Secret في الـ Worker من لوحة Cloudflare، وبعدها حدّث الصفحة.</p>
   <p class="gate__text" data-when="locked">🔒 الدخول مقفل: كلمة السر انكتبت غلط <span data-tries></span> مرات. جرّب مرة ثانية بعد <span data-minutes></span> دقيقة.</p>
  </div>
 </main>

@@ -1,6 +1,5 @@
 // =====================================================================
-// Visits.js: the visitor counter. Same storage as main (Durable Object
-// "Counter"), so the numbers carry over when v2 replaces main. Each
+// Visits.js: the visitor counter, in the Durable Object "Counter". Each
 // person counts once a day; bots, crawlers and link previews are left out.
 // The raw IP is never stored, only a hash of day + IP + browser.
 // =====================================================================
@@ -112,7 +111,7 @@ async function netKey(request, day) {
 }
 
 // Why a request to /api/visits was not counted (shown on the admin page).
-function skipReason(request, url) {
+function skipReason(request) {
   const ua = request.headers.get("user-agent") || "";
   if (!ua) return "no browser";
   if (!/Mozilla\//.test(ua)) return "script / app";
@@ -184,7 +183,7 @@ export async function visitsApi(request, env, url, isAdmin) {
       net = await netKey(request, day);
       const body = await request.json().catch(() => ({}));
       info = visitInfo(request, body, url);
-    } else skipped = skipReason(request, url);
+    } else skipped = skipReason(request);
   }
   const data = await stub.visit(day, visitor, info, skipped, net);
   return Response.json(data, { headers: { "Cache-Control": "no-store" } });

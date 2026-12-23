@@ -1,5 +1,5 @@
 /* =====================================================================
-   Admin.js: the v2 admin page (/admin). Everything the site shows can be
+   Admin.js: the admin page (/admin). Everything the site shows can be
    edited here: the forms are built from Schema.js, so a field added there
    shows up here and is checked the same way on the server.
    - Edits stay in this page until "حفظ المسودة". A draft can be previewed
@@ -593,7 +593,7 @@ const VIEWS = {
         h("a", { class: "button button--ghost button--sm", href: "/ar", target: "_blank", rel: "noopener", text: "الموقع بالعربي" }),
         h("a", { class: "button button--ghost button--sm", href: "/", target: "_blank", rel: "noopener", text: "الموقع بالإنجليزي" }),
         btn("معاينة المسودة", preview), btn("أضف هدف", () => { location.hash = "goals"; }), btn("عدّل الأقسام", () => { location.hash = "content"; }))),
-      S.mode !== "production" ? h("p", { class: "notice", text: "هذي نسخة v2: بوت تيليجرام مطفي فيها ولا يرسل أي رسالة. يشتغل بس بعد النقل للموقع الأساسي (MODE=production)." }) : null,
+      S.mode !== "production" ? h("p", { class: "notice", text: "هذي نسخة معاينة: بوت تيليجرام مطفي فيها ولا يرسل أي رسالة. يشتغل بس بعد النقل للموقع الأساسي (MODE=production)." }) : null,
     ];
   },
 
@@ -876,7 +876,7 @@ const VIEWS = {
     const bLang = h("select", { class: "select", disabled: !b.on }, h("option", { value: "", text: "الكل" }), h("option", { value: "ar", text: "العربي" }), h("option", { value: "en", text: "الإنجليزي" }));
     const off = !b.on;
     return [head("بوت تيليجرام", "@CR7roadto1000Bot يرسل رسالة خاصة لكل مشترك وقت الهدف."),
-      off ? h("p", { class: "notice" }, "البوت مطفي في v2: ما يرسل أي رسالة ولا يغيّر الـ webhook. كل الإعدادات هنا تنحفظ وتنتقل معك، والإرسال يشتغل بعد النقل للموقع الأساسي لما يكون ", h("code", { text: "MODE=production" }), " ويكون التوكن مضاف كـ Secret هناك.") : null,
+      off ? h("p", { class: "notice" }, "البوت مطفي في نسخة المعاينة: ما يرسل أي رسالة ولا يغيّر الـ webhook. كل الإعدادات هنا تنحفظ وتنتقل معك، والإرسال يشتغل بعد النقل للموقع الأساسي لما يكون ", h("code", { text: "MODE=production" }), " ويكون التوكن مضاف كـ Secret هناك.") : null,
       h("div", { class: "cols" },
         box(null, h("div", { class: "stat" }, h("span", { class: "stat__label", text: "الحالة" }), h("span", { class: "state" }, h("span", { class: `dot${off ? " dot--off" : ""}` }), off ? "مطفي" : st.paused ? "شغال والتنبيهات التلقائية موقفة" : "شغال")),
           h("div", { class: "actions" }, btn(st.paused ? "شغّل التنبيهات التلقائية" : "أوقف التنبيهات التلقائية", (e) => action({ type: "alerts", on: !st.paused }, e.currentTarget)))),
@@ -1032,10 +1032,10 @@ async function tokenGroups() {
 
 /** All the small interface texts (ui in Site.json), each in both languages. */
 const UI_LABELS = {
-  prev: "زر السابق", next: "زر التالي", close: "زر الإغلاق", watch: "زر مشاهدة هدف (لقارئ الشاشة)", watchOn: "رابط المشاهدة في يوتيوب", find: "البحث عن هدف في يوتيوب", search: "نص البحث في يوتيوب", videoTitle: "عنوان نافذة الفيديو",
+  prev: "زر السابق", next: "زر التالي", close: "زر الإغلاق", watch: "زر مشاهدة هدف (لقارئ الشاشة)", watchOn: "رابط المشاهدة في يوتيوب", find: "البحث عن هدف في يوتيوب", search: "نص البحث في يوتيوب",
   live: "شارة مباشر", final: "شارة النتيجة النهائية", fullTime: "انتهت المباراة", halfTime: "الاستراحة", soon: "تبدأ قريباً", noGoals: "ما فيه أهداف في المباراة", ronaldo: "اسم رونالدو في الأحداث", yellow: "بطاقة صفراء", red: "بطاقة حمراء", goal: "هدف في الأحداث", pen: "علامة ركلة الجزاء", og: "علامة الهدف العكسي",
   vs: "ضد الخصم", home: "على أرضه", away: "خارج أرضه", neutral: "أرض محايدة", win: "فوز", loss: "خسارة", draw: "تعادل", goalN: "رقم هدف واحد", goalsNM: "أرقام ثلاثة أهداف وأكثر", goalsTwo: "أرقام هدفين", came: "فعل العنوان لهدف واحد", cameTwo: "فعل العنوان لهدفين", cameMany: "فعل العنوان لأكثر",
-  assist: "عنوان الصناعة", unassisted: "هدف بدون صناعة", fromSpot: "من نقطة الجزاء", result: "عنوان النتيجة", resultSoon: "النتيجة ما وصلت", minute: "الدقيقة", titleCount: "عدد الألقاب", rf: "بالقدم اليمنى", lf: "بالقدم اليسرى", hd: "ضربة رأس", penalty: "ركلة جزاء", fk: "ركلة حرة",
+  assist: "عنوان الصناعة", unassisted: "هدف بدون صناعة", fromSpot: "من نقطة الجزاء", result: "عنوان النتيجة", resultSoon: "النتيجة ما وصلت", minute: "الدقيقة", rf: "بالقدم اليمنى", lf: "بالقدم اليسرى", hd: "ضربة رأس", penalty: "ركلة جزاء", fk: "ركلة حرة",
   nas: "اسم النصر", por: "اسم البرتغال", loading: "رسالة التحميل", stale: "رسالة تعذر التحديث", dataError: "رسالة تعذر تحميل المحتوى", imageMissing: "الصورة غير متاحة", updated: "تاريخ آخر تعديل لصفحة الخصوصية", newWindow: "يفتح في تبويب جديد (لقارئ الشاشة)",
 };
 function uiEditor() {

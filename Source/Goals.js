@@ -1,13 +1,12 @@
 // =====================================================================
 // Goals.js: the Durable Object "Goals" that holds the live count, the
 // match watch list, the bot subscribers and the automation state.
-// The class name and its tables are the same as main's, so after the
-// move to cr7-goals.com it reads the existing data (subscribers, count,
-// settings) as it is. New data only adds keys and one table (alerts).
+// The class name and its tables hold the live data (subscribers, count,
+// settings): never rename them, only add keys and tables.
 // =====================================================================
 import { DurableObject } from "cloudflare:workers";
 import SITE from "../Assets/Data/Site.json";
-import { riyadhDay, botOn, sha, randomId, FETCH_WAIT } from "./Util.js";
+import { riyadhDay, botOn, randomId, FETCH_WAIT } from "./Util.js";
 import { BATCH, HOOK_VERSION, COMMANDS, CMDS_VERSION, DEFAULT_TPL, TPL_KEYS, alertText, cancelText, tg, hookSecret, adminIds, onUpdate } from "./Bot.js";
 import { Watch } from "./Watch.js";
 import { Highlightly } from "./Highlightly.js";
@@ -359,7 +358,7 @@ export class Goals extends DurableObject {
       const team = a.team === "por" ? "por" : "nas";
       this.addGoal({ team, score: String(a.score || "").slice(0, 80), minute: String(a.minute || "").slice(0, 10) }, !a.send, "admin");
       this.verify(Date.now(), true);
-      const note = a.send && !botOn(this.env) ? " (الرسالة ما تنرسل لأن البوت مطفي في v2)" : "";
+      const note = a.send && !botOn(this.env) ? " (الرسالة ما تنرسل لأن البوت مطفي في نسخة المعاينة)" : "";
       return { ok: true, msg: (a.send ? `انضاف الهدف ${this.state().total} وتنرسل الرسالة للمشتركين` : `انضاف الهدف ${this.state().total} بدون رسالة`) + note };
     }
     if (t === "undo") {
@@ -374,7 +373,7 @@ export class Goals extends DurableObject {
     if (t === "broadcast") {
       const text = String(a.text || "").trim().slice(0, 3500);
       if (!text) return { ok: false, msg: "الرسالة فاضية" };
-      if (!botOn(this.env)) return { ok: false, msg: "البوت مطفي في v2، والرسائل الجماعية تشتغل بعد النقل للموقع الأساسي" };
+      if (!botOn(this.env)) return { ok: false, msg: "البوت مطفي في نسخة المعاينة، والرسائل الجماعية تشتغل في الموقع الأساسي فقط" };
       const lang = ["ar", "en"].includes(a.lang) ? a.lang : null;
       const n = lang ? this.sql.exec("INSERT INTO outbox (chat, text) SELECT chat, ? FROM subs WHERE lang = ?", text, lang).rowsWritten
         : this.sql.exec("INSERT INTO outbox (chat, text) SELECT chat, ? FROM subs", text).rowsWritten;
@@ -461,7 +460,7 @@ export class Goals extends DurableObject {
     if (t === "exportData") return { ok: true, data: this.backupData() };
     if (t === "importData") {
       // What this site already has wins: the bot settings come from the file only when this site has none,
-      // and hand-added matches are added, never replaced. So importing a v2 file on cr7-goals.com never
+      // and hand-added matches are added, never replaced. So importing an old file on cr7-goals.com never
       // changes the live bot's messages or removes a match added there.
       const d = a.data || {};
       if (d.settings && typeof d.settings === "object" && !this.kv("settings")) this.saveSettings({ delaySec: d.settings.delaySec, tpl: d.settings.tpl || {} });
