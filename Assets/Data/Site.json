@@ -6,11 +6,11 @@
     "logo": { "text": "CR", "accent": "7" },
     "themeColor": "#050505",
     "icons": {
-      "favicon": "/favicon.ico",
-      "svg": "/Assets/Icons/Favicon.svg",
-      "apple": "/Assets/Icons/AppleTouchIcon.png",
-      "icon192": "/Assets/Icons/Icon192.png",
-      "icon512": "/Assets/Icons/Icon512.png"
+      "favicon": "/favicon.ico?v=2",
+      "svg": "/Assets/Icons/Favicon.svg?v=2",
+      "apple": "/Assets/Icons/AppleTouchIcon.png?v=2",
+      "icon192": "/Assets/Icons/Icon192.png?v=2",
+      "icon512": "/Assets/Icons/Icon512.png?v=2"
     }
   },
   "facts": {

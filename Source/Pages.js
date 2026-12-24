@@ -131,7 +131,8 @@ export function manifest(site) {
   const body = {
     name: pick(site.site?.name, "en"), short_name: site.site?.logo ? `${site.site.logo.text}${site.site.logo.accent}` : "CR7",
     start_url: "/", display: "standalone", background_color: site.site?.themeColor, theme_color: site.site?.themeColor,
-    icons: [{ src: ic.icon192, sizes: "192x192", type: "image/png" }, { src: ic.icon512, sizes: "512x512", type: "image/png" }].filter((i) => i.src),
+    // "maskable": Android may cut the icon into its own shape, so the 7 stays well inside the square
+    icons: [[ic.icon192, "192x192"], [ic.icon512, "512x512"]].filter(([src]) => src).flatMap(([src, sizes]) => ["any", "maskable"].map((purpose) => ({ src, sizes, type: "image/png", purpose }))),
   };
   return new Response(JSON.stringify(body, null, 1), { headers: { "content-type": "application/manifest+json", "Cache-Control": "public, max-age=3600" } });
 }

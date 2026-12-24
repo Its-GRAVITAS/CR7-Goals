@@ -11,7 +11,7 @@ export const ADMIN_PAGE = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة التحكم · CR7 Goals</title>
-<link rel="icon" href="/Assets/Icons/Favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/Assets/Icons/Favicon.svg?v=2" type="image/svg+xml">
 <link rel="stylesheet" href="/Assets/CSS/Fonts.css">
 <link rel="stylesheet" href="/Assets/CSS/Admin.css">
 <script type="module" src="/Assets/JS/Admin.js"></script>
