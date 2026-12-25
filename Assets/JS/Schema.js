@@ -157,7 +157,7 @@ export const PARTS = {
       f("title", "i18n", "عنوان الصفحة في جوجل", { req: true, max: 120, help: "{total} يتحدث تلقائي. الأفضل أقل من 60 حرف" }),
       f("description", "long", "الوصف في جوجل", { req: true, max: 320, help: "الأفضل بين 120 و160 حرف" }),
       f("h1", "i18n", "العنوان الرئيسي (h1) فوق العداد", { req: true }),
-      f("shareImage", "image", "صورة المشاركة (1200×630)", { req: true, help: "الصورة الأصلية فيها عدد الأهداف وتتغير لحالها مع كل هدف. إذا رفعت صورة ثانية تطلع صورتك ثابتة" }), f("shareImageAlt", "i18n", "وصف صورة المشاركة"),
+      f("shareImage", "image", "صورة المشاركة (1200×630)", { req: true }), f("shareImageAlt", "i18n", "وصف صورة المشاركة"),
       f("alternateNames", "lines", "أسماء ثانية للموقع (اسم في كل سطر)"), f("person.alternateNames", "lines", "أسماء رونالدو (اسم في كل سطر)"), f("person.sameAs", "lines", "صفحات رونالدو الرسمية والموسوعية (رابط في كل سطر)", { urls: true }),
       f("twitter", "text", "حساب تويتر (@...)"), f("verify.google", "text", "كود تأكيد Google Search Console"), f("verify.bing", "text", "كود تأكيد Bing Webmaster"),
     ],

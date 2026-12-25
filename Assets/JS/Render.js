@@ -522,7 +522,7 @@ function structuredData(ctx, url) {
   const s = ctx.site, seo = s.seo || {}, origin = s.site?.origin || "", L = ctx.lang;
   const graph = [
     { "@type": "WebSite", "@id": `${origin}/#site`, url: `${origin}/`, name: pick(s.site?.name, "en"), alternateName: seo.alternateNames || [], inLanguage: ["en", "ar"] },
-    { "@type": "WebPage", "@id": `${url}#page`, url, name: plain(seo.title, ctx), description: plain(seo.description, ctx), inLanguage: L, isPartOf: { "@id": `${origin}/#site` }, primaryImageOfPage: origin + shareImage(ctx), about: { "@id": `${origin}/#cr7` }, dateModified: ctx.live.modified || ctx.live.facts?.asof || s.facts?.asof },
+    { "@type": "WebPage", "@id": `${url}#page`, url, name: plain(seo.title, ctx), description: plain(seo.description, ctx), inLanguage: L, isPartOf: { "@id": `${origin}/#site` }, primaryImageOfPage: origin + (seo.shareImage || ""), about: { "@id": `${origin}/#cr7` }, dateModified: ctx.live.modified || ctx.live.facts?.asof || s.facts?.asof },
     { "@type": "Person", "@id": `${origin}/#cr7`, name: seo.person?.name, alternateName: seo.person?.alternateNames || [], sameAs: seo.person?.sameAs || [] },
   ];
   const faqSec = (s.sections || []).find((x) => x.type === "faq" && x.visible !== false);
@@ -540,22 +540,12 @@ function preloadImage(img) {
   return `<link rel="preload" as="image" href="${esc(url)}"${set ? ` imagesrcset="${esc(set)}" imagesizes="${esc(HERO_SIZES)}"` : ""} fetchpriority="high">\n`;
 }
 
-/* The default link picture has a ready version for each goal count and language (Assets/Images/Share/Ar992.jpg).
-   Another count, or a picture chosen in the admin, shows seo.shareImage itself. */
-const SHARE = { file: "/Assets/Images/Share.jpg", dir: "/Assets/Images/Share/", from: 990, to: 999 };
-
-/** Path of the picture shown when the page's link is shared. */
-export function shareImage(ctx) {
-  const img = ctx.site.seo?.shareImage || "", n = ctx.vals.total;
-  return img === SHARE.file && n >= SHARE.from && n <= SHARE.to ? `${SHARE.dir}${ctx.lang === "ar" ? "Ar" : "En"}${n}.jpg` : img;
-}
-
 /** Everything inside <head> that depends on the data. A page other than the main one passes its own title and description. */
 export function renderHead(ctx, opts) {
   const s = ctx.site, seo = s.seo || {}, L = ctx.lang, origin = s.site?.origin || "";
   const url = origin + opts.paths[L];
   const title = opts.title || plain(seo.title, ctx), desc = opts.description || plain(seo.description, ctx);
-  const share = shareImage(ctx), img = /^https:/.test(share) ? share : origin + share;
+  const img = /^https:/.test(seo.shareImage || "") ? seo.shareImage : origin + (seo.shareImage || "");
   const fonts = fontsUrl(s, L), ic = s.site?.icons || {};
   const v = seo.verify || {};
   return `<title>${esc(title)}</title>

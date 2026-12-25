@@ -9,7 +9,7 @@
      HttpOnly cookie set by the Worker.
    ===================================================================== */
 import { SECTION_TYPES, PARTS, itemSchema, getPath, setPath, validateSite, ytId, checkField, ALERT_KINDS } from "./Schema.js";
-import { context, plain, pick, shareImage, SMALL_W } from "./Render.js";
+import { context, plain, pick, SMALL_W } from "./Render.js";
 
 /* ===== Small helpers ===== */
 
@@ -733,7 +733,7 @@ const VIEWS = {
             h("span", { class: "serp__url", text: url }), h("span", { class: "serp__title", text: title }), h("span", { class: "serp__desc", text: desc })),
             h("div", { class: "actions" }, "العنوان:", count(title, 60, 70), " · الوصف:", count(desc, 160, 200))),
           box(lang === "ar" ? "عند المشاركة (عربي)" : "When shared (English)", h("div", { class: "share", dir: lang === "ar" ? "rtl" : "ltr", lang },
-            h("img", { class: "share__img", src: shareImage(ctx), alt: pick(S.doc.seo.shareImageAlt, lang) }),
+            h("img", { class: "share__img", src: S.doc.seo.shareImage || "", alt: pick(S.doc.seo.shareImageAlt, lang) }),
             h("div", { class: "share__body" }, h("span", { class: "share__host", text: new URL(url).host }), h("b", { text: title }), h("span", { class: "muted", text: desc })))));
       }));
     };

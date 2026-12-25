@@ -57,8 +57,7 @@ Assets/
   Data/Site.json               all content, both languages
   Fonts/                       font files and their licence
   Icons/                       favicon and app icons
-  Images/                      hero photo (and its phone size), trophies, share image
-  Images/Share/                share image for each goal count (990 to 999) and language
+  Images/                      hero photo (and its phone size), share image, trophies
   JS/Render.js                 builds the sections (Worker and browser)
   JS/Schema.js                 what each section and field is, and the checks
   JS/Main.js                   page behaviour (hero fit, carousels, video, live)
